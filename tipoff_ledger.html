@@ -900,11 +900,11 @@ function vPicks(){
           row("Confidence · fair",'<b>'+(e.p*100).toFixed(1)+'%</b> <span class="o">· '+fairOdds(e.p)+'</span>')+
           (pay?row("Edge",'<span class="tag '+(e.p*pay-1>=0?'w':'l')+'">'+(e.p*pay-1>=0?'+':'−')+Math.abs(Math.round((e.p*pay-1)*100))+'%</span> <span class="o">needs '+(100/pay).toFixed(1)+'%</span>'):'')+'</div>'+
         '<div class="t3b sep">'+row("Team wins tip",e.rated?Math.round(e.tc*100)+'%':'<span class="o">no rating</span>')+row("Early shots per start",e.x.st?(e.x.c/e.x.st).toFixed(2)+' <span class="o">'+e.x.c+' in '+e.x.st+'</span>':'–')+'</div></article>'}
-    var cards=T10.slice(0,5).map(t5Card).join("");
+    var t5Cards=T10.slice(0,5).map(t5Card).join("");
     var rows=T10.map(slRow).join("");
     t5H='<section class="panel"><div class="phead"><h2>Top 5 first basket</h2><span class="nightly">'+(tN?nightTag(tU,tH+' of '+tN+' hit','One unit on each at the price shown.'):'')+'<span class="tag">1u each</span></span></div>'+
       '<p class="note">The night\'s five highest confidences across every game, among players priced at any book, whatever the tip rating or any other pick rule. A player can still move until his game tips, as lineups, injuries and the tip jumper come in; SET means his game has tipped and his place is fixed. The Tracker grades these five at the best price across books.</p>'+
-      '<div class="t3cards t5cards">'+cards+'</div>'+
+      '<div class="t3cards t5cards">'+t5Cards+'</div>'+
       '<h3 style="margin:18px 0 6px">Ranks 1–10 tonight</h3><p class="note">The same columns as Slate value, in confidence order, so anyone close to the cut is easy to see. Select a row to jump to its game.</p>'+
       '<div class="tw"><table class="nosort slt"><thead>'+slHead+'<tbody>'+rows+'</tbody></table></div></section>'}
   view.innerHTML='<div class="picks">'+hd+round+confTbl+ftPicksHtml(day)+ftHtml(day)+t5H+mfHtml(day)+cards+other+others+'</div>';
