@@ -550,13 +550,13 @@ function teamFirstScore(g,t){var l=att(g,t);for(var i=0;i<l.length;i++)if(l[i][2
 function attText(s){return s?nm(s[0])+' <span class="o">'+method(s)+'</span> '+result(s):"–"}
 function pickIndex(){ // what was known before each game day: projected jumpers and their last 15 tips
   if(D._idx)return D._idx;
-  var teamJ={},pl={},idx={},gs=D.games,i=0;
+  var teamJ={},pl={},plS={},idx={},gs=D.games,i=0;
   function proj(t){var l=(teamJ[t]||[]).slice(-10),c={},best=null;l.forEach(function(p){c[p]=(c[p]||0)+1;if(!best||c[p]>=c[best])best=p});return best}
   function l15(p){var l=(pl[p]||[]).slice(-15),w=0;l.forEach(function(x){w+=x});return{w:w,n:l.length}}
-  function full(p){var l=pl[p]||[],w=0;l.forEach(function(x){w+=x});return{w:w,n:l.length}}
+  function full(p,sy){return tipRec(plS[p]||[],sy!=null?sy:seasonOf(todayET()))}
   while(i<gs.length){var j=i;while(j<gs.length&&gs[j].d===gs[i].d)j++;
-    for(var k=i;k<j;k++){var g=gs[k],ja=proj(g.a),jh=proj(g.h);idx[g.id]={ja:ja,jh:jh,ra:ja?l15(ja):{w:0,n:0},rh:jh?l15(jh):{w:0,n:0},fa:ja?full(ja):{w:0,n:0},fh:jh?full(jh):{w:0,n:0}}}
-    for(k=i;k<j;k++){var t=gs[k].tip;if(!t||!t.w||!t.l)continue;(teamJ[t.wt]=teamJ[t.wt]||[]).push(t.w);(teamJ[t.lt]=teamJ[t.lt]||[]).push(t.l);(pl[t.w]=pl[t.w]||[]).push(1);(pl[t.l]=pl[t.l]||[]).push(0)}
+    for(var k=i;k<j;k++){var g=gs[k],ja=proj(g.a),jh=proj(g.h);idx[g.id]={ja:ja,jh:jh,ra:ja?l15(ja):{w:0,n:0},rh:jh?l15(jh):{w:0,n:0},fa:ja?full(ja,seasonOf(g.d)):{w:0,n:0},fh:jh?full(jh,seasonOf(g.d)):{w:0,n:0}}}
+    for(k=i;k<j;k++){var t=gs[k].tip;if(!t||!t.w||!t.l)continue;(teamJ[t.wt]=teamJ[t.wt]||[]).push(t.w);(teamJ[t.lt]=teamJ[t.lt]||[]).push(t.l);(pl[t.w]=pl[t.w]||[]).push(1);(pl[t.l]=pl[t.l]||[]).push(0);var sg=seasonOf(gs[k].d);(plS[t.w]=plS[t.w]||[]).push([1,sg]);(plS[t.l]=plS[t.l]||[]).push([0,sg])}
     i=j}
   return D._idx={g:idx,proj:proj,l15:l15,full:full};
 }
@@ -568,8 +568,14 @@ function pickIndex(){ // what was known before each game day: projected jumpers 
    that separated in past results (favourite won about 58%, 61%, 66% and 73%); 65-69% and 70-74% did
    not differ, so they share a level, and under 55% was a coin flip. */
 var ADV_K=4.17;
+/* Dec 1: past seasons' tips count at 70% each season back (two seasons ago 49%), this season's at full weight. On 2025-26 this
+   rated 4-chevron favourites at 84.7% won (82.9% before) and on 2026-27 to Nov 29 at 73.1% (60.0% before, 30 games down to 26),
+   with better accuracy over all tips in both seasons: some jumpers' form had moved (Edey 50 of 69 before this season, 6 of 16 in it)
+   while their old records kept them rated near-certain. The five-tip minimum still counts tips, not weights. */
+var TIP_PW=.7;
+function tipRec(list,sy){var w=0,n=0;list.forEach(function(x){var k=x[1]===sy?1:Math.pow(TIP_PW,Math.max(0,sy-x[1]));w+=k*x[0];n+=k});return{w:w,n:n,n0:list.length}}
 function rating(left,right){ // left/right: {w,n} full records; null when either jumper has under five tips
-  if(!left||!right||left.n<5||right.n<5)return null;
+  if(!left||!right||(left.n0!=null?left.n0:left.n)<5||(right.n0!=null?right.n0:right.n)<5)return null;
   var pr=1/(1+Math.exp(-ADV_K*((right.w+4)/(right.n+8)-(left.w+4)/(left.n+8)))),p=Math.max(pr,1-pr);
   var pc=Math.round(p*100);return{p:p,pct:pc,right:pr>=.5,lv:pc>=75?4:pc>=65?3:pc>=60?2:pc>=55?1:0}} // levels use the rounded figure shown on screen
 function chev(lv,left,cls){ // four chevrons pointing at the favoured side, lit up to the level and coloured by it
@@ -622,8 +628,8 @@ function startShare(t,j,day){ // of this player's last 10 starts for the team, h
   l=l.slice(-10);var w=0;l.forEach(function(x){w+=x});return{w:w,k:l.length,split:l.length>=5&&w/l.length<.8}}
 function shareTag(t,j,day){if(!j)return "";var s=startShare(t,j,day);if(!s.k)return '<span class="tag q">NO STARTS ON RECORD</span>';
   return '<span class="tag '+(s.split||s.k<5?"q":"")+'" title="Backtest, when he started: took every tip in his last 10 starts, jumped again 99% of the time; 80 to 99%, about 92%; under 60%, about 65%.">'+(s.split?"SPLIT ROLE · ":"")+"JUMPED IN "+s.w+" OF LAST "+s.k+(s.k===1?" START":" STARTS")+'</span>'}
-function recBefore(p,day){var r=[];D.games.forEach(function(g){var t=g.tip;if(g.d>=day||!t)return;if(t.w===p)r.push(1);else if(t.l===p)r.push(0)});
-  function s(l){var w=0;l.forEach(function(x){w+=x});return{w:w,n:l.length}}return{full:s(r),l15:s(r.slice(-15))}}
+function recBefore(p,day){var r=[],rs=[];D.games.forEach(function(g){var t=g.tip;if(g.d>=day||!t)return;var v=t.w===p?1:t.l===p?0:-1;if(v<0)return;r.push(v);rs.push([v,seasonOf(g.d)])});
+  function s(l){var w=0;l.forEach(function(x){w+=x});return{w:w,n:l.length}}return{full:tipRec(rs,seasonOf(day)),l15:s(r.slice(-15))}}
 function onRoster(t,p){ // a player counts for a team only while the current roster (ESPN, from the build) lists him there
   var R=rostSet(t);return !R||!p||!!R[lvKey(D.players[p]||"")]}
 function recentFive(t,day){ // no five posted or expected yet: the five he started most often in the team's last five games
@@ -757,7 +763,7 @@ function vPicks(){
   function met(a,b){var x=0,y=0;H.forEach(function(g){var t=g.tip;if(!t)return;if(t.w===a&&t.l===b)x++;else if(t.w===b&&t.l===a)y++});return[x,y]}
   var rows=ms.map(function(m){var o;
     if(m.g){var e=IX.g[m.g.id];o={m:m,ja:e.ja,jh:e.jh,ra:e.ra,rh:e.rh,fa:e.fa,fh:e.fh}}
-    else{var ja=IX.proj(m.a),jh=IX.proj(m.h),z={w:0,n:0};o={m:m,ja:ja,jh:jh,ra:ja?IX.l15(ja):z,rh:jh?IX.l15(jh):z,fa:ja?IX.full(ja):z,fh:jh?IX.full(jh):z}}
+    else{var ja=IX.proj(m.a),jh=IX.proj(m.h),z={w:0,n:0};o={m:m,ja:ja,jh:jh,ra:ja?IX.l15(ja):z,rh:jh?IX.l15(jh):z,fa:ja?IX.full(ja,seasonOf(day)):z,fh:jh?IX.full(jh,seasonOf(day)):z}}
     adjust(o,m,day);grade(o);if(!o.fav&&S.minLv<0)o.fav=m.h; /* "all games": an unrated game still gets a card, shown from the home side */ o.hh=o.ja&&o.jh?met(o.ja,o.jh):[0,0];return o}).sort(function(x,y){return y.abs-x.abs});
   var picks=rows.filter(function(r){return r.lv>=S.minLv}),rest=rows.filter(function(r){return r.lv<S.minLv});
   // track record of this margin over every past game in the data
@@ -778,7 +784,7 @@ function vPicks(){
   Object.keys(mo).forEach(function(k){opts+='<optgroup label="'+k+'">'+mo[k].map(function(d){return '<option value="'+d+'"'+(d===day?' selected':'')+'>'+fmtD(d)+", "+d.slice(0,4)+(d===today?" · today":"")+'</option>'}).join("")+'</optgroup>'});
   var hd='<section class="panel"><div class="phead"><h2>Picks</h2><div class="pickers"><button class="more" id="dayPrev"'+(at>=days.length-1?" disabled":"")+'>Earlier day</button><label class="f">Day <select id="selDay">'+opts+'</select></label><button class="more" id="dayNext"'+(at<=0?" disabled":"")+'>Later day</button>'+bookPicker(day)+
     (ms.length>1?'<label class="f">Game <select id="pkGame"><option value="">All games</option>'+ms.map(function(m){var k=m.a+"@"+m.h;return '<option value="'+k+'"'+(S.pkGame===k?' selected':'')+'>'+m.a+' @ '+m.h+'</option>'}).join("")+'</select></label>':'')+'<label class="f">Minimum rating <select id="selLv">'+[[-1,"All games"],[1,"One chevron · 55%+"],[2,"Two chevrons · 60%+"],[3,"Three chevrons · 65%+"],[4,"Four chevrons · 75%+"]].map(function(n){return '<option value="'+n[0]+'"'+(n[0]===S.minLv?' selected':'')+'>'+n[1]+'</option>'}).join("")+'</select></label></div></div>'+
-    '<p class="note">'+(ms.length?(S.minLv<0?"Showing all "+ms.length+" matchups, whatever the rating; an unrated game is shown from the home side. ":picks.length+" of "+ms.length+" matchups reach the rating. "):"No games on this day. ")+'Each team\'s jumper is whoever took most of its last 10 opening tips. The rating is the favoured jumper\'s estimated chance of winning the tip, from both jumpers\' full records in this data: one chevron at 55%, two at 60%, three at 65%, four at 75%.'+
+    '<p class="note">'+(ms.length?(S.minLv<0?"Showing all "+ms.length+" matchups, whatever the rating; an unrated game is shown from the home side. ":picks.length+" of "+ms.length+" matchups reach the rating. "):"No games on this day. ")+'Each team\'s jumper is whoever took most of its last 10 opening tips. The rating is the favoured jumper\'s estimated chance of winning the tip, from both jumpers\' full records in this data, with tips from past seasons counted at 70% weight for each season back: one chevron at 55%, two at 60%, three at 65%, four at 75%.'+
     (D.inj?" For games still to be played, injury designations come from ESPN and starting lineups appear about half an hour before tip, once the NBA posts them. When a team\'s usual jumper is listed out, the rating uses its next most frequent jumper; once a lineup is posted, it uses a confirmed starter, so a pick can change or drop off close to tip. Shooters are ranked by first-three attempts per start this season, among players expected to start: the posted lineup once there is one, otherwise recent starters not listed out. Whatever was flagged before tip stays on the card after the game.":"")+(D.odds&&Object.keys(D.odds).length?" First-basket prices are the best available across US books, fetched once a few hours before tip and once in the last hour. Best value is the starter with the highest value score: the edge on his price, weighted by how likely he is to score. It has not been backtested.":"")+
     (up.length?"":" This data has no upcoming schedule, so past game days are shown as they looked before tip-off. Run python3 build_data.py --install once and today\'s games load on their own.")+'</p>'+
     (inWin(day)?'':'<div style="margin:10px 0 0"><span class="tag q" title="Your betting window is Nov 1 to two weeks before the regular season ends, no playoffs. Picks still show; the Tracker leaves this night out unless All dates is chosen.">OUTSIDE YOUR BETTING WINDOW</span></div>')+'<div class="kv"><span><b>Track record '+(S.minLv<1?"across every rated game":"at "+["","one chevron","two chevrons","three chevrons","four chevrons"][S.minLv]+" or more")+'</b> · '+tr.n+' past matchups'+(S.win?' in your betting window':'')+'</span><span>Favoured team won the tip <b>'+pct(tr.tip,tr.n)+'</b></span><span>took the first shot <b>'+pct(tr.shot,tr.n)+'</b></span><span>scored first <b>'+pct(tr.score,tr.n)+'</b></span></div></section>';
