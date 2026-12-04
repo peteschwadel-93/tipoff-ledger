@@ -908,7 +908,7 @@ function vPicks(){
       '<div class="t3cards t5cards">'+t5Cards+'</div>'+
       '<h3 style="margin:18px 0 6px">Ranks 1–10 tonight</h3><p class="note">The same columns as Slate value, in confidence order, so anyone close to the cut is easy to see. Select a row to jump to its game.</p>'+
       '<div class="tw"><table class="nosort slt"><thead>'+slHead+'<tbody>'+rows+'</tbody></table></div></section>'}
-  view.innerHTML='<div class="picks">'+hd+round+confTbl+ftPicksHtml(day)+ftHtml(day)+t5H+mfHtml(day)+cards+other+others+'</div>';
+  view.innerHTML='<div class="picks">'+hd+round+confTbl+ftPicksHtml(day)+ftHtml(day)+t5H+gapHtml(day)+mfHtml(day)+cards+other+others+'</div>';
 }
 /* ---- daily lineups: posted starters when the NBA has them, otherwise the likeliest five from recent games ---- */
 var POS_RANK={PG:1,G:1.5,SG:2,GF:2.5,SF:3,F:3.5,PF:4,FC:4.5,C:5};
@@ -1461,7 +1461,7 @@ function gIdx(){if(D._gi)return D._gi;var byD={},byT={},po={},tip={},st={},sp={}
 function before(l,day){var lo=0,hi=l.length;while(lo<hi){var md=(lo+hi)>>1;if(l[md][0]<day)lo=md+1;else hi=md}return l.slice(0,lo)} // entries [date, ...] in date order
 function inWin(d){var s=seasonOf(d);return d>=s+"-11-01"&&d<=winEnd(s)&&!gIdx().po[d]}
 function winOK(d){return !S.win||inWin(d)}
-function winSet(on){S.win=on;try{localStorage.setItem("tolWin",on?"1":"0")}catch(_){}["_trk","_t3r","_t3l","_altr","_cfr","_ftr","_pzr","_pzmr","_mfr","_mfpr","_parr"].forEach(function(k){delete D[k]});render()}
+function winSet(on){S.win=on;try{localStorage.setItem("tolWin",on?"1":"0")}catch(_){}["_trk","_t3r","_t3l","_altr","_cfr","_gpr","_ftr","_pzr","_pzmr","_mfr","_mfpr","_parr"].forEach(function(k){delete D[k]});render()}
 function winSeg(){var s=seasonOf(todayET());return '<span class="seg" id="seg-win" title="Your betting window: Nov 1 to two weeks before the regular season ends ('+fmtD(winEnd(s))+' this season), no playoffs"><button data-v="1" aria-pressed="'+S.win+'">Betting window</button><button data-v="0" aria-pressed="'+!S.win+'">All dates</button></span>'}
 function trackGames(season,sim){
   var key=season+"|"+S.ft+"|"+(sim?1:0)+"|"+(S.win?1:0);D._trk=D._trk||{};if(D._trk[key])return D._trk[key];
@@ -1538,6 +1538,26 @@ function confNights(C){if(!C.nights)return "";var N=C.nightL.slice().reverse(),s
       return '<div class="tw" style="margin-top:12px"><table class="nosort cfn"><colgroup><col style="width:5%"><col style="width:11%"><col style="width:24%"><col style="width:18%"><col style="width:14%"><col style="width:28%"></colgroup><thead><tr><th colspan="2">'+md(x.d)+'</th><th colspan="3" class="o" style="text-transform:none;letter-spacing:0">'+h+' of '+x.top.length+' hit</th><th class="n">'+un(u)+'</th></tr><tr><th>#</th><th>Team</th><th>Player</th><th>Game</th><th class="n">Confidence</th><th class="n">Price · result</th></tr></thead><tbody>'+
         x.top.map(function(b,i){return '<tr'+(b.hit?' class="hit"':'')+'><td class="o">'+(i+1)+'</td><td>'+tmL(b.t)+'</td><td>'+esc(D.players[b.p]||"")+'</td><td>'+esc(b.g)+'</td><td class="n">'+(b.ch*100).toFixed(1)+'%</td><td class="n">'+pr(b.price)+' · '+(b.hit?'<b style="color:var(--made)">HIT</b>':'<span class="o">'+(b.fs?'1st: '+esc(D.players[b.fs]||"")+' ('+esc(b.fst||"")+')':'miss')+'</span>')+'</td></tr>'}).join("")+'</tbody></table></div>'}).join("")+
     (N.length>7?'<p style="margin-top:12px"><button class="more" id="cfAll">'+(S.cfAll?'Show the last 7 nights':'Show all '+N.length+' nights')+'</button></p>':'')}
+/* Big gaps (reference, from Dec 4): rebound and assist main lines where the model's chance is 6+ points above the market's fair
+   chance (vig removed), the five biggest gaps a night, one per player, 1u each at the stored price. Since Nov 1 to Dec 3 this went
+   153 bets, 56.2% hit, +8.4%, positive in both halves; about three in four are unders. Tracked to build a record, not in the total. */
+function gapRecord(sy){var ck=sy+"|"+S.book+"|"+(S.bookOff?1:0);if(D._gpr&&D._gpr.k===ck)return D._gpr.days;
+  var days={};D.games.forEach(function(g){if(!g.po&&seasonOf(g.d)===sy&&winOK(g.d)&&dayDone(g.d))days[g.d]=1});
+  var out=Object.keys(days).sort().map(function(d){var legs=[];["rb","as"].forEach(function(sk){var T=null;try{T=inSK(sk,function(){return t3Day(d)})}catch(_){}
+      (T&&T.rows||[]).forEach(function(r){if(!r.res||r.dnp||!r.cand)return;r.cand.forEach(function(x){if(x.rg||x.price==null||x.hit==null||x.mk==null||x.p==null)return;var gp=x.p-x.mk;if(gp>=.06)legs.push({p:r.p,gp:gp,hit:x.hit,pay:x.pay})})})});
+    legs.sort(function(a,b){return b.gp-a.gp});var seen={},a={d:d,n:0,w:0,u:0};
+    legs.forEach(function(x){if(a.n>=5||seen[x.p])return;seen[x.p]=1;a.n++;if(x.hit){a.w++;a.u+=x.pay-1}else a.u-=1});return a}).filter(function(a){return a.n});
+  D._gpr={k:ck,days:out};return out}
+function gapLegs(day){var legs=[];["rb","as"].forEach(function(sk){var T=null;try{T=inSK(sk,function(){return t3Day(day)})}catch(_){}
+    (T&&T.rows||[]).forEach(function(r){if(r.dnp||!r.cand)return;r.cand.forEach(function(x){if(x.rg||x.price==null||x.mk==null||x.p==null)return;var gp=x.p-x.mk;if(gp>=.06)legs.push({sk:sk,r:r,x:x,gp:gp})})})});
+  legs.sort(function(a,b){return b.gp-a.gp});var seen={},out=[];legs.forEach(function(L){if(out.length>=5||seen[L.r.p])return;seen[L.r.p]=1;out.push(L)});return out}
+function gapHtml(day){var L=gapLegs(day);if(!L.length)return "";var n=0,w=0,u=0;
+  var rows=L.map(function(G,i){var r=G.r,x=G.x,m=r.m,C=STAT[G.sk],act=r.res?r.res[C.col]:null,done=x.hit!=null&&act!=null;if(done){n++;if(x.hit){w++;u+=x.pay-1}else u-=1}
+    return '<tr><td class="o">'+(i+1)+'</td><td>'+tmL(r.t)+'</td><td>'+nm(r.p)+'</td><td>'+m.a+' @ '+m.h+'</td><td>'+C.tag+' '+esc(x.lab)+'</td><td class="n"><b>'+(x.p*100).toFixed(1)+'%</b></td><td class="n">'+(x.mk*100).toFixed(1)+'%</td><td class="n"><span class="tag w">+'+(G.gp*100).toFixed(1)+' pts</span></td>'+
+      '<td class="n">'+bx(fmtP(x.price),r.p,m.g?m.g.d:m.d,r.t,r.opp,r.t===m.h,C.mp+(x.over?"o":"u"),x.k,x.price,x.book,x.all,1)+' <span class="o">'+esc(x.book||"")+'</span></td><td>'+(done?(x.hit?'<span class="tag w">HIT · '+act+'</span>':'<span class="o">miss · '+act+'</span>'):'<span class="o">'+(m.g?'live':'pending')+'</span>')+'</td></tr>'}).join("");
+  return '<section class="panel"><div class="phead"><h2>Big gaps</h2><span class="nightly">'+(n?nightTag(u,w+' of '+n+' hit'):'')+'<span class="tag">reference · 1u each</span></span></div>'+
+    '<p class="note">Rebound and assist main lines where the model\'s chance is 6 or more points above the market\'s fair chance (the vig taken out), the five biggest gaps tonight, one per player. About three in four are unders. Since Nov 1 to Dec 3 this went 153 bets, 56% hit, +8%; it is tracked on the Tracker as a reference line, not in the total, while it builds a record.</p>'+
+    '<div class="tw"><table class="nosort"><thead><tr><th>#</th><th>Team</th><th>Player</th><th>Game</th><th>Line</th><th class="n">Model</th><th class="n">Market</th><th class="n">Gap</th><th class="n">Price</th><th>Result</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>'}
 function trkRoundup(sy){
   function wkOf(d){var x=new Date(d+"T12:00:00Z"),k=(x.getUTCDay()+6)%7;x.setUTCDate(x.getUTCDate()-k);return x.toISOString().slice(0,10)}
   var parts=[],W={};
@@ -1557,8 +1577,9 @@ function trkRoundup(sy){
     Object.keys(md).sort().forEach(function(d){if(!winOK(d))return;var a={d:d,n:0,w:0,u:0};mfPicks(d).top.forEach(function(r){if(r.res!==1&&r.res!==0)return;a.n++;if(r.res){a.w++;a.u+=MFP.u*(r.pay-1)}else a.u-=MFP.u});if(a.n)mf.push(a)})}finally{S.book=kb}
   part("mf","Method picks",MFP.u+"u each",MFP.u,mf);
   part("pz","Parlay ideas","1u each",1,pzRecord().days.map(function(x){return{d:x.d,n:x.n,w:x.w,u:x.u}}));
+  part("gp","Big gaps","reb/ast main lines, model 6+ pts over market, top 5 a night, 1u each",1,gapRecord(sy));
   function sum(keys){var a={n:0,w:0,u:0,st:0};parts.forEach(function(p){if(keys.indexOf(p.key)>=0){a.n+=p.n;a.w+=p.w;a.u+=p.u;a.st+=p.st}});return a}
-  var REF={mf:1,pz:1}; /* method picks and parlay ideas are research reference points: tracked here, kept out of every total */
+  var REF={mf:1,pz:1,gp:1}; /* method picks and parlay ideas are research reference points: tracked here, kept out of every total */
   var T=sum(["t3","rb","as","lw","fb","t5","ft"]),PR=sum(["t3","rb","as","lw"]),FB=sum(["fb"]);
   var lab=sy+"-"+String(sy+1).slice(2),U=S.unit||10;
   function cl(u){return Math.abs(u)<.005?"rzero":u>0?"rup1":"rdn"}
@@ -1572,7 +1593,7 @@ function trkRoundup(sy){
     '<div class="rcard"><div class="rlab">Props total<i>best plays and ladders</i></div><div class="rmid '+cl(PR.u)+'">'+(PR.n?uu(PR.u):"–")+'</div><div class="rsub">'+(PR.n?PR.st.toFixed(1)+'u staked · ROI '+roi(PR)+' · '+usd(PR.u):'nothing settled yet')+'</div></div>'+
     '<div class="rcard"><div class="rlab">First basket<i>4-chevron picks only</i></div><div class="rmid '+cl(FB.u)+'">'+(FB.n?uu(FB.u):"–")+'</div><div class="rsub">'+(FB.n?FB.st.toFixed(1)+'u staked · ROI '+roi(FB)+' · '+usd(FB.u):'nothing settled yet')+'</div></div></div>'+
     '<div class="rlab" style="margin-top:6px">By part</div><div class="rparts">'+parts.map(function(p){return '<div class="rcard'+(REF[p.key]?' rref':'')+'"><div class="rlab">'+esc(p.lab)+'<i>'+esc(p.sub)+(REF[p.key]?' · reference, not in total':'')+'</i></div><div class="rmid '+cl(p.u)+'">'+(p.n?uu(p.u):"–")+'</div><div class="rsub">'+line(p,p.key==="pz"?"parlays":p.key==="lw"?"ladders":"picks",p.key==="pz"?"won":p.key==="lw"?"in profit":"hit")+'</div></div>'}).join("")+'</div>';
-  if(wks.length)h+='<div class="rlab" style="margin-top:6px">Week by week</div><div class="tw"><table class="rwk"><thead><tr><th>Week of</th>'+parts.filter(function(p){return !REF[p.key]}).map(function(p){return '<th class="n">'+esc(p.key==="ft"?"Team basket":p.key==="mf"?"Method":p.key==="pz"?"Parlays":p.key==="lw"?"Ladders":p.key==="fb"?"1st basket":p.key==="t5"?"Top 5":p.lab)+'</th>'}).join("")+'<th class="n">Total</th><th class="n rate">Running</th>'+parts.filter(function(p){return REF[p.key]}).map(function(p){return '<th class="n rref" title="Reference only, not in the total">'+(p.key==="mf"?"Method":"Parlays")+' · ref</th>'}).join("")+'</tr></thead><tbody>'+
+  if(wks.length)h+='<div class="rlab" style="margin-top:6px">Week by week</div><div class="tw"><table class="rwk"><thead><tr><th>Week of</th>'+parts.filter(function(p){return !REF[p.key]}).map(function(p){return '<th class="n">'+esc(p.key==="ft"?"Team basket":p.key==="mf"?"Method":p.key==="pz"?"Parlays":p.key==="lw"?"Ladders":p.key==="fb"?"1st basket":p.key==="t5"?"Top 5":p.lab)+'</th>'}).join("")+'<th class="n">Total</th><th class="n rate">Running</th>'+parts.filter(function(p){return REF[p.key]}).map(function(p){return '<th class="n rref" title="Reference only, not in the total">'+(p.key==="mf"?"Method":p.key==="gp"?"Big gaps":"Parlays")+' · ref</th>'}).join("")+'</tr></thead><tbody>'+
     wks.map(function(k){var r=W[k];run+=r.tot;return '<tr><td>'+fmtD(k)+'</td>'+parts.filter(function(p){return !REF[p.key]}).map(function(p){var v=r[p.key];return '<td class="n">'+(v==null?'<span class="o">–</span>':'<span class="'+cl(v)+'">'+uu(v)+'</span>')+'</td>'}).join("")+'<td class="n"><b class="'+cl(r.tot)+'">'+uu(r.tot)+'</b></td><td class="n rate"><b class="'+cl(run)+'">'+uu(run)+'</b></td>'+parts.filter(function(p){return REF[p.key]}).map(function(p){var v=r[p.key];return '<td class="n rref">'+(v==null?'<span class="o">–</span>':'<span class="'+cl(v)+'">'+uu(v)+'</span>')+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table></div>';
   h+='<p class="note">The total counts the model-backed bets, settled at the stored price before tip, best price across books: one unit on each Best play for threes, rebounds and assists, one unit split across each Ladder watch ladder as suggested, one unit on each first basket shooter picked in a 4-chevron game (games at fewer chevrons are left out), one unit on each of the night\'s Top 5 first basket confidences not already a 4-chevron pick (a player on both lists counts once, one unit; the full Top 5 record is in its own table further down), and '+FTP.u+'u on each first team basket pick. Method picks ('+MFP.u+'u each) and parlay ideas (one unit each) are research reference points: their records are shown, dimmed, but they are not in the total, the week totals or the running line. '+(S.win?'Counts the betting window only (switch to All dates below to count everything). ':'Counts every date of the season. ')+'Weeks run Monday to Sunday. Each part has its full record further down this page.</p></section>';
   return h}
