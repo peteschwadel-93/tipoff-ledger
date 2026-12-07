@@ -859,6 +859,11 @@ function vPicks(){
       (!played.length?"":'<td>'+(t?(t.w?nm(t.w)+" ("+t.wt+")":t.pos):"–")+'</td><td>'+(fa?nm(fa.s[0])+" ("+fa.t+")":"–")+'</td><td>'+(fs?nm(fs[0])+" ("+fs[1]+")":"–")+'</td>')+'</tr>'}).join("")+'</tbody></table></div></section>':"";
   S._days=days;
   // one slate table: with prices on record it ranks by value score (likely scorers at a fair price first); before prices arrive it ranks by confidence
+  /* Dec 6: confidences frozen at tip. The lock step saves every expected starter's confidence as of the last run before his game
+     starts (locks.cf); once a game has started its players keep those numbers, and anyone not on the saved list drops out, so the
+     Top 5 and this table no longer move while games are on (live feeds can briefly misreport the jumpers or starters). */
+  var CF=(lkOf(day)||{}).cf;
+  if(CF)confL=confL.filter(function(s){var m=s.r.m,f=CF[day+"|"+m.a+"|"+m.h];if(!f||!t3Started(m))return true;var v=f.r[s.e.x.p];if(v==null)return false;s.e=Object.assign({},s.e,{p:v,fz:1});return true});
   confL.forEach(function(s){var o=oddsOf(s.r.m),pr=o&&priceOf(o,s.e.x.p);if(pr){var pay=pr[1]>0?1+pr[1]/100:1+100/-pr[1];s.price=pr[1];s.book=pr[2];s.all=pr[3];s.ev=s.e.p*pay-1;s.vs=valScore(s.e.p,pay)}});
   var nPriced=confL.filter(function(s){return s.vs!=null}).length,cOdds=nPriced>0;
   // the night's top five by confidence among players priced at any book: the same five the Tracker's "Top first-basket chances" table grades
@@ -1548,6 +1553,8 @@ function gapRecord(sy){var ck=sy+"|"+S.book+"|"+(S.bookOff?1:0);if(D._gpr&&D._gp
     legs.sort(function(a,b){return b.gp-a.gp});var seen={},a={d:d,n:0,w:0,u:0};
     legs.forEach(function(x){if(a.n>=5||seen[x.p])return;seen[x.p]=1;a.n++;if(x.hit){a.w++;a.u+=x.pay-1}else a.u-=1});return a}).filter(function(a){return a.n});
   D._gpr={k:ck,days:out};return out}
+function confFreeze(day){try{fbInfo(day,-1)}catch(_){return {}}var L=(S._fbi&&S._fbi.key.indexOf(day+"|")===0)?S._fbi.list:[],o={};
+  L.forEach(function(E){if(!E||!E.e||!E.e.x||!E.r||!E.r.m||E.e.p==null)return;var m=E.r.m,k=day+"|"+m.a+"|"+m.h;(o[k]=o[k]||{r:{}}).r[E.e.x.p]=+E.e.p.toFixed(5)});return o}
 function gapLegs(day){var legs=[];["rb","as"].forEach(function(sk){var T=null;try{T=inSK(sk,function(){return t3Day(day)})}catch(_){}
     (T&&T.rows||[]).forEach(function(r){if(r.dnp||!r.cand)return;r.cand.forEach(function(x){if(x.rg||x.price==null||x.mk==null||x.p==null)return;var gp=x.p-x.mk;if(gp>=.06)legs.push({sk:sk,r:r,x:x,gp:gp})})})});
   legs.sort(function(a,b){return b.gp-a.gp});var seen={},out=[];legs.forEach(function(L){if(out.length>=5||seen[L.r.p])return;seen[L.r.p]=1;out.push(L)});return out}
@@ -2778,7 +2785,7 @@ function mvPlayerHtml(p,day0){var M=D.movers||{},cand=[day0,S.day,todayET()].con
       (q&&Math.abs(dq)>=.05?'<span class="'+cl(dq)+'">chance '+(e.b[0]*100).toFixed(1)+'% → '+(e.f[0]*100).toFixed(1)+'%</span>':'')+
       (dv!=null&&Math.abs(dv)>=.05?'<span class="'+cl(dv)+'">value '+(e.b[2]>0?"+":"")+e.b[2].toFixed(1)+' → '+(e.f[2]>0?"+":"")+e.f[2].toFixed(1)+'</span>':'')+'</span></div>'}).join("")+'</div></div>'}
 
-if(typeof window!=="undefined"&&window.__TL_HOOK)window.__TL_HOOK({mfRows:mfRows,mfFill:mfFill,mfCap:mfCap,mfOut:mfOut,ftMs2:ftMs,pzPick:pzPick,mvRecord:mvRecord,mvSnap:mvSnap,data:function(){return D},S:S,todayET:todayET,t3Day:t3Day,t3Started:t3Started,t3Freeze:t3Freeze,t3PickOut:t3PickOut,t3LadOut:t3LadOut,t3LadderList:t3LadderList,t3Fill:t3Fill,pzMore:pzMore,booksOn:booksOn,propOpen:propOpen,propCap:propCap,ladFill:ladFill,inSK:inSK,STAT:STAT,t3AtLeast:t3AtLeast,ftDay:ftDay,ftFill:ftFill,ftOut:ftOut,ftMs:ftMs});
+if(typeof window!=="undefined"&&window.__TL_HOOK)window.__TL_HOOK({confFreeze:confFreeze,mfRows:mfRows,mfFill:mfFill,mfCap:mfCap,mfOut:mfOut,ftMs2:ftMs,pzPick:pzPick,mvRecord:mvRecord,mvSnap:mvSnap,data:function(){return D},S:S,todayET:todayET,t3Day:t3Day,t3Started:t3Started,t3Freeze:t3Freeze,t3PickOut:t3PickOut,t3LadOut:t3LadOut,t3LadderList:t3LadderList,t3Fill:t3Fill,pzMore:pzMore,booksOn:booksOn,propOpen:propOpen,propCap:propCap,ladFill:ladFill,inSK:inSK,STAT:STAT,t3AtLeast:t3AtLeast,ftDay:ftDay,ftFill:ftFill,ftOut:ftOut,ftMs:ftMs});
 /* ---- live stats, straight from ESPN once a minute while a game is on (the page's own five-minute rebuild runs 5 to 15 minutes behind).
    Fills each live game's box (threes, rebounds, assists, minutes) and its first basket; the next rebuild replaces it with the NBA's own numbers. ---- */
 var LVS={},LVB={},ESPN="https://site.api.espn.com/apis/site/v2/sports/basketball/nba/",LVAB={GS:"GSW",NY:"NYK",SA:"SAS",NO:"NOP",UTAH:"UTA",WSH:"WAS",PHO:"PHX"};

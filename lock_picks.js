@@ -147,6 +147,18 @@ if (api.booksOn) {
   rec.ft = picks; rec.ftseen = seen;
   if (!ms.length) ms = fms;
 })();
+/* Top 5 first basket: every expected starter's confidence, as of the last run before his game starts. Games still to start are
+   rewritten each run; a started game keeps what it had, so the night's Top 5 does not move while games are on. */
+(function lockConf() {
+  if (!api.confFreeze) return;
+  try {
+    const fms = api.ftMs(day);
+    if (!fms.length) return;
+    const nowCf = api.confFreeze(day), cf = Object.assign({}, prev.cf || {});
+    fms.filter(m => !started(m)).forEach(m => { const k = day + "|" + m.a + "|" + m.h; if (nowCf[k]) cf[k] = { at: stamp, r: nowCf[k].r }; });
+    rec.cf = cf;
+  } catch (e) { console.error("top 5 freeze: " + e.message); }
+})();
 /* Method picks: the likeliest player-and-method bets, one for every two games and at most four a night, kept once their game starts, the rest refilled from games still to start. */
 (function lockMf() {
   if (!api.mfRows) return;
