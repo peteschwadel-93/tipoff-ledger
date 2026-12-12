@@ -458,8 +458,8 @@ def load_nba(season, cache="pbp_cache"):
                     pass
                 if status != 2:
                     continue
-            # 002 = regular season, 004 = playoffs, 005 = play-in
-            if gid[:3] not in ("002", "004", "005") or gid[3:5] != yy:
+            # 002 = regular season, 004 = playoffs, 005 = play-in, 006 = NBA Cup final (not in the standings, but a real game to bet)
+            if gid[:3] not in ("002", "004", "005", "006") or gid[3:5] != yy:
                 continue
             path = os.path.join(cache, f"{gid}.json")
             if status == 2:  # in progress: read what has happened so far, never cache it
@@ -482,7 +482,7 @@ def load_nba(season, cache="pbp_cache"):
             for act in actions:
                 row = {k: v for k, v in act.items() if k in COLS}
                 row["gameId"] = int(gid)
-                row["po"] = 0 if gid[:3] == "002" else 1
+                row["po"] = 0 if gid[:3] in ("002", "006") else 1
                 row["ssn"] = season
                 row["live"] = 1 if status == 2 else 0
                 rows.append(row)
