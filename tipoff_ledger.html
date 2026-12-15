@@ -2174,14 +2174,18 @@ function payToAm(pay){return pay>=2?Math.round((pay-1)*100):-Math.round(100/(pay
    with every leg still beating its price there. Tonight's ideas: the best three-leg and the best two two-leg parlays, no player
    used twice. Stakes are an eighth of Kelly, 0.1u to 0.5u. First basket and first team basket are never used. */
 var PZ={minEdge:.03,maxEdge:.25,minMain:.45,minRung:.3,gap:.12,cand:24,two:2,three:1,frac:1/8,ucap:.5,umin:.1};
+/* Dec 15: Parlay ideas build from the two leg sources that have made money on their own: the shaded rungs of the rebound and
+   assist Ladder watch ladders, and the Big gaps main lines (model 6+ points over the market). On Nov 1 - Dec 14 at best prices,
+   the old legs (any threes, rebound or assist main line or rung 3-25% over its price) went 31 of 107 for +5%; these went 20 of 69
+   for +42%. Same picker as before: by edge over payout, one a player, each from a different game. Nights locked before stay as kept. */
 function pzLegs(day,openOnly){var best={};
-  ["t3","rb","as"].forEach(function(sk){inSK(sk,function(){var C=SC();t3Day(day).rows.forEach(function(r){
-    if(!r.o||!r.cand||!r.ln||r.chk||r.pr.att<C.volShow)return;if(openOnly&&t3Started(r.m))return;var bOv=r.st&&(blowRisk(r.m)||0)>=GL.skip;var kk=Math.floor(r.ln[1])+1;
-    r.cand.forEach(function(x){var main=!x.rg;if(main&&!/^(Over|Under) /.test(x.lab))return;if(bOv&&x.over)return;if(!main&&x.k!==kk+1&&x.k!==kk+2)return;
-      if(x.gap>PZ.gap||x.p<(main?PZ.minMain:PZ.minRung)||x.ev<PZ.minEdge||x.ev>PZ.maxEdge)return;
-      var bk={};Object.keys(x.all||{}).forEach(function(b){if(b.indexOf(" · ")<0&&x.all[b]!=null)bk[b]=x.all[b]});if(!Object.keys(bk).length&&x.book)bk[x.book]=x.price; // only books hanging this exact bet
-      var c={sk:sk,x:x,r:r,p:r.p,g:r.m.a+"@"+r.m.h,ts:r.m.ts||null,ps:x.p,bk:bk,ks:x.ev/(x.pay-1)};
-      if(!best[r.p]||c.ks>best[r.p].ks)best[r.p]=c})})})});
+  function put(sk,x,r){if(openOnly&&t3Started(r.m))return;if(x.p==null||x.pay==null||x.ev==null||x.ev<=0)return;
+    var bk={};Object.keys(x.all||{}).forEach(function(b){if(b.indexOf(" · ")<0&&x.all[b]!=null)bk[b]=x.all[b]});if(!Object.keys(bk).length&&x.book)bk[x.book]=x.price; // only books hanging this exact bet
+    var c={sk:sk,x:x,r:r,p:r.p,g:r.m.a+"@"+r.m.h,ts:r.m.ts||null,ps:x.p,bk:bk,ks:x.ev/(x.pay-1)};
+    if(!best[r.p]||c.ks>best[r.p].ks)best[r.p]=c}
+  ["rb","as"].forEach(function(sk){inSK(sk,function(){t3Day(day).rows.forEach(function(r){if(!r.o||!r.cand||r.chk||r.dnp)return;
+    var LD=t3LadderOf(r);/* the same ladders Ladder watch shows */(LD&&LD.pos||[]).forEach(function(x){put(sk,x,r)})})})});
+  gapLegs(day).forEach(function(G){put(G.sk,G.x,G.r)});
   return Object.keys(best).map(function(p){return best[p]}).sort(function(a,b){return b.ks-a.ks}).slice(0,PZ.cand)}
 function pzPrice(L){var best=null,books=Object.keys(L[0].bk);if(S.book&&!S.bookOff)books=books.filter(function(b){return b===S.book});
   books.forEach(function(b){var pay=1,ok=true;L.forEach(function(l){var pr=l.bk[b];if(pr==null||l.ps*payOf(pr)-1<=0){ok=false;return}pay*=payOf(pr)});if(ok&&(!best||pay>best.pay))best={book:b,pay:pay}});return best}
@@ -2282,15 +2286,18 @@ function pzRecord(){if(D._pzr)return D._pzr;var days={},kb=S.book,R={n:0,w:0,u:0
    assist legs (main lines only, one per player, each from a different game, the model within 12 points of the market)
    whose combined price lands between +100 and +200 at one book. No edge filter. Worked out fresh each time, dropping
    games once they tip; not locked, not tracked, not part of any record. ---- */
+/* Dec 15: rebounds and assists only (threes legs lose), main lines and ladder rungs, 45%+ chance, ranked by chance x payout rather
+   than chance alone. Nov 1 - Dec 14, top three a night at best prices: old (main lines of all three stats, by chance) 48 of 111, -5%;
+   this 25 of 68, +7%. Small samples: for fun, not tracked. */
 function likelyLegs(day){var out=[],kb=S.book,ko=S.bookOff;S.book="";S.bookOff=1;
-  try{["t3","rb","as"].forEach(function(sk){inSK(sk,function(){var C=SC();t3Day(day).rows.forEach(function(r){
+  try{["rb","as"].forEach(function(sk){inSK(sk,function(){var C=SC();t3Day(day).rows.forEach(function(r){
     if(!r.o||!r.cand||!r.ln||r.chk||r.pr.att<C.volShow||t3Started(r.m))return;
-    r.cand.forEach(function(x){if(x.rg||!/^(Over|Under) /.test(x.lab)||x.p<.5||x.gap>.12)return;
+    r.cand.forEach(function(x){var main=!x.rg;if(main&&!/^(Over|Under) /.test(x.lab))return;if(!main&&!x.over)return;if(x.p<.45||x.gap>.12||x.pay==null)return;
       var bk={};Object.keys(x.all||{}).forEach(function(b){if(b.indexOf(" · ")<0&&x.all[b]!=null)bk[b]=x.all[b]});if(!Object.keys(bk).length&&x.book)bk[x.book]=x.price;
       if(Object.keys(bk).length)out.push({sk:sk,x:x,r:r,p:r.p,g:r.m.a+"@"+r.m.h,ts:r.m.ts||null,ps:x.p,bk:bk})})})})})}
   finally{S.book=kb;S.bookOff=ko}
-  var best={};out.forEach(function(c){if(!best[c.p]||c.ps>best[c.p].ps)best[c.p]=c});
-  return Object.keys(best).map(function(p){return best[p]}).sort(function(a,b){return b.ps-a.ps}).slice(0,24)}
+  var best={};out.forEach(function(c){c.v=c.ps*c.x.pay;if(!best[c.p]||c.v>best[c.p].v)best[c.p]=c});
+  return Object.keys(best).map(function(p){return best[p]}).sort(function(a,b){return b.v-a.v}).slice(0,24)}
 function likelyCombos(day){var L=likelyLegs(day),found=[];
   function add(ix){var Ls=ix.map(function(i){return L[i]}),gs={},ps={},P=1;
     for(var i=0;i<Ls.length;i++){if(gs[Ls[i].g]||ps[Ls[i].p])return;gs[Ls[i].g]=1;ps[Ls[i].p]=1;P*=Ls[i].ps}
@@ -2299,13 +2306,13 @@ function likelyCombos(day){var L=likelyLegs(day),found=[];
       if(ok&&pay>=2&&pay<=3&&(!best||pay>best.pay))best={book:b,pay:pay}});
     if(best)found.push({L:Ls,P:P,pay:best.pay,book:best.book,ev:P*best.pay-1,ks:P})}
   for(var i=0;i<L.length;i++)for(var j=i+1;j<L.length;j++){add([i,j]);for(var k=j+1;k<L.length;k++)add([i,j,k])}
-  found.sort(function(a,b){return b.P-a.P});
+  found.sort(function(a,b){return b.P*b.pay-a.P*a.pay});
   return found.slice(0,12).map(function(c){return pzOut(c,day)})}
 function likelyCard(z,i){return '<div class="pzc"><div class="pzh"><b>'+z.legs.length+'-leg</b> <span class="o">at</span> '+esc(z.book)+' <b class="pzp">'+fmtP(z.price)+'</b></div>'+
   '<div class="pzl">'+z.legs.map(function(l){return '<div><b>'+nm(l.p)+'</b> <span class="o">'+esc(l.t)+'</span> <span>'+esc(pzLegTxt(l))+'</span> <span class="o">'+fmtP(l.price)+' · '+(l.ps*100).toFixed(1)+'%</span></div>'}).join("")+'</div>'+
   '<div class="pzf"><span>Chance <b>'+(z.P*100).toFixed(1)+'%</b></span><span>Fair <b>'+fairOdds(z.P)+'</b></span><button class="btn2 pzadd" data-pz="'+i+'">+ Add to My bets</button></div></div>'}
 function likelySection(lk,off){return '<section class="panel" style="margin-top:20px"><div class="phead"><h2>+100 likely</h2><span class="tag">'+lk.length+' combination'+(lk.length===1?'':'s')+' · 2 or 3 legs · priced +100 to +200</span></div>'+
-  '<p class="note">For the weekly bet with friends. No value filter: the most likely combinations of threes, rebound and assist legs (main lines only, one a player, each from a different game) whose combined price lands between +100 and +200 at one book, sorted by chance. Games drop off once they tip. Not locked, not tracked and not part of any record.</p>'+
+  '<p class="note">For the weekly bet with friends. Rebound and assist legs only (main lines and ladder rungs with a 45% or better chance, one a player, each from a different game) whose combined price lands between +100 and +200 at one book, sorted by chance times payout, so a likely leg at a fair price beats a likelier one that pays nothing. Games drop off once they tip. Not locked, not tracked and not part of any record.</p>'+
   (lk.length?'<div class="pzgrid">'+lk.map(function(z,j){return likelyCard(z,off+j)}).join("")+'</div>':'<p class="empty">No combination of tonight\'s legs lands between +100 and +200 at one book.</p>')+'</section>'}
 function vParlays(){
   var all=D.games,sched=D.sched||[],today=todayET(),sd={},pd={};sched.forEach(function(x){if(x.d>=today)sd[x.d]=1});all.forEach(function(g){pd[g.d]=1});
@@ -2319,7 +2326,7 @@ function vParlays(){
   var mt=more.length?'<section class="panel"><div class="phead"><h2>More combinations</h2><span class="nightly">'+(mg.length?nightTag(mu,mw+' of '+mg.length+' won at the stakes shown','If you had bet every settled combination at its suggested stake. Not part of the parlay record.'):'')+(MR.n?'<span class="tag" title="Every settled combination since they were locked, at the suggested stakes">SEASON '+MR.w+' OF '+MR.n+' · '+(MR.u>=0?"+":"−")+Math.abs(MR.u).toFixed(2)+'U</span> ':'')+'<span class="tag">next '+more.length+' by edge over payout · players can repeat · locked at tip</span></span></div><div class="tw"><table><thead><tr><th>Legs</th><th>Book</th><th class="n">Price</th><th class="n">Chance</th><th class="n">Fair</th><th class="n">Edge</th><th class="n">Stake</th><th></th></tr></thead><tbody>'+
     more.map(function(z,j){return '<tr><td>'+z.legs.map(function(l){return '<div><b>'+nm(l.p)+'</b> <span class="o">'+esc(l.t)+'</span> '+esc(pzLegTxt(l))+' <span class="o">'+fmtP(l.price)+' · '+(l.ps*100).toFixed(0)+'%</span>'+(l.st==="won"?' <span class="tag w">HIT</span>':l.st==="lost"?' <span class="tag l">MISS</span>':'')+'</div>'}).join("")+'</td><td>'+esc(z.book)+'</td><td class="n"><b>'+fmtP(z.price)+'</b></td><td class="n">'+(z.P*100).toFixed(1)+'%</td><td class="n">'+fairOdds(z.P)+'</td><td class="n"><span class="tag w">+'+Math.round(z.ev*100)+'%</span></td><td class="n">'+(z.units?z.units.toFixed(2)+'u':'–')+'</td><td>'+(z.win==null?'<button class="btn2 pzadd" data-pz="'+(list.length+j)+'">+ Add</button>':z.win>0?'<span class="tag w">WON</span>':z.win<0?'<span class="tag l">LOST</span>':'<span class="tag">VOID</span>')+'</td></tr>'}).join("")+'</tbody></table></div></section>':'';
   view.innerHTML='<div class="picks"><section class="panel"><div class="phead"><h2>Parlay ideas</h2><div class="pickers">'+(gr.length?nightTag(nu,nw+' of '+gr.length+' won'):'')+'<button class="more" id="dayPrev"'+(at>=days.length-1?" disabled":"")+'>Earlier day</button><label class="f">Day <select id="selDay">'+opts+'</select></label><button class="more" id="dayNext"'+(at<=0?" disabled":"")+'>Later day</button>'+bookPicker(day)+'</div></div>'+
-    '<p class="note">Threes, rebound and assist legs that each beat their own price, one a player and each from a different game, so the book pays the full multiplied price and the legs do not lean on each other. A leg is a main-line over or under with a 45% or better pick chance, or a ladder rung one or two above the line with 30% or better, each 3% to 25% over its price, with the model within 12 points of the market. Each idea is priced at the one book that posts every leg and pays the most (or only at your chosen book when one is picked above), with every leg still beating its price there. The chance multiplies the legs\' chances; edges compound, and so do misses, so the stake is an eighth of Kelly, 0.1u to 0.5u. First basket and first team basket are never used. The ideas lock when their first game starts and are tracked on the Tracker'+(R.n?': <b>'+R.w+' of '+R.n+' won, '+(R.u>=0?"+":"−")+Math.abs(R.u).toFixed(2)+'u</b> at one unit each':'')+'. Every leg here is listed on its own on the Threes, Rebounds or Assists tab.</p>'+
+    '<p class="note">Built from the two leg sources that win on their own: the shaded rungs of tonight\'s rebound and assist Ladder watch ladders, and the Big gaps main lines (model 6+ points over the market). One leg a player, each from a different game, so the book pays the full multiplied price and the legs do not lean on each other. Threes are left out. Each idea is priced at the one book that posts every leg and pays the most (or only at your chosen book when one is picked above), with every leg still beating its price there. The chance multiplies the legs\' chances; edges compound, and so do misses, so the stake is an eighth of Kelly, 0.1u to 0.5u. First basket and first team basket are never used. The ideas lock when their first game starts and are tracked on the Tracker'+(R.n?': <b>'+R.w+' of '+R.n+' won, '+(R.u>=0?"+":"−")+Math.abs(R.u).toFixed(2)+'u</b> at one unit each':'')+'. Every leg here is listed on its own under Ladder watch on the Rebounds or Assists tab, or under Big gaps on Picks. Nights before Dec 15 keep the ideas they locked with.</p>'+
     (list.length?'<div class="pzgrid">'+list.map(pzCard).join("")+'</div>':'<p class="empty">'+(legs.length<2?'Parlay ideas need prices for at least two legs from different games. '+(legs.length?'Tonight there is one.':'Tonight there are none yet, usually because prices are not on record yet; the first look is about twelve hours before tip.'):'No combination of tonight\'s legs beats its price at a single book.')+'</p>')+'</section>'+tgHtml(day)+mt+likelySection(lk,lkOff)+'</div>'}
 
 /* ---- value checker for My bets: the chance the page gives each bet, its fair price and the edge at your odds ----
