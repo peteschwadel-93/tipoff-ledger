@@ -209,6 +209,50 @@ if (api.booksOn) {
     }
   } catch (e) { console.error("parlay ideas: " + e.message); }
 })();
+/* Lineup alerts: when both teams' starting fives are confirmed for a game that has bets in it (a 4-chevron shooter, a Top 5
+   player or a first team basket pick), send a push through ntfy (https://ntfy.sh) to the topic in the NTFY_TOPIC secret.
+   Confidences and chevrons barely move once lineups are in, so this is the moment to bet. Each game alerts once; if its bets
+   change before tip (a late scratch), an update follows. Without the secret nothing is sent. */
+(function lineupAlerts() {
+  const topic = process.env.NTFY_TOPIC, dry = process.env.NTFY_DRY;
+  if (!topic && !dry) return;
+  try {
+    const OK = { nba: 1, "bm-v": 1 }, sched = (D.sched || []).filter(u => u.d === day), al = Object.assign({}, prev.al || {});
+    api.confFreeze(day);
+    const fbi = S._fbi && S._fbi.key.indexOf(day + "|") === 0 ? S._fbi.list : [];
+    const nm = p => D.players[p] || ("#" + p), am = x => x == null ? "no price" : (x > 0 ? "+" : "") + x;
+    const priceOf = p => { const E = fbi.find(E => E.e.x.p === p); return E ? am(E.price) + (E.book ? " " + E.book : "") : "no price"; };
+    // the night's Top 5, ranked the same way as the page: frozen values for games that have started, current values for the rest
+    const t5 = Object.entries(rec.cf || {}).flatMap(([g, x]) => Object.entries(x.r).map(([p, v]) => ({ p: +p, v, g }))).sort((a, b) => b.v - a.v).slice(0, 5);
+    const sent = [];
+    sched.forEach(u => {
+      const key = day + "|" + u.a + "|" + u.h, m = (api.ftMs(day) || []).find(q => q.a === u.a && q.h === u.h);
+      if (!m || started(m)) return;
+      const src = u.src || {};
+      if (!(OK[src[u.a]] && OK[src[u.h]]) && !process.env.NTFY_ANY) return;   // both fives confirmed (NTFY_ANY: testing)
+      const lines = [], sig = [];
+      const R = (fbi.find(E => E.r && E.r.m && E.r.m.a === u.a && E.r.m.h === u.h) || {}).r;
+      if (R && R.lv === 4 && R.fav && R.top) {
+        const sh = R.top.slice(0, 3).map(x => x.p);
+        lines.push("4-chevron " + R.fav + " (" + (R.abs != null ? R.abs : Math.round((R.rt && R.rt.p || 0) * 100)) + "% tip): " + sh.map(p => nm(p) + " " + priceOf(p)).join(", "));
+        sh.forEach(p => sig.push("fb" + p));
+      }
+      t5.forEach((x, i) => { if (x.g !== key) return; lines.push("Top 5 #" + (i + 1) + ": " + nm(x.p) + " " + priceOf(x.p) + (sig.indexOf("fb" + x.p) >= 0 ? " (also a 4-chevron pick, one bet)" : "")); sig.push("t5" + x.p); });
+      (rec.ft || []).filter(k => k.a === u.a && k.h === u.h).forEach(k => { lines.push("First team basket: " + k.n + " (" + k.t + ") " + am(k.price) + (k.book ? " " + k.book : "")); sig.push("ft" + k.p); });
+      if (!lines.length) return;
+      const sg = sig.sort().join(","), before = al[key];
+      if (before && before.sig === sg) return;
+      const tip = u.t ? u.t.replace(/ ET$/, "") : "";
+      const msg = { topic: topic || "dry-run", title: (before ? "Update · " : "") + u.a + " @ " + u.h + " lineups in" + (tip ? " · tip " + tip : ""), message: lines.join("\n"), tags: ["basketball"], priority: before ? 3 : 4,
+        click: process.env.SITE_URL || "https://peteschwadel-93.github.io/tipoff-ledger/" };
+      if (dry) console.log("ntfy (dry run): " + JSON.stringify(msg));
+      else require("child_process").execFileSync("curl", ["-s", "-m", "15", "-H", "Content-Type: application/json", "-d", JSON.stringify(msg), "https://ntfy.sh/"], { stdio: "ignore" });
+      al[key] = { sig: sg, at: stamp }; sent.push(u.a + "@" + u.h);
+    });
+    rec.al = al;
+    if (sent.length) console.log("lineup alerts sent: " + sent.join(", "));
+  } catch (e) { console.error("lineup alerts: " + e.message); }
+})();
 if (ms.length) {
   const any = ms.some(started), all = ms.every(started);
   rec.at = (prev.at && all) ? prev.at : stamp; rec.locked = any ? 1 : 0; rec.done = all ? 1 : 0;
