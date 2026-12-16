@@ -56,6 +56,8 @@ jobs:
         id: lock
         if: steps.build.outcome == 'success'
         continue-on-error: true
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}   # lineup alerts to your phone (ntfy app); leave the secret unset to turn them off
         run: node lock_picks.js tipoff_ledger.html picks.json movers.json
 
       # Keep what was flagged before each game (flags.json), the prices fetched (odds.json), the locked picks (picks.json)
