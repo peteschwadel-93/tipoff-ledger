@@ -698,7 +698,7 @@ function topShooters(t,day,m){
   if(!(m&&m.g))rows=rows.filter(function(x){return onRoster(t,x.p)});topShooters.all=rows;rows=rows.slice(0,3);
   // Dec 16: once a game has started, its four-chevron shooters are the three kept at the last refresh before tip (the ones the
   // lineup alert sent), not a re-rank from the play-by-play starters, so the page and the Tracker grade what could be bet
-  var FZ=m&&m.g&&!S.lockOff?((lkOf(day)||{}).fz||{})[day+"|"+m.a+"|"+m.h]:null;
+  var LKs=m&&m.g&&!S.lockOff?lkOf(day)||{}:{},FK=day+"|"+m.a+"|"+m.h,FZ=(LKs.sfz||{})[FK]||((LKs.fz||{})[FK]&&LKs.fz[FK].top?LKs.fz[FK]:null); // sfz; Dec 16-17 saved them under fz by mistake
   if(FZ&&FZ.t===t&&FZ.top&&FZ.top.length)rows=FZ.top.map(function(p){var x=P[p]||r(p);if(x.rate==null)x.rate=(x.c+3)/(x.st+5);x.fz=1;return x});
   var cs=CATS.filter(function(k){return S.ft||k!=="Free throws"});
   topShooters.rows=rows;topShooters.games=win.length;topShooters.season=sp.length>=5;
@@ -893,7 +893,13 @@ function vPicks(){
   confL.forEach(function(s){var o=oddsOf(s.r.m),pr=o&&priceOf(o,s.e.x.p);if(pr){var pay=pr[1]>0?1+pr[1]/100:1+100/-pr[1];s.price=pr[1];s.book=pr[2];s.all=pr[3];s.ev=s.e.p*pay-1;s.vs=valScore(s.e.p,pay)}});
   var nPriced=confL.filter(function(s){return s.vs!=null}).length,cOdds=nPriced>0;
   // the night's top five by confidence among players priced at any book: the same five the Tracker's "Top first-basket chances" table grades
-  var T5={},T10=[];confL.filter(function(s){var o=oddsOf(s.r.m),l=o&&o._k[normName(D.players[s.e.x.p])];return l&&l.length===1&&l[0][1]!=null&&s.e.p!=null}).sort(function(a,b){return b.e.p-a.e.p}).slice(0,10).forEach(function(s,i){if(i<5)T5[s.e.x.p+"|"+s.id]=i+1;T10.push(s)});
+  var T5={},T10=[],SRT=confL.filter(function(s){var o=oddsOf(s.r.m),l=o&&o._k[normName(D.players[s.e.x.p])];return l&&l.length===1&&l[0][1]!=null&&s.e.p!=null}).sort(function(a,b){return b.e.p-a.e.p});
+  // From Dec 17 a player is in the Top 5 if he was in it when his game locked (kept by the lock script at every refresh before tip),
+  // so a later game cannot bump someone already bet; games still to tip use the current ranking. Usually five, now and then six.
+  var TA=(lkOf(day)||{}).t5at,TOP=SRT.slice(0,5);
+  if(TA&&Object.keys(TA).length){TOP=SRT.filter(function(s,i){var m=s.r.m,a=TA[day+"|"+m.a+"|"+m.h];return a&&t3Started(m)?a.p.indexOf(s.e.x.p)>=0:i<5})}
+  var inT={};TOP.forEach(function(s,i){T5[s.e.x.p+"|"+s.id]=i+1;inT[s.e.x.p+"|"+s.id]=1});
+  T10=TOP.concat(SRT.filter(function(s){return !inT[s.e.x.p+"|"+s.id]})).slice(0,Math.max(10,TOP.length+5));
   S._conf={day:day,list:confL};
   confL.sort(function(a,b){return (b.vs!=null)-(a.vs!=null)||(cOdds&&a.vs!=null?b.vs-a.vs:0)||b.e.p-a.e.p});
   var cPlayed=confL.some(function(s){return s.r.m.g}),cShown=confL.filter(function(s){return pkOn(s.r.m)}).slice(0,S.pkGame||S.confAll?999:20),nPos=confL.filter(function(s){return s.ev>0}).length;
@@ -916,7 +922,7 @@ function vPicks(){
     (!S.pkGame&&confL.length>cShown.length?'<p class="note">Showing the top '+cShown.length+' of '+confL.length+'. Each game\'s card below has both teams\' full value tables once prices are in.</p>':'')+'</section>':"";
   // Top 5 first basket (replaced Method picks on this page Dec 1; method picks are still tracked on the Tracker as a reference):
   // cards for the five, then the night's ranks 1-10 so anyone close to the cut is visible
-  var t5H="";S._t5={day:day,list:T10.slice(0,5)};
+  var t5H="";S._t5={day:day,list:TOP};
   if(T10.length){var tN=0,tH=0,tU=0,cut=T10[Math.min(4,T10.length-1)].e.p;
     function t5Res(s){var g=s.r.m.g,fs=g&&firstScore(g);return {g:g,fs:fs,hit:!!(fs&&fs[0]===s.e.x.p)}}
     function t5Card(s,i){var e=s.e,m=s.r.m,R=t5Res(s),pos=posOf(e.x.p),pr=s.price,pay=pr!=null?payOf(pr):null;
@@ -932,7 +938,7 @@ function vPicks(){
           row("Confidence · fair",'<b>'+(e.p*100).toFixed(1)+'%</b> <span class="o">· '+fairOdds(e.p)+'</span>')+
           (pay?row("Edge",'<span class="tag '+(e.p*pay-1>=0?'w':'l')+'">'+(e.p*pay-1>=0?'+':'−')+Math.abs(Math.round((e.p*pay-1)*100))+'%</span> <span class="o">needs '+(100/pay).toFixed(1)+'%</span>'):'')+'</div>'+
         '<div class="t3b sep">'+row("Team wins tip",e.rated?Math.round(e.tc*100)+'%':'<span class="o">no rating</span>')+row("Early shots per start",e.x.st?(e.x.c/e.x.st).toFixed(2)+' <span class="o">'+e.x.c+' in '+e.x.st+'</span>':'–')+'</div></article>'}
-    var t5Cards=T10.slice(0,5).map(t5Card).join("");
+    var t5Cards=TOP.map(t5Card).join("");
     var rows=T10.map(slRow).join("");
     t5H='<section class="panel"><div class="phead"><h2>Top 5 first basket</h2><span class="nightly">'+(tN?nightTag(tU,tH+' of '+tN+' hit','One unit on each at the price shown.'):'')+'<span class="tag">1u each</span></span></div>'+
       '<p class="note">The night\'s five highest confidences across every game, among players priced at any book, whatever the tip rating or any other pick rule. A player can still move until his game tips, as lineups, injuries and the tip jumper come in; SET means his game has tipped and his place is fixed. The Tracker grades these five at the best price across books.</p>'+
@@ -1199,7 +1205,7 @@ function t3Day0(day,raw){var all=D.games,sched=D.sched||[],C=SC(),LK=lkOf(day),P
   var mo=+day.slice(5,7),sy=+day.slice(0,4)-(mo>=9?0:1),rows=[],plays=[];
   ms.forEach(function(m,mi){var g=m.g,c=ctxOf(m),od=t3Odds(m);
     [m.a,m.h].forEach(function(t){var opp=t===m.h?m.a:m.h,pool={},conf=false,mi;
-      var FK=day+"|"+m.a+"|"+m.h,FZ=LK&&LK[C.fz]&&LK[C.fz][FK]&&t3Started(m)?LK[C.fz][FK].r.filter(function(q){return q.t===t}):null;
+      var FK=day+"|"+m.a+"|"+m.h,FZ=LK&&LK[C.fz]&&LK[C.fz][FK]&&LK[C.fz][FK].r&&t3Started(m)?LK[C.fz][FK].r.filter(function(q){return q.t===t}):null;
       if(FZ){FZ.forEach(function(q){pool[q.p]={st:!!q.st,fz:q,res:(g&&g.b3?(g.b3[t]||[]).filter(function(x){return x[0]===q.p})[0]:null)||null};conf=conf||!!q.cf});mi={v:0,who:[]}} // started: the numbers as they stood at the last refresh before tip
       else if(g&&g.b3){(g.b3[t]||[]).forEach(function(x){pool[x[0]]={st:(g.st[t]||[]).indexOf(x[0])>=0,res:x}});conf=true;var here={};(g.b3[t]||[]).forEach(function(x){here[x[0]]=1});mi=t3Miss(t,day,sy,function(p){return !here[p]})}
       else{ // not played yet: the posted or expected five, plus anyone in three of the team's last five games who is not listed out
@@ -1553,9 +1559,10 @@ function confRecord(sy){ // the night's top 1-5 first-basket chances, whatever t
   var ck=sy+"|"+S.book+"|"+S.ft;if(D._cfr&&D._cfr.k===ck)return D._cfr;
   var days={};D.games.forEach(function(g){if(!g.po&&seasonOf(g.d)===sy&&winOK(g.d)&&dayDone(g.d))days[g.d]=1});days=Object.keys(days).sort();
   var nights=days.map(function(d){try{fbInfo(d,-1)}catch(_){}var L=(S._fbi&&S._fbi.key.indexOf(d+"|")===0?S._fbi.list:[]).filter(function(E){return E&&E.e&&E.e.x&&E.price!=null&&E.e.p!=null&&E.r&&E.r.m&&E.r.m.g}).slice().sort(function(a,b){return b.e.p-a.e.p});
-    return {d:d,top:L.slice(0,5).filter(function(E){return !didNotPlay(E.r.m.g,E.t,E.e.x.p)}).map(function(E){var fs=firstScore(E.r.m.g);return {p:E.e.x.p,t:E.t,g:E.r.m.a+' @ '+E.r.m.h,ch:E.e.p,price:E.price,pay:payOf(E.price),hit:!!(fs&&fs[0]===E.e.x.p),fs:fs?fs[0]:null,fst:fs?fs[1]:null}})}}).filter(function(x){return x.top.length});
+    var TA=((D.locks||{})[d]||{}).t5at,TP=TA&&Object.keys(TA).length?L.filter(function(E,i){var a=TA[d+"|"+E.r.m.a+"|"+E.r.m.h];return a?a.p.indexOf(E.e.x.p)>=0:i<5}):L.slice(0,5);
+    return {d:d,top:TP.filter(function(E){return !didNotPlay(E.r.m.g,E.t,E.e.x.p)}).map(function(E){var fs=firstScore(E.r.m.g);return {p:E.e.x.p,t:E.t,g:E.r.m.a+' @ '+E.r.m.h,ch:E.e.p,price:E.price,pay:payOf(E.price),hit:!!(fs&&fs[0]===E.e.x.p),fs:fs?fs[0]:null,fst:fs?fs[1]:null}})}}).filter(function(x){return x.top.length});
   var mid=nights.length?nights[Math.floor(nights.length/2)].d:"",rows=[1,2,3,4,5].map(function(N){var r={N:N,n:0,h:0,ch:0,be:0,u:0,a:{n:0,u:0},b:{n:0,u:0}};
-    nights.forEach(function(x){x.top.slice(0,N).forEach(function(b){var u=b.hit?b.pay-1:-1,hf=x.d<mid?r.a:r.b;r.n++;r.h+=b.hit?1:0;r.ch+=b.ch;r.be+=1/b.pay;r.u+=u;hf.n++;hf.u+=u})});return r});
+    nights.forEach(function(x){x.top.slice(0,N===5?99:N).forEach(function(b){var u=b.hit?b.pay-1:-1,hf=x.d<mid?r.a:r.b;r.n++;r.h+=b.hit?1:0;r.ch+=b.ch;r.be+=1/b.pay;r.u+=u;hf.n++;hf.u+=u})});return r});
   var dd=nights.map(function(x){return x.d}),a1=dd.filter(function(d){return d<mid}),b1=dd.filter(function(d){return d>=mid});
   return D._cfr={k:ck,nightL:nights,nights:nights.length,rows:rows,ha:a1.length?[a1[0],a1[a1.length-1]]:null,hb:b1.length?[b1[0],b1[b1.length-1]]:null}}
 function confHtml(sy){var C=confRecord(sy),MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];

@@ -209,18 +209,39 @@ if (api.booksOn) {
     }
   } catch (e) { console.error("parlay ideas: " + e.message); }
 })();
+/* Top 5 at lock: at every refresh before a game tips, which of its players are in the night's Top 5 right now (players priced at
+   any book, ranked by confidence; games already started count at their frozen values). The page and the Tracker count a player
+   in the Top 5 if he was in it when his game locked, so a later game cannot bump someone who was bet at his tip. */
+let T5NOW = null;
+(function lockT5() {
+  try {
+    api.confFreeze(day);
+    const fbi = S._fbi && S._fbi.key.indexOf(day + "|") === 0 ? S._fbi.list : [], cf = rec.cf || {}, t5at = Object.assign({}, prev.t5at || {});
+    const L = fbi.filter(E => E && E.e && E.e.x && E.price != null && E.e.p != null && E.r && E.r.m).map(E => {
+      const k = day + "|" + E.r.m.a + "|" + E.r.m.h, f = cf[k];
+      const v = started(E.r.m) ? (f && f.r[E.e.x.p] != null ? f.r[E.e.x.p] : null) : E.e.p;
+      return { k, p: E.e.x.p, v, m: E.r.m };
+    }).filter(x => x.v != null).sort((a, b) => b.v - a.v);
+    T5NOW = L.slice(0, 5);
+    const games = {}; L.forEach(x => games[x.k] = x.m);
+    Object.keys(games).forEach(k => { if (started(games[k])) return; t5at[k] = { at: stamp, p: T5NOW.filter(x => x.k === k).map(x => x.p) }; });
+    rec.t5at = t5at;
+  } catch (e) { console.error("top 5 at lock: " + e.message); }
+})();
 /* Four-chevron shooters, kept at the last refresh before each game tips: the favoured team and its three picks. Once a game has
    started the page shows and the Tracker grades these, instead of re-ranking from the play-by-play starters. */
 (function lockShooters() {
   try {
     api.confFreeze(day);
-    const fbi = S._fbi && S._fbi.key.indexOf(day + "|") === 0 ? S._fbi.list : [], fz = Object.assign({}, prev.fz || {}), seen = {};
+    const fbi = S._fbi && S._fbi.key.indexOf(day + "|") === 0 ? S._fbi.list : [], fz = Object.assign({}, prev.sfz || {}), seen = {};
     fbi.forEach(E => {
       const R = E.r; if (!R || !R.m || seen[R.m.a + R.m.h]) return; seen[R.m.a + R.m.h] = 1;
       if (started(R.m) || !R.fav || !R.top || !R.top.length) return;
       fz[day + "|" + R.m.a + "|" + R.m.h] = { at: stamp, t: R.fav, lv: R.lv, top: R.top.slice(0, 3).map(x => x.p) };
     });
-    rec.fz = fz;
+    // Dec 17 fix: these were saved under "fz", the threes freeze's key, which broke the Threes, Rebounds and Assists tabs; move any back out
+    Object.keys(rec.fz || {}).forEach(k => { const x = rec.fz[k]; if (x && x.top && !x.r) { if (!fz[k]) fz[k] = x; delete rec.fz[k]; } });
+    rec.sfz = fz;
   } catch (e) { console.error("shooter freeze: " + e.message); }
 })();
 /* Lineup alerts: when both teams' starting fives are confirmed for a game that has bets in it (a 4-chevron shooter, a Top 5
@@ -237,7 +258,7 @@ if (api.booksOn) {
     const nm = p => D.players[p] || ("#" + p), am = x => x == null ? "no price" : (x > 0 ? "+" : "") + x;
     const priceOf = p => { const E = fbi.find(E => E.e.x.p === p); return E ? am(E.price) + (E.book ? " " + E.book : "") : "no price"; };
     // the night's Top 5, ranked the same way as the page: frozen values for games that have started, current values for the rest
-    const t5 = Object.entries(rec.cf || {}).flatMap(([g, x]) => Object.entries(x.r).map(([p, v]) => ({ p: +p, v, g }))).sort((a, b) => b.v - a.v).slice(0, 5);
+    const t5 = T5NOW ? T5NOW.map(x => ({ p: x.p, v: x.v, g: x.k })) : Object.entries(rec.cf || {}).flatMap(([g, x]) => Object.entries(x.r).map(([p, v]) => ({ p: +p, v, g }))).sort((a, b) => b.v - a.v).slice(0, 5);
     const sent = [];
     sched.forEach(u => {
       const key = day + "|" + u.a + "|" + u.h, m = (api.ftMs(day) || []).find(q => q.a === u.a && q.h === u.h);
