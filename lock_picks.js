@@ -209,6 +209,20 @@ if (api.booksOn) {
     }
   } catch (e) { console.error("parlay ideas: " + e.message); }
 })();
+/* Four-chevron shooters, kept at the last refresh before each game tips: the favoured team and its three picks. Once a game has
+   started the page shows and the Tracker grades these, instead of re-ranking from the play-by-play starters. */
+(function lockShooters() {
+  try {
+    api.confFreeze(day);
+    const fbi = S._fbi && S._fbi.key.indexOf(day + "|") === 0 ? S._fbi.list : [], fz = Object.assign({}, prev.fz || {}), seen = {};
+    fbi.forEach(E => {
+      const R = E.r; if (!R || !R.m || seen[R.m.a + R.m.h]) return; seen[R.m.a + R.m.h] = 1;
+      if (started(R.m) || !R.fav || !R.top || !R.top.length) return;
+      fz[day + "|" + R.m.a + "|" + R.m.h] = { at: stamp, t: R.fav, lv: R.lv, top: R.top.slice(0, 3).map(x => x.p) };
+    });
+    rec.fz = fz;
+  } catch (e) { console.error("shooter freeze: " + e.message); }
+})();
 /* Lineup alerts: when both teams' starting fives are confirmed for a game that has bets in it (a 4-chevron shooter, a Top 5
    player or a first team basket pick), send a push through ntfy (https://ntfy.sh) to the topic in the NTFY_TOPIC secret.
    Confidences and chevrons barely move once lineups are in, so this is the moment to bet. Each game alerts once; if its bets
