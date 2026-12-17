@@ -1543,14 +1543,17 @@ function t3LadTrackHtml(){var R=t3LadRecord(),run=0;
     list.slice(-30).reverse().map(function(e){var r=e.r,l=e.l,got=r.res?r.res[CC]:null;return '<tr><td>'+fmtD(e.d)+'</td><td>'+tmL(r.t)+'</td><td>'+nm(r.p)+'</td><td>'+l.pos.map(function(x){var hit=got!=null&&got>=x.k;return '<span class="tag'+(hit?' w':'')+'">'+x.k+'+'+SC().rg+' '+fmtP(x.price)+'</span>'}).join(' ')+'</td><td class="n">'+(got==null?'–':got)+'</td><td><span class="tag'+(l.res>0?' w':'')+'">'+(l.res>0?'IN PROFIT':'DOWN')+'</span></td><td class="n">'+un(l.res)+'</td></tr>'}).join('')+'</tbody></table></div></section>';
   return h}
 /* first basket picks in 4-chevron games: each of the favoured side's picked shooters, one unit at the price the Picks page showed */
+/* Dec 17 on: a pick who never got into the game is void, as the books grade it (no stake, no result), rather than a loss */
+function didNotPlay(g,t,p){if(!g||g.d<"2026-12-17"||!dayDone(g.d))return false;if((g.st[t]||[]).indexOf(p)>=0)return false;
+  if(((g.b3||{})[t]||[]).some(function(r){return r[0]===p&&r[3]>0}))return false;if(att(g,t).some(function(s){return s[0]===p}))return false;return true}
 function trkFb4(sy){var by={};trackGames(sy).forEach(function(x){if(x.lv!==4)return;var g=x.g,fs=firstScore(g);
-    x.top.forEach(function(p){var fi=null;try{fi=fbInfo(g.d,p)}catch(_){}if(!fi||fi.price==null)return;var a=by[g.d]=by[g.d]||{d:g.d,n:0,w:0,u:0},hit=!!(fs&&fs[0]===p);a.n++;if(hit){a.w++;a.u+=payOf(fi.price)-1}else a.u-=1})});
+    x.top.forEach(function(p){if(didNotPlay(g,x.t,p))return;var fi=null;try{fi=fbInfo(g.d,p)}catch(_){}if(!fi||fi.price==null)return;var a=by[g.d]=by[g.d]||{d:g.d,n:0,w:0,u:0},hit=!!(fs&&fs[0]===p);a.n++;if(hit){a.w++;a.u+=payOf(fi.price)-1}else a.u-=1})});
   return Object.keys(by).sort().map(function(d){return by[d]})}
 function confRecord(sy){ // the night's top 1-5 first-basket chances, whatever the pick rules say, 1u each at the stored price
   var ck=sy+"|"+S.book+"|"+S.ft;if(D._cfr&&D._cfr.k===ck)return D._cfr;
   var days={};D.games.forEach(function(g){if(!g.po&&seasonOf(g.d)===sy&&winOK(g.d)&&dayDone(g.d))days[g.d]=1});days=Object.keys(days).sort();
   var nights=days.map(function(d){try{fbInfo(d,-1)}catch(_){}var L=(S._fbi&&S._fbi.key.indexOf(d+"|")===0?S._fbi.list:[]).filter(function(E){return E&&E.e&&E.e.x&&E.price!=null&&E.e.p!=null&&E.r&&E.r.m&&E.r.m.g}).slice().sort(function(a,b){return b.e.p-a.e.p});
-    return {d:d,top:L.slice(0,5).map(function(E){var fs=firstScore(E.r.m.g);return {p:E.e.x.p,t:E.t,g:E.r.m.a+' @ '+E.r.m.h,ch:E.e.p,price:E.price,pay:payOf(E.price),hit:!!(fs&&fs[0]===E.e.x.p),fs:fs?fs[0]:null,fst:fs?fs[1]:null}})}}).filter(function(x){return x.top.length});
+    return {d:d,top:L.slice(0,5).filter(function(E){return !didNotPlay(E.r.m.g,E.t,E.e.x.p)}).map(function(E){var fs=firstScore(E.r.m.g);return {p:E.e.x.p,t:E.t,g:E.r.m.a+' @ '+E.r.m.h,ch:E.e.p,price:E.price,pay:payOf(E.price),hit:!!(fs&&fs[0]===E.e.x.p),fs:fs?fs[0]:null,fst:fs?fs[1]:null}})}}).filter(function(x){return x.top.length});
   var mid=nights.length?nights[Math.floor(nights.length/2)].d:"",rows=[1,2,3,4,5].map(function(N){var r={N:N,n:0,h:0,ch:0,be:0,u:0,a:{n:0,u:0},b:{n:0,u:0}};
     nights.forEach(function(x){x.top.slice(0,N).forEach(function(b){var u=b.hit?b.pay-1:-1,hf=x.d<mid?r.a:r.b;r.n++;r.h+=b.hit?1:0;r.ch+=b.ch;r.be+=1/b.pay;r.u+=u;hf.n++;hf.u+=u})});return r});
   var dd=nights.map(function(x){return x.d}),a1=dd.filter(function(d){return d<mid}),b1=dd.filter(function(d){return d>=mid});
