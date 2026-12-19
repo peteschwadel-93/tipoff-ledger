@@ -540,6 +540,41 @@ details.dropx .dropd{margin-top:8px;padding-top:0;border-top:0}
 .brow.lost,.shc.lost,.tgame.lost,.t3c.lost{opacity:.5}
 .brow.lost:hover,.shc.lost:hover,.tgame.lost:hover{opacity:.85}
 .shr.hit .px{color:var(--made)}
+
+/* Dec 19 e */
+.netp{align-items:stretch}.netbig{display:flex;flex-direction:column;justify-content:center}
+.bets td:last-child,.bets th:last-child{border-left:0;background:transparent}
+.stile .slive{font-weight:700;background:rgba(5,5,5,.14);border-radius:6px;padding:1px 6px;white-space:nowrap}
+/* Research: matchup */
+.circle{padding:0;gap:0;overflow:hidden;align-items:stretch;background:var(--raise)}
+.side.tside{padding:22px 24px;background:linear-gradient(135deg,var(--tc) 0%,color-mix(in srgb,var(--tc) 30%,#050505) 100%);color:#fff;justify-content:center}
+.side.r.tside{background:linear-gradient(225deg,var(--tc) 0%,color-mix(in srgb,var(--tc) 30%,#050505) 100%)}
+.tside h3{color:rgba(255,255,255,.85);display:flex;align-items:center;gap:6px}.side.r.tside h3{justify-content:flex-end}.tside h3 .tlogo{width:22px;height:22px}
+.tside .big{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.45);font-size:56px}
+.tside .kv,.tside .kv b{color:#fff}.tside .kv{opacity:.92}
+.tside select{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.25);color:#fff}
+.midw{padding:18px 14px;justify-content:center}.mid{background:var(--surface)}.mid b{font-size:34px;color:var(--made);text-shadow:0 0 20px rgba(198,255,61,.35)}
+.mup{margin-top:16px}
+.recent{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.gamecard{gap:8px}.shot{font-size:13.5px}
+.meter{width:110px;height:7px;background:#26262B}.meter i{background:var(--made)}
+.mix .track{background:#26262B;height:10px}
+@media(max-width:760px){.side.tside{padding:16px}.tside .big{font-size:40px}}
+/* Player page */
+#pm .pc{width:min(1400px,100%)}
+.ph{min-height:200px;padding:26px 30px 0}
+.ph .who h2{font:700 52px/1 var(--display);letter-spacing:-.03em}
+.ph .who p{font-weight:600}
+.pb{padding:22px 26px 28px;gap:16px}
+.pb>div:not(.tiles){background:var(--raise);border:1px solid #2A2A30;border-radius:18px;padding:16px 18px}
+.pb h3{color:var(--muted)!important;font:600 11px/1.3 var(--body);letter-spacing:.14em}
+.tiles{gap:12px}
+.tile{background:var(--raise);border:1px solid #2A2A30;border-radius:16px;padding:14px 16px}
+.tile b{font:700 30px/1.1 var(--display)!important;letter-spacing:-.02em;margin:6px 0 2px}
+.osq{background:var(--surface);border-radius:14px;padding:12px 14px}
+.osq>b{font:700 24px/1.1 var(--mono)}
+.pb .tw{border-color:#2A2A30}
+@media(max-width:640px){.ph .who h2{font-size:32px}}
 </style>
 
 <div class="wrap">
@@ -996,10 +1031,12 @@ function basketTotals(){ // the same three lines and the same rules as the Track
     var F=ftRecord(),ft={n:0,w:0,u:0};Object.keys(F.days).forEach(function(d){if(seasonOf(d)!==sy)return;var a=F.days[d];if(!a.n)return;ft.n+=a.n;ft.w+=a.h;ft.u+=a.u});
     out={sy:sy,fb:fb,t5:t5,ft:ft,n:fb.n+t5.n+ft.n,u:fb.u+t5.u+ft.u}}catch(_){out=null}finally{S.bookOff=kb;BCH={}}
   BT={k:k,v:out};return out}
-function seasonTileHtml(v){function uu(u){return (u>0.004?"+":u<-0.004?"−":"")+Math.abs(u).toFixed(1)+"u"}
+function seasonTileHtml(v0){function uu(u){return (u>0.004?"+":u<-0.004?"−":"")+Math.abs(u).toFixed(1)+"u"}
+  var L={n:0,u:0,fb:0,t5:0};Object.keys(S._live||{}).forEach(function(d){var x=S._live[d];if(d>todayET()||dayDone(d)||!x.n)return;L.n+=x.n;L.u+=x.u;L.fb+=x.fb;L.t5+=x.t5});
+  var v=v0&&L.n?{sy:v0.sy,n:v0.n+L.n,u:v0.u+L.u,fb:{u:v0.fb.u+L.fb},t5:{u:v0.t5.u+L.t5},ft:v0.ft,live:L}:v0;
   if(!v)return '<button type="button" class="stile" id="seasonTile" data-tab="tracker"><span class="lab">Season · baskets</span><span class="sbig">…</span><span class="ssub">Adding up the season…</span></button>';
   return '<button type="button" class="stile'+(v.u<0?" dn":"")+'" id="seasonTile" data-tab="tracker" title="Open the Tracker"><span class="lab">Season '+v.sy+'-'+String(v.sy+1).slice(2)+' · baskets</span><span class="sbig">'+uu(v.u)+'</span>'+
-    '<span class="ssub">4-chevron, Top 5 and first team basket combined · '+v.n+' bets</span><span class="sparts"><span>1st basket <b>'+uu(v.fb.u)+'</b></span><span>Top 5 <b>'+uu(v.t5.u)+'</b></span><span>FTB <b>'+uu(v.ft.u)+'</b></span></span></button>'}
+    '<span class="ssub">4-chevron, Top 5 and first team basket combined · '+v.n+' bets'+(v.live?' · <b class="slive">'+uu(v.live.u)+' tonight, live</b>':'')+'</span><span class="sparts"><span>1st basket <b>'+uu(v.fb.u)+'</b></span><span>Top 5 <b>'+uu(v.t5.u)+'</b></span><span>FTB <b>'+uu(v.ft.u)+'</b></span></span></button>'}
 function tonightTile(picks,day){var lab=(day===todayET()?"Tonight's":fmtD(day)+"'s")+(S.minLv>=4?' 4-chevron games':' games at your minimum rating');
   if(!picks.length)return '<section class="ttile"><div class="phead"><span class="lab">'+lab+'</span></div><p class="note">No game reaches four chevrons'+(day===todayET()?' tonight':'')+'.</p></section>';
   return '<section class="ttile"><div class="phead"><span class="lab">'+lab+'</span><span class="tag w">'+picks.length+(picks.length===1?' GAME':' GAMES')+'</span></div><div class="tgames">'+
@@ -1182,6 +1219,11 @@ function vPicks(){
     t5H='<section class="panel"><div class="phead"><h2>Top 5 first basket</h2><span class="nightly">'+(tN?nightTag(tU,tH+' of '+tN+' hit','One unit on each at the price shown.'):'')+'<span class="tag">1u each</span></span></div>'+
       '<p class="note">The night\'s five highest confidences across every game, among players priced at any book, whatever the tip rating or any other pick rule. A player can still move until his game tips, as lineups, injuries and the tip jumper come in; SET means his game has tipped and his place is fixed. The Tracker grades these five at the best price across books.</p>'+
       '<div class="brows">'+t5Rows+'</div></section>'}
+  if(view&&view.id==="view"&&day<=todayET()&&!dayDone(day)){var LV={d:day,n:0,fb:0,t5:0},F4L={};
+    picks.concat(rest).forEach(function(r){if(r.lv!==4||!r.fav)return;var g=r.m.g,fs=g&&firstScore(g);(r.top||[]).slice(0,3).forEach(function(s){F4L[s.p]=1;if(!g||!g.lv||!fs)return; // finished games are already in the season figure
+      var pr=r.od&&priceOf(r.od,s.p);if(!pr)return;LV.n++;LV.fb+=fs[0]===s.p?payOf(pr[1])-1:-1})});
+    (S._t5&&S._t5.day===day?S._t5.list:[]).forEach(function(s){if(F4L[s.e.x.p]||s.price==null)return;var g=s.r.m.g,fs=g&&firstScore(g);if(!fs)return;LV.n++;LV.t5+=fs[0]===s.e.x.p?payOf(s.price)-1:-1});
+    LV.u=LV.fb+LV.t5;S._live=S._live||{};S._live[day]=LV}
   var real=view&&view.id==="view",bt=real?btCached():null;
   if(real&&!bt)setTimeout(function(){if(S.tab!=="picks"||!$("seasonTile"))return;var v=basketTotals(),el=$("seasonTile");if(el)el.outerHTML=seasonTileHtml(v)},40);
   var hero=real?'<div class="bhero">'+seasonTileHtml(bt)+tonightTile(picks,day)+'</div>':"";
@@ -1631,7 +1673,7 @@ function vMatchup(){
   var ta=teamTip(a),tb=teamTip(b),sa=season(S.ja),sb=season(S.jb),hh=h2h(S.ja,S.jb);
   function fullRec(p){var w=0,n=0;D.games.forEach(function(g){var t=g.tip;if(!t)return;if(t.w===p){w++;n++}else if(t.l===p)n++});return{w:w,n:n}}
   var fa=fullRec(S.ja),fb=fullRec(S.jb),rt=rating(fa,fb);
-  function side(t,tt,j,s,cls,sel){return '<div class="side '+cls+'"><h3>'+t+' jumper</h3>'+sel+
+  function side(t,tt,j,s,cls,sel){return '<div class="side '+cls+' tside" style="--tc:'+(TEAM_COL[t]||"#3A3A40")+'"><h3>'+lg(t)+' '+t+' jumper</h3>'+sel+
     '<div class="big">'+pct(s.w,s.n)+'</div><div class="kv"><span>Jumper <b>'+s.w+"–"+(s.n-s.w)+'</b></span><span>'+t+' tips <b>'+tt.w+"–"+(tt.n-tt.w)+'</b></span><span>Home <b>'+pct(tt.hw,tt.hn)+'</b></span><span>Away <b>'+pct(tt.aw,tt.an)+'</b></span></div></div>'}
   var h='<section class="panel"><div class="phead"><h2>Opening tip</h2><div class="pickers">'+teamSelect("selA",a)+'<span class="vs">VS</span>'+teamSelect("selB",b)+'</div></div>'+
     '<div class="circle">'+side(a,ta,S.ja,sa,"",jumperSelect("selJA",a,S.ja))+
@@ -1639,7 +1681,7 @@ function vMatchup(){
     side(b,tb,S.jb,sb,"r",jumperSelect("selJB",b,S.jb))+'</div>'+
     '<p class="note">'+(rt?'<b>'+nm(rt.right?S.jb:S.ja)+' '+rt.pct+'%</b> to win the tip, from full records of '+fa.w+"–"+(fa.n-fa.w)+" and "+fb.w+"–"+(fb.n-fb.w)+' across every season in the data. ':'No rating: one of these jumpers has fewer than five tips. ')+'The rating does not change with the filters. The records shown follow the Window (a jumper\'s last tips, a team\'s last games); head-to-head counts every meeting in the Season and Games filters.'+
     (hh.log.length?' Meetings: '+hh.log.map(function(e){return fmtD(e.g.d)+" "+nm(e.w)}).join(", ")+'.':'')+'</p></section>';
-  h+='<div class="picks" style="margin-top:20px">'+[a,b].map(function(t,i){var st=shotTable("ms"+i,t);
+  h+='<div class="grid2 mup">'+[a,b].map(function(t,i){var st=shotTable("ms"+i,t);
     return '<section class="panel"><div class="phead"><h2>'+t+' first attempts</h2><span class="tag">'+st.fs.tot.n+' games · first attempt made '+pct(st.fs.tot.made1,st.fs.tot.n)+'</span></div>'+
       '<h3>Last 3 games, first three attempts</h3>'+recentGames(t,3)+'<h3>Shooters, last 3 games</h3>'+last3(t)+
       '<h3>Methods, first three attempts · '+st.fs.tot.n+' games</h3>'+mixBars(st.fs.tot)+'<h3>Who takes them · '+st.fs.tot.n+' games</h3>'+st.html+'</section>'}).join("")+'</div>';
@@ -2214,8 +2256,8 @@ function vBets(){S.bsel=S.bsel||{};
     all.forEach(function(x){var q=days[x.b.d]||(days[x.b.d]={w:0,l:0,p:0,u:0,o:0,n:0});q.n++;if(x.g.st==="void")return;if(x.g.pl==null){q.o++;return}q.u+=x.g.pl;if(x.g.w>0)q.w++;else if(x.g.w<0)q.l++;else q.p++});
     ord.forEach(function(x,i){x.first=i>0&&ord[i-1].b.d!==x.b.d;x.head=i===0||x.first;x.last=!ord[i+1]||ord[i+1].b.d!==x.b.d;x.day=days[x.b.d]})}
   function dayHead(x){if(!byN||!x.head||!x.day)return "";var q=x.day,stl=q.w+q.l+q.p,wd=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(x.b.d+"T12:00:00Z").getUTCDay()];
-    return '<tr class="bdh" data-bdh="'+x.b.d+'"><td colspan="99"><span class="bdhl">'+wd+' · '+fmtD(x.b.d)+'</span><span class="bdhr">'+q.n+(q.n===1?' bet':' bets')+(stl?' · <b class="'+(q.u>0?"bup":q.u<0?"bdn":"")+'">'+sg(q.u)+'u</b>':'')+(q.o?' · '+q.o+' open':'')+'</span></td></tr>'}
-  cols.push({k:"rec",l:"Night",v:function(x){return x.b.d+x.b.at},f:function(x){var q=x.day;if(!byN||!x.last||!q)return "";var st=q.w+q.l+q.p;
+    return '<tr class="bdh" data-bdh="'+x.b.d+'"><td colspan="99"><span class="bdhl">'+wd+' · '+fmtD(x.b.d)+'</span><span class="bdhr">'+(stl?q.w+'–'+q.l+(q.p?'–'+q.p:'')+' · <b class="'+(q.u>0?"bup":q.u<0?"bdn":"")+'">'+sg(q.u)+'u</b> · ':'')+q.n+(q.n===1?' bet':' bets')+(q.o?' · '+q.o+' open':'')+'</span></td></tr>'}
+  if(0)cols.push({k:"rec",l:"Night",v:function(x){return x.b.d+x.b.at},f:function(x){var q=x.day;if(!byN||!x.last||!q)return "";var st=q.w+q.l+q.p;
     return '<span class="brec">'+(st?q.w+'–'+q.l+(q.p?'–'+q.p:'')+' <b class="'+(q.u>0?"bup":q.u<0?"bdn":"")+'">'+sg(q.u)+'u</b>':'')+(q.o?' <span class="o">'+(st?"· ":"")+q.o+' open</span>':'')+'</span>'}});
   var F=S.bform||{},N=betNames();
   var form='<section class="panel"><div class="phead"><h2>Add a bet by hand</h2><span class="tag">for anything without a listed price</span></div><div class="bform" id="betAdd">'+
