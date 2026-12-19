@@ -613,7 +613,12 @@ function ratingNJ(left,right){var L=left||{w:0,n:0},R=right||{w:0,n:0},nl=L.n<5,
   var pr=1/(1+Math.exp(-ADV_K*(sc(R,nr)-sc(L,nl)))),p=Math.max(pr,1-pr),pc=Math.round(p*100);
   return{p:p,pct:pc,right:pr>=.5,lv:pc>=75?4:pc>=65?3:pc>=60?2:pc>=55?1:0,nj:nl?"l":"r"}}
 function grade(o){ // rating and favourite from the two jumpers' full records (o.fa away, o.fh home)
-  var r=rating(o.fa,o.fh),gd=o.m&&(o.m.d||(o.m.g&&o.m.g.d));if(!r&&gd&&gd>="2026-12-18")r=ratingNJ(o.fa,o.fh);o.rt=r;o.ok=!!r;o.lv=r?r.lv:-1;o.abs=r?r.pct:-1;o.fav=r?(r.right?o.m.h:o.m.a):null;return o}
+  var r=rating(o.fa,o.fh),gd=o.m&&(o.m.d||(o.m.g&&o.m.g.d));if(!r&&gd&&gd>="2026-12-18")r=ratingNJ(o.fa,o.fh);o.rt=r;o.ok=!!r;o.lv=r?r.lv:-1;o.abs=r?r.pct:-1;o.fav=r?(r.right?o.m.h:o.m.a):null;
+  // From Dec 18: once a game has started, its rating is the one from the last refresh before tip (kept by the lock script), not a
+  // re-grade with whoever actually jumped, so a game cannot turn four-chevron (or stop being one) after it could be bet
+  var z=gd&&gd>="2026-12-18"&&o.m&&o.m.g&&!S.lockOff?((lkOf(gd)||{}).sfz||{})[gd+"|"+o.m.a+"|"+o.m.h]:null;
+  if(z&&z.lv!=null){if(z.lv<0||!z.t){o.ok=false;o.lv=-1;o.abs=-1;o.fav=null;o.rt=null}else{var pc=z.pct!=null?z.pct:Math.min(r?r.pct:75,{0:54,1:59,2:64,3:74}[z.lv]||100); /* Dec 18 entries kept no chance: cap to the level */o.rt=Object.assign({},r||{},{lv:z.lv,pct:pc,right:z.t===o.m.h,p:pc/100,tipset:1});o.ok=true;o.lv=z.lv;o.abs=pc;o.fav=z.t}}
+  return o}
 /* ---- availability: ESPN injury designations and, once posted, NBA starting lineups ---- */
 var NNM=new Map();function normName(s){var k=s==null?"":s,v=NNM.get(k);if(v===undefined){v=normName0(k);if(NNM.size>200000)NNM.clear();NNM.set(k,v)}return v}
 function normName0(s){return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z ]/g,"").replace(/\s+(jr|sr|ii|iii|iv)$/,"").replace(/\s+/g," ").trim()}

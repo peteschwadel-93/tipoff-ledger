@@ -236,8 +236,9 @@ let T5NOW = null;
     const fbi = S._fbi && S._fbi.key.indexOf(day + "|") === 0 ? S._fbi.list : [], fz = Object.assign({}, prev.sfz || {}), seen = {};
     fbi.forEach(E => {
       const R = E.r; if (!R || !R.m || seen[R.m.a + R.m.h]) return; seen[R.m.a + R.m.h] = 1;
-      if (started(R.m) || !R.fav || !R.top || !R.top.length) return;
-      fz[day + "|" + R.m.a + "|" + R.m.h] = { at: stamp, t: R.fav, lv: R.lv, top: R.top.slice(0, 3).map(x => x.p) };
+      if (started(R.m)) return;
+      // the rating at tip too (level, favourite, chance), unrated games included, so the page cannot re-grade a game after it starts
+      fz[day + "|" + R.m.a + "|" + R.m.h] = { at: stamp, t: R.fav || null, lv: R.ok ? R.lv : -1, pct: R.ok ? R.abs : null, top: (R.fav && R.top || []).slice(0, 3).map(x => x.p) };
     });
     // Dec 17 fix: these were saved under "fz", the threes freeze's key, which broke the Threes, Rebounds and Assists tabs; move any back out
     Object.keys(rec.fz || {}).forEach(k => { const x = rec.fz[k]; if (x && x.top && !x.r) { if (!fz[k]) fz[k] = x; delete rec.fz[k]; } });
