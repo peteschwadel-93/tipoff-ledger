@@ -492,6 +492,29 @@ tbody tr.t5row>td,tbody tr.t5row:nth-child(odd)>td{background:rgba(255,122,26,.1
 .tgp{--display:"Barlow Condensed","Arial Narrow",Arial,sans-serif}
 .tgp .tgq{font-family:var(--display)}
 .brow .bw .tag{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+
+/* Picks, Dec 19 b: shooters as small cards; a card's full details open underneath when it is clicked */
+.shgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.shc{background:var(--raise);border:1px solid #2A2A30;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;cursor:pointer;min-width:0}
+.shc:hover{border-color:#3A3A40}.shc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.shc.open{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.shc.win{border-color:var(--made);box-shadow:0 0 0 1px var(--made),0 0 26px -8px rgba(198,255,61,.55)}
+.shc.lost{opacity:.75}
+.shh{display:flex;align-items:center;gap:7px;margin-bottom:4px;white-space:nowrap}.shh .tlogo{width:22px;height:22px}.shh b{font:700 15px var(--display);color:var(--accent)}.shh .o{font-size:12px}.shh .tag,.shh .shm{margin-left:auto}.shh .shm{font:700 13px var(--mono);color:var(--made)}
+.shr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;font-size:14px;white-space:nowrap;border:1px solid transparent}
+.shr>span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.shr .px{font:700 14.5px var(--mono)}
+.shr.hit{border-color:var(--made);background:rgba(198,255,61,.08)}.shr.hit .px{color:var(--made);text-shadow:0 0 10px rgba(198,255,61,.5)}
+.shf{font-size:11.5px;font-weight:600;color:var(--muted);text-align:right;margin-top:2px}.shc.open .shf{color:var(--accent)}
+.rupn .rcards{display:block}.rupn .rcards>.rcard{display:none;margin-top:14px;max-width:560px}
+.rupn .rcards[data-open=""]{display:none}
+.rupn .rcards[data-open="0"]>.rcard:nth-child(1){display:flex}.rupn .rcards[data-open="1"]>.rcard:nth-child(2){display:flex}.rupn .rcards[data-open="2"]>.rcard:nth-child(3){display:flex}.rupn .rcards[data-open="3"]>.rcard:nth-child(4){display:flex}.rupn .rcards[data-open="4"]>.rcard:nth-child(5){display:flex}.rupn .rcards[data-open="5"]>.rcard:nth-child(6){display:flex}.rupn .rcards[data-open="6"]>.rcard:nth-child(7){display:flex}.rupn .rcards[data-open="7"]>.rcard:nth-child(8){display:flex}.rupn .rcards[data-open="8"]>.rcard:nth-child(9){display:flex}.rupn .rcards[data-open="9"]>.rcard:nth-child(10){display:flex}.rupn .rcards[data-open="10"]>.rcard:nth-child(11){display:flex}.rupn .rcards[data-open="11"]>.rcard:nth-child(12){display:flex}.rupn .rcards[data-open="12"]>.rcard:nth-child(13){display:flex}.rupn .rcards[data-open="13"]>.rcard:nth-child(14){display:flex}.rupn .rcards[data-open="14"]>.rcard:nth-child(15){display:flex}
+/* tighter so the picks fit on one screen */
+.stile{min-height:0;padding:18px 22px;gap:8px}.stile .sbig{font-size:64px}
+.ttile{padding:16px 20px;gap:10px}.tgame{padding:11px 14px;gap:4px}.tgame .tgp b{font-size:26px}
+.picks.bento>.panel{padding:16px 20px;gap:10px}
+.brows{gap:6px}.brow{padding:7px 12px}
+.picks.bento .phead .nightly .tag{font-size:10px}
 </style>
 
 <div class="wrap">
@@ -958,6 +981,13 @@ function tonightTile(picks,day){var lab=(day===todayET()?"Tonight's":fmtD(day)+"
     picks.map(function(r,i){var m=r.m,g=m.g,j=r.fav===m.h?r.jh:r.ja,fs=g&&firstScore(g),hit=!!(fs&&(r.top||[]).slice(0,3).some(function(s){return s.p===fs[0]})),won=g&&g.tip&&g.tip.pos===r.fav,tm=g&&g.t?g.t:m.t||"";
       return '<button type="button" class="tgame'+(fs?(hit?" win":" lost"):"")+'" data-goto="pick-'+i+'"><span class="tgh">'+vsL(m.a,m.h)+'</span><span class="tgp"><b>'+r.abs+'%</b> '+r.fav+' tip'+(g&&g.tip?' · <i class="'+(won?"w":"l")+'">'+(won?"WON":"LOST")+'</i>':'')+'</span>'+
         '<span class="tgj">'+nmT(j)+(tm?' · '+esc(String(tm).replace(/ ET$/,"")):'')+'</span><span class="tgl">'+(fs?(hit?"First basket hit":"First basket: "+nmT(fs[0])):"Full matchup ↓")+'</span></button>'}).join("")+'</div></section>'}
+function shCards(picks,day){ // one small card per 4-chevron game: the favoured team's three shooters and their prices
+  return picks.map(function(r,i){var m=r.m,g=m.g,fs=g&&firstScore(g),won=g&&g.tip&&g.tip.pos===r.fav,opp=r.fav===m.h?m.a:m.h,top=(r.top||[]).slice(0,3),hit=fs&&top.some(function(s){return s.p===fs[0]}),open=S.shOpen&&S.shOpen.d===day&&S.shOpen.i===i;
+    return '<div class="shc'+(hit?" win":fs?" lost":"")+(open?" open":"")+'" role="button" tabindex="0" data-shx="'+i+'" aria-expanded="'+(open?"true":"false")+'" title="Show or hide the full details">'+
+      '<div class="shh">'+lg(r.fav)+'<b>'+r.fav+'</b><span class="o">'+(r.fav===m.h?"vs ":"@ ")+opp+'</span>'+(g&&g.tip?'<span class="tag '+(won?"w":"l")+'">TIP '+(won?"WON":"LOST")+'</span>':'<span class="o shm">'+r.abs+'%</span>')+'</div>'+
+      top.map(function(s){var pr=r.od&&priceOf(r.od,s.p),h=fs&&fs[0]===s.p,o=pr?bx('<b class="px">'+fmtP(pr[1])+'</b>',s.p,m.g?m.g.d:m.d,r.fav,opp,r.fav===m.h,"fb",0,pr[1],pr[2],pr[3]):'<span class="o">–</span>';
+        return '<div class="shr'+(h?" hit":"")+'"><span>'+(s.p&&D.players[s.p]?nm(s.p):esc(s.name))+'</span><span>'+o+'</span></div>'}).join("")+
+      '<div class="shf">'+(open?"Hide details ▴":"Details ▾")+'</div></div>'}).join("")}
 function vPicks(){
   var all=D.games,sched=D.sched||[],today=todayET(),sd={},pd={},IX=pickIndex();
   sched.forEach(function(x){if(x.d>=today)sd[x.d]=1});all.forEach(function(g){pd[g.d]=1});
@@ -1036,7 +1066,7 @@ function vPicks(){
       '<span class="tag" title="Games where one of the three picks scored the first basket.">'+nt.ghit+' OF '+nt.games+(nt.games===1?' GAME':' GAMES')+' HIT</span> '+
       (allPriced?nightTag(nt.u,'first basket','One unit on each pick at the best price on record.'):nt.priced?'<span class="tag" title="Units need a price for every pick; '+nt.priced+' of '+nt.n+' have one.">UNITS: '+nt.priced+' OF '+nt.n+' PRICED</span> ':'')+
       (nt.pend?'<span class="tag q">'+nt.pend+' PENDING</span> ':''):(nt.pend?'<span class="tag q">'+nt.pend+' PICKS PENDING</span> ':'');
-  var round=picks.length?'<section class="panel rupn"><div class="phead"><h2>Shooters · 4-chevron games</h2><span class="nightly">'+night+'<span class="tag">'+picks.length+(picks.length===1?" game":" games")+' · select a card to jump to its data</span><button class="more" id="fbExport" title="Save a picture of tonight\'s first-basket picks, three per game, at the price of the book chosen above (best across books if none); a player on the injury report and not yet confirmed starting is shaded orange">Export first baskets</button></span></div><div class="rcards">'+
+  var round=picks.length?'<section class="panel rupn"><div class="phead"><h2>Shooters · 4-chevron games</h2><span class="nightly">'+night+'<span class="tag">'+picks.length+(picks.length===1?" game":" games")+' · select a card for full details</span><button class="more" id="fbExport" title="Save a picture of tonight\'s first-basket picks, three per game, at the price of the book chosen above (best across books if none); a player on the injury report and not yet confirmed starting is shaded orange">Export first baskets</button></span></div><div class="shgrid">'+shCards(picks,day)+'</div><div class="rcards" data-open="'+(S.shOpen&&S.shOpen.d===day?S.shOpen.i:"")+'">'+
     picks.map(function(r,i){var m=r.m,g=m.g,j=r.fav===m.h?r.jh:r.ja,fa=g&&firstAtt(g),fs=g&&firstScore(g),won=g&&g.tip&&g.tip.pos===r.fav;
       var inTop=function(p){return r.top.slice(0,3).some(function(s){return s.p===p})},hitShot=!!(fa&&inTop(fa.s[0])),hitScore=!!(fs&&inTop(fs[0]));
       var jOut=isOut(m,r.fav,j);
@@ -2862,6 +2892,7 @@ document.addEventListener("click",function(e){
   if(e.target.id==="more"){S.logN+=40;render()}
   var go=e.target.closest("[data-goto]");if(go){var el=$(go.dataset.goto);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
   if(e.target.id==="fbExport")return fbExport();
+  var shx=e.target.closest("[data-shx]");if(shx){var si=+shx.dataset.shx;S.shOpen=S.shOpen&&S.shOpen.d===S.day&&S.shOpen.i===si?null:{d:S.day,i:si};return render()}
   if(e.target.id==="tgMinus"||e.target.id==="tgPlus"){S.tg.n=Math.max(2,Math.min(6,S.tg.n+(e.target.id==="tgPlus"?1:-1)));S.tg.shuf=0;S.tg.sw={};tgSave();return render()}
   if(e.target.id==="tgShuffle"){S.tg.shuf++;S.tg.sw={};return render()}
   if(e.target.classList&&e.target.classList.contains("tgsw")){var ti=e.target.getAttribute("data-i");S.tg.sw[ti]=(S.tg.sw[ti]||0)+1;return render()}
@@ -2878,6 +2909,7 @@ document.addEventListener("keydown",function(e){
   if(e.target.closest&&e.target.closest(".bets input,#betAdd input")){if(e.key==="Enter")e.target.blur();return}
 if(e.key==="Escape"&&$("pm"))return closePlayer();
   if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("t3c")&&S._t3top){e.preventDefault();return showWhy(S._t3top[+e.target.dataset.i])}
+  if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.shx!=null&&!e.target.closest(".pxb,[data-pl]")){e.preventDefault();var si2=+e.target.dataset.shx;S.shOpen=S.shOpen&&S.shOpen.d===S.day&&S.shOpen.i===si2?null:{d:S.day,i:si2};return render()}
   if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.pl){e.preventDefault();return showPlayer(+e.target.dataset.pl)}
 if(e.key!=="Enter"&&e.key!==" ")return;
   var dth2=e.target.closest("table.dsort thead th");if(dth2&&!dth2.dataset.sort){e.preventDefault();return dsClick(dth2)}
