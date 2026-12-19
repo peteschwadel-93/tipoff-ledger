@@ -575,6 +575,20 @@ details.dropx .dropd{margin-top:8px;padding-top:0;border-top:0}
 .osq>b{font:700 24px/1.1 var(--mono)}
 .pb .tw{border-color:#2A2A30}
 @media(max-width:640px){.ph .who h2{font-size:32px}}
+
+/* Dec 19 f */
+.rupn .rcards>.rcard{max-width:380px}
+.recent{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mup .recent{grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px){.recent{grid-template-columns:minmax(0,1fr)}}
+.netp{grid-template-columns:minmax(280px,340px) minmax(0,1fr)}
+.netbig{justify-content:space-between;gap:14px;padding:22px 24px}
+.netbig b{font-size:60px!important;margin:4px 0 0}
+.nstats{display:grid!important;grid-template-columns:1fr 1fr;gap:12px 16px;font-size:15px}
+.nstats i{font-style:normal;font:700 20px/1.1 var(--display);color:#050505;display:flex;flex-direction:column;gap:3px}
+.nstats em{font:600 10.5px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:#3A4A00}
+.nopen{display:inline-block!important;align-self:flex-start;background:rgba(5,5,5,.12);border-radius:999px;padding:5px 12px;font-weight:700;font-size:12.5px;color:#050505!important}
+@media(max-width:900px){.netp{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 <div class="wrap">
@@ -2218,7 +2232,7 @@ function vBets(){S.bsel=S.bsel||{};
   all.forEach(function(x){var g=x.g,b=x.b;if(g.st==="void")return;if(g.pl==null){T.open++;T.ostk+=b.u;return}
     T.n++;T.stk+=b.u;T.u+=g.pl;if(g.w>0)T.w++;else if(g.w<0)T.l++;else T.p++;var K=betIsLive(b)?kinds.live:kinds[b.m.charAt(0)==="R"?"rb":b.m.charAt(0)==="A"?"as":b.m==="r"?"o":b.m]||kinds.o;K.n++;K.stk+=b.u;K.u+=g.pl;if(g.w>0)K.w++;byDay[b.d]=(byDay[b.d]||0)+g.pl});
   var dk=Object.keys(byDay).sort(),run=0,runs=dk.map(function(d){run+=byDay[d];return{d:d,u:byDay[d],run:run}});
-  var head='<section class="panel netp"><div class="netbig '+(T.u>0?"up":T.u<0?"dn":"")+'"><small>My bets · net units</small><b>'+(T.n?sg(T.u)+"u":"–")+'</b><span>'+(T.n?usd(T.u)+' at $'+S.unit+' a unit · '+T.w+'–'+T.l+(T.p?'–'+T.p:'')+' · '+(+T.stk.toFixed(2))+' units staked · ROI '+(T.u/T.stk>=0?"+":"−")+Math.abs(Math.round(100*T.u/T.stk))+'%':'Nothing settled yet')+(T.open?' · '+T.open+' open ('+(+T.ostk.toFixed(2))+'u at risk)':'')+'</span></div>'+
+  var head='<section class="panel netp"><div class="netbig '+(T.u>0?"up":T.u<0?"dn":"")+'"><small>My bets · net units</small><b>'+(T.n?sg(T.u)+"u":"–")+'</b>'+(T.n?'<span class="nstats"><i><em>At $'+S.unit+' a unit</em>'+usd(T.u)+'</i><i><em>Record</em>'+T.w+'–'+T.l+(T.p?'–'+T.p:'')+'</i><i><em>ROI</em>'+(T.u/T.stk>=0?"+":"−")+Math.abs(Math.round(100*T.u/T.stk))+'%</i><i><em>Staked</em>'+(+T.stk.toFixed(2))+'u</i></span>':'<span>Nothing settled yet</span>')+(T.open?'<span class="nopen">'+T.open+' open · '+(+T.ostk.toFixed(2))+'u at risk</span>':'')+'</div>'+
     '<div class="netparts">'+["fb","ftb","mf","o","u","rb","as","par","live"].map(function(k){var K=kinds[k];return '<div class="netpart"><small>'+K.l+'</small><b class="'+(K.u>0?"up":K.u<0?"dn":"")+'">'+(K.n?sg(K.u)+'u':"–")+'</b><span>'+(K.n?K.w+' of '+K.n+' won · ROI '+(K.u/K.stk>=0?"+":"−")+Math.abs(Math.round(100*K.u/K.stk))+'%':'nothing settled yet')+'</span></div>'}).join("")+'</div>'+
     (runs.length?(function(){var L=runs.slice(-14),mx=Math.max.apply(null,L.map(function(x){return Math.abs(x.u)}))||1;
       return '<div class="netdays nbars"><small>Units by night · last '+L.length+'</small><div class="ubars" role="img" aria-label="Net units each night">'+L.map(function(x){return '<div class="ub" title="'+fmtD(x.d)+' · running total '+sg(x.run)+'u"><span class="ubv '+(x.u>0?"rup1":x.u<0?"rdn":"rzero")+'">'+sg(x.u,1)+'</span><i class="'+(x.u>=0?"up":"dn")+'" style="height:'+Math.max(3,Math.round(100*Math.abs(x.u)/mx))+'px"></i><span class="ubl">'+(+x.d.slice(5,7))+'/'+(+x.d.slice(8,10))+'</span></div>'}).join("")+'</div></div>'})():'')+
