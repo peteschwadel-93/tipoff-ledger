@@ -515,6 +515,31 @@ tbody tr.t5row>td,tbody tr.t5row:nth-child(odd)>td{background:rgba(255,122,26,.1
 .picks.bento>.panel{padding:16px 20px;gap:10px}
 .brows{gap:6px}.brow{padding:7px 12px}
 .picks.bento .phead .nightly .tag{font-size:10px}
+
+/* Dec 19 c: tighter shooter rows; past misses stay readable (no more fading whole rows); brighter orange for prices and ranks */
+.shc{gap:0;padding:10px 12px}
+.shh{margin-bottom:6px}
+.shr{padding:3px 8px;font-size:14px;line-height:1.35;border-radius:8px}
+.shf{margin-top:4px}
+.brow.lost,.shc.lost,.tgame.lost,.t3c.lost{opacity:1}
+.brow.lost .bw>b,.brow.lost .bn{color:var(--soft)}
+.px,.shr .px,.brow .bp .px{color:#FF9A4D}
+.px.v4{color:var(--made)}.px.v3{color:#D9F27A}.px.v2{color:#FFB36B}.px.v1{color:#FF8A8A}
+.brow .bn{color:#FF9A4D}
+.tag.chg{color:#FFC08A;background:rgba(255,154,77,.14);border-color:rgba(255,154,77,.55)}
+.tag.l,.res.x{color:#FF9C9C}
+.pxb{border-bottom-color:rgba(255,154,77,.7)}
+details.dropx{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+details.dropx>summary{cursor:pointer;font:600 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);list-style:none}
+details.dropx>summary::-webkit-details-marker{display:none}
+details.dropx>summary::after{content:" ▾";letter-spacing:0}details.dropx[open]>summary::after{content:" ▴"}
+details.dropx>summary:hover{color:var(--ink)}
+details.dropx .dropd{margin-top:8px;padding-top:0;border-top:0}
+/* Dec 19 d: only a settled loss is dimmed; everything still open or won stays at full brightness, with lighter grey text for contrast */
+:root{--muted:#B8B8C0;--soft:#E4E4E7}
+.brow.lost,.shc.lost,.tgame.lost,.t3c.lost{opacity:.5}
+.brow.lost:hover,.shc.lost:hover,.tgame.lost:hover{opacity:.85}
+.shr.hit .px{color:var(--made)}
 </style>
 
 <div class="wrap">
@@ -2346,8 +2371,8 @@ function mfPicksHtml(day){var F=mfPicks(day),priced=mfDay(day).some(function(x){
   var nD=0,nH=0,u=0;F.top.forEach(function(r){if(r.res===1||r.res===0){nD++;if(r.res){nH++;u+=MFP.u*(r.pay-1)}else u-=MFP.u}});
   return '<section class="panel"><div class="phead"><h2>Method picks</h2><span class="nightly">'+(nD?nightTag(u,nH+' of '+nD+' hit'):'')+'<span class="tag">experiment · '+MFP.u+'u each</span></span></div>'+
     '<p class="note">The night\'s likeliest player-and-method bets, any method and whatever the price: one a game and one a player, one for every two games and at most four a night, a quarter unit each. This replaced a value rule after the back-test on this season\'s prices (the likeliest bets hit 10 of 66, the value rule 1 of 50); 66 bets is still a small sample, so the old rule is tracked beside it on the Tracker. Locked at tip.</p>'+
-    (F.top.length?'<div class="t3cards">'+F.top.map(mfCard).join("")+'</div>':'<p class="note">No player-and-method price clears the bar tonight.</p>')+(F.dropped.length?'<div class="dropd"><small>Listed earlier '+(day===todayET()?"today":"that day")+', since dropped</small>'+F.dropped.map(function(e){var cl=e.close,tag=cl==null?'<span class="tag">NO LONGER PRICED</span>':payOf(e.price0)>payOf(cl)?'<span class="tag w">BEAT</span>':payOf(e.price0)===payOf(cl)?'<span class="tag">SAME</span>':'<span class="tag l">WORSE</span>';
-        return '<span class="dr">'+nm(e.p)+' <span class="o">'+MFN[e.mt]+'</span> <b>'+fmtP(e.price0)+'</b> '+esc(e.book0||"")+' <span class="o">· first listed '+clock(e.at0)+' · last price '+(cl!=null?fmtP(cl):"–")+'</span> '+tag+dropRes("mf",e,day)+'</span>'}).join("")+'</div>':'')+'</section>'}
+    (F.top.length?'<div class="t3cards">'+F.top.map(mfCard).join("")+'</div>':'<p class="note">No player-and-method price clears the bar tonight.</p>')+(F.dropped.length?'<details class="dropx"><summary>Listed earlier '+(day===todayET()?"today":"that day")+', since dropped · '+F.dropped.length+'</summary><div class="dropd">'+F.dropped.map(function(e){var cl=e.close,tag=cl==null?'<span class="tag">NO LONGER PRICED</span>':payOf(e.price0)>payOf(cl)?'<span class="tag w">BEAT</span>':payOf(e.price0)===payOf(cl)?'<span class="tag">SAME</span>':'<span class="tag l">WORSE</span>';
+        return '<span class="dr">'+nm(e.p)+' <span class="o">'+MFN[e.mt]+'</span> <b>'+fmtP(e.price0)+'</b> '+esc(e.book0||"")+' <span class="o">· first listed '+clock(e.at0)+' · last price '+(cl!=null?fmtP(cl):"–")+'</span> '+tag+dropRes("mf",e,day)+'</span>'}).join("")+'</div></details>':'')+'</section>'}
 /* won or lost for a pick that was listed and then dropped, so you can see what dropping it cost or saved */
 function dropRes(kind,e,day){var m=ftMs(day).filter(function(x){return x.a===e.a&&x.h===e.h})[0],g=m&&m.g;if(!g)return "";var r=null;
   if(kind==="mf")r=mfResOf(m,e.p,e.mt);
@@ -2403,8 +2428,8 @@ function ftPicksHtml(day,rowsOnly){var F=ftPicks(day),priced=ftDay(day).some(fun
   function clock(s){try{return new Date(s).toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"})}catch(_){return ""}}
   var nD=0,nH=0,u=0;F.top.forEach(function(r){if(r.res===1||r.res===0){nD++;if(r.res){nH++;u+=ftU(day)*(r.pay-1)}else u-=ftU(day)}});
   return '<section class="panel"><div class="phead"><h2>First team basket picks</h2><span class="nightly">'+(nD?nightTag(u,nH+' of '+nD+' hit','Half a unit on each pick at the price shown.'):'')+'<span class="tag">'+(F.top.length?F.top.length+' of 4 · one per team':'no picks')+'</span></span></div>'+
-    (F.top.length?(rowsOnly?'<div class="brows">'+F.top.map(function(r,i){return ftRow(r,i,day)}).join("")+'</div>':'<div class="t3cards">'+F.top.map(ftCard).join("")+'</div>'):'<p class="note">No starter clears the bar tonight: a price at least 3 points above what it needs, on a starter with a 15% chance or better.</p>')+(F.dropped.length?'<div class="dropd"><small>Listed earlier '+(day===todayET()?"today":"that day")+', since dropped</small>'+F.dropped.map(function(e){var cl=e.close,tag=cl==null?'<span class="tag">NO LONGER PRICED</span>':payOf(e.price0)>payOf(cl)?'<span class="tag w">BEAT</span>':payOf(e.price0)===payOf(cl)?'<span class="tag">SAME</span>':'<span class="tag l">WORSE</span>';
-        return '<span class="dr">'+nm(e.p)+' <b>'+fmtP(e.price0)+'</b> '+esc(e.book0||"")+' <span class="o">· first listed '+clock(e.at0)+' · last price '+(cl!=null?fmtP(cl):"–")+'</span> '+tag+dropRes("ft",e,day)+'</span>'}).join("")+'</div>':'')+'</section>'}
+    (F.top.length?(rowsOnly?'<div class="brows">'+F.top.map(function(r,i){return ftRow(r,i,day)}).join("")+'</div>':'<div class="t3cards">'+F.top.map(ftCard).join("")+'</div>'):'<p class="note">No starter clears the bar tonight: a price at least 3 points above what it needs, on a starter with a 15% chance or better.</p>')+(F.dropped.length?'<details class="dropx"><summary>Listed earlier '+(day===todayET()?"today":"that day")+', since dropped · '+F.dropped.length+'</summary><div class="dropd">'+F.dropped.map(function(e){var cl=e.close,tag=cl==null?'<span class="tag">NO LONGER PRICED</span>':payOf(e.price0)>payOf(cl)?'<span class="tag w">BEAT</span>':payOf(e.price0)===payOf(cl)?'<span class="tag">SAME</span>':'<span class="tag l">WORSE</span>';
+        return '<span class="dr">'+nm(e.p)+' <b>'+fmtP(e.price0)+'</b> '+esc(e.book0||"")+' <span class="o">· first listed '+clock(e.at0)+' · last price '+(cl!=null?fmtP(cl):"–")+'</span> '+tag+dropRes("ft",e,day)+'</span>'}).join("")+'</div></details>':'')+'</section>'}
 function ftShadow(day){ // the two likeliest starters on every team, at their best prices
   var by={},out=[];ftDay(day).forEach(function(r){var k=r.m.a+"@"+r.m.h+"|"+r.t;(by[k]=by[k]||[]).push(r)});
   Object.keys(by).forEach(function(k){by[k].slice().sort(function(a,b){return b.p2-a.p2}).slice(0,2).forEach(function(r){if(r.price!=null)out.push(r)})});return out}
