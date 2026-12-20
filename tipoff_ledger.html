@@ -2897,7 +2897,12 @@ function vGames(){
 }
 
 function render(){
-  if(!D)return;PT={};TDC={};var bk=S.book+"|"+(S.bookOff?1:0);if(BCH._bk!==bk){BCH={};BCH._bk=bk}
+  if(!D)return;
+  (function(){var r=RSUB.indexOf(S.tab)>=0,K=["ssn","po","n","ft"];if(!S._dflt){S._dflt={};K.forEach(function(k){S._dflt[k]=S[k]})}
+    if(r&&S._fm!=="r"){if(S._rsave)K.forEach(function(k){S[k]=S._rsave[k]});S._fm="r"}
+    else if(!r&&S._fm!=="o"){if(S._fm==="r"){S._rsave={};K.forEach(function(k){S._rsave[k]=S[k]})}K.forEach(function(k){S[k]=S._dflt[k]});S._fm="o"}
+    var fl=document.querySelector(".filters");if(fl)fl.hidden=!r})();
+  PT={};TDC={};var bk=S.book+"|"+(S.bookOff?1:0);if(BCH._bk!==bk){BCH={};BCH._bk=bk}
   G=D.games.filter(function(g){return (S.po==="all"||String(g.po)===S.po)&&(S.ssn==="all"||String(g.s)===S.ssn)});
   [].forEach.call(document.querySelectorAll("#seg-ssn button"),function(b){b.setAttribute("aria-pressed",b.dataset.v===S.ssn)});
   var inR=RSUB.indexOf(S.tab)>=0;if(inR)S.rsub=S.tab;
