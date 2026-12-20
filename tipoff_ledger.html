@@ -612,6 +612,16 @@ details.dropx .dropd{margin-top:8px;padding-top:0;border-top:0}
 .injl{display:flex;flex-wrap:wrap;gap:6px 14px}
 h3.wh{margin:14px 0 2px}
 @media(max-width:1000px){.wgrid,.wgrid.two{grid-template-columns:minmax(0,1fr)}}
+/* Dec 19 m: opened shooter card = shooter breakdown + cut-down matchup card */
+.shdraw{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
+.shdraw .rcards>.rcard{margin-top:0}
+.shlite{background:var(--raise);border:1px solid #2A2A30;border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.shlite>.phead h2{font:700 24px/1.1 var(--display);text-transform:none;letter-spacing:-.01em;color:var(--ink)}
+.shlite .circle{background:var(--surface)}
+.shlite .wcard{background:var(--surface)}
+.shlite .tw{max-width:100%}
+@media(max-width:1100px){.shdraw{grid-template-columns:minmax(0,1fr)}.shdraw .rcards>.rcard{max-width:none}}
+.shdraw .rcard .rres{display:none} /* the matchup side already says what happened */
 </style>
 
 <div class="wrap">
@@ -1057,10 +1067,10 @@ function fbExport(){var X=S._fbx;if(!X||!X.rows.length)return;
     var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)},"image/png")}
 /* ---- Picks hero (bento, Dec 19): the season's basket units and tonight's 4-star games ---- */
 var BT={k:null,v:null};
-function btKey(){var today=todayET(),sy=+today.slice(0,4)-(+today.slice(5,7)>=9?0:1);return [D.built,S.win,S.ft,sy].join("|")}
+function btKey(){var today=todayET(),sy=+today.slice(0,4)-(+today.slice(5,7)>=9?0:1),lv=0;D.games.forEach(function(g){if(g.lv)lv++});var sg=0;D.games.forEach(function(g){if(g.d>=today.slice(0,8)+"01"||g.lv){var f=firstScore(g);sg+=(g.lv?1:0)+(f?3:0)+(g.tip?7:0)}});return [D.built,S.win,S.ft,sy,D.games.length,lv,sg,today].join("|")}
 function btCached(){return BT.k===btKey()?BT.v:null}
 function basketTotals(){ // the same three lines and the same rules as the Tracker's total: 4-star first basket, Top 5 (a player also a 4-star pick counts once), first team basket
-  var k=btKey();if(BT.k===k)return BT.v;var sy=+k.split("|")[3],kb=S.bookOff,out=null;S.bookOff=1;
+  var k=btKey();if(BT.k===k)return BT.v;if(BT.k&&BT.k.split("|")[0]===k.split("|")[0]){D._ftr=null;D._trk=null;D._cfr=null} /* results came in without a new build: work them out again */var sy=+k.split("|")[3],kb=S.bookOff,out=null;S.bookOff=1;
   try{var F4={};trackGames(sy).forEach(function(x){if(x.lv===4)x.top.forEach(function(p){F4[x.g.d+"|"+p]=1})});
     var fb={n:0,w:0,u:0};trkFb4(sy).forEach(function(x){if(seasonOf(x.d)!==sy)return;fb.n+=x.n;fb.w+=x.w;fb.u+=x.u});
     var t5={n:0,w:0,u:0};confRecord(sy).nightL.forEach(function(x){if(seasonOf(x.d)!==sy)return;x.top.forEach(function(b){if(F4[x.d+"|"+b.p])return;t5.n++;if(b.hit){t5.w++;t5.u+=b.pay-1}else t5.u-=1})});
@@ -1068,8 +1078,8 @@ function basketTotals(){ // the same three lines and the same rules as the Track
     out={sy:sy,fb:fb,t5:t5,ft:ft,n:fb.n+t5.n+ft.n,u:fb.u+t5.u+ft.u}}catch(_){out=null}finally{S.bookOff=kb;BCH={}}
   BT={k:k,v:out};return out}
 function seasonTileHtml(v0){function uu(u){return (u>0.004?"+":u<-0.004?"−":"")+Math.abs(u).toFixed(1)+"u"}
-  var L={n:0,u:0,fb:0,t5:0};Object.keys(S._live||{}).forEach(function(d){var x=S._live[d];if(d>todayET()||dayDone(d)||!x.n)return;L.n+=x.n;L.u+=x.u;L.fb+=x.fb;L.t5+=x.t5});
-  var v=v0&&L.n?{sy:v0.sy,n:v0.n+L.n,u:v0.u+L.u,fb:{u:v0.fb.u+L.fb},t5:{u:v0.t5.u+L.t5},ft:v0.ft,live:L}:v0;
+  var L={n:0,u:0,fb:0,t5:0,ft:0};Object.keys(S._live||{}).forEach(function(d){var x=S._live[d];if(d>todayET()||dayDone(d)||!x.n)return;L.n+=x.n;L.u+=x.u;L.fb+=x.fb;L.t5+=x.t5;L.ft+=x.ft||0});
+  var v=v0&&L.n?{sy:v0.sy,n:v0.n+L.n,u:v0.u+L.u,fb:{u:v0.fb.u+L.fb},t5:{u:v0.t5.u+L.t5},ft:{u:v0.ft.u+L.ft},live:L}:v0;
   if(!v)return '<button type="button" class="stile" id="seasonTile" data-tab="tracker"><span class="lab">Season · baskets</span><span class="sbig">…</span><span class="ssub">Adding up the season…</span></button>';
   return '<button type="button" class="stile'+(v.u<0?" dn":"")+'" id="seasonTile" data-tab="tracker" title="Open the Tracker"><span class="lab">Season '+v.sy+'-'+String(v.sy+1).slice(2)+' · baskets</span><span class="sbig">'+uu(v.u)+'</span>'+
     '<span class="ssub">'+v.n+' bets · 4-star, Top 5, FTB'+(v.live?' <b class="slive">'+uu(v.live.u)+' live</b>':'')+'</span><span class="sparts"><span>1st basket <b>'+uu(v.fb.u)+'</b></span><span>Top 5 <b>'+uu(v.t5.u)+'</b></span><span>FTB <b>'+uu(v.ft.u)+'</b></span></span></button>'}
@@ -1257,10 +1267,18 @@ function vPicks(){
       '<p class="note">The night\'s five highest confidences across every game, among players priced at any book, whatever the tip rating or any other pick rule. A player can still move until his game tips, as lineups, injuries and the tip jumper come in; SET means his game has tipped and his place is fixed. The Tracker grades these five at the best price across books.</p>'+
       '<div class="brows">'+t5Rows+'</div></section>'}
   if(view&&view.id==="view"&&day<=todayET()&&!dayDone(day)){var LV={d:day,n:0,fb:0,t5:0},F4L={};
-    picks.concat(rest).forEach(function(r){if(r.lv!==4||!r.fav)return;var g=r.m.g,fs=g&&firstScore(g);(r.top||[]).slice(0,3).forEach(function(s){F4L[s.p]=1;if(!g||!g.lv||!fs)return; // finished games are already in the season figure
+    picks.concat(rest).forEach(function(r){if(r.lv!==4||!r.fav)return;var g=r.m.g,fs=g&&firstScore(g);(r.top||[]).slice(0,3).forEach(function(s){F4L[s.p]=1;if(!g||!g.lv||!fs)return; /* finished games are already in the season figure */
       var pr=r.od&&priceOf(r.od,s.p);if(!pr)return;LV.n++;LV.fb+=fs[0]===s.p?payOf(pr[1])-1:-1})});
     (S._t5&&S._t5.day===day?S._t5.list:[]).forEach(function(s){if(F4L[s.e.x.p]||s.price==null)return;var g=s.r.m.g,fs=g&&firstScore(g);if(!fs)return;LV.n++;LV.t5+=fs[0]===s.e.x.p?payOf(s.price)-1:-1});
-    LV.u=LV.fb+LV.t5;S._live=S._live||{};S._live[day]=LV}
+    LV.ft=0;LV.u=LV.fb+LV.t5;S._live=S._live||{};S._live[day]=LV}
+  if(view&&view.id==="view"&&S.shOpen&&S.shOpen.d===day&&picks[S.shOpen.i]&&round){var r0=picks[S.shOpen.i],m0=r0.m,t0=r0.fav,tb0=topShooters(t0,day,m0);
+    var lite='<div class="shlite"><div class="phead"><h2>'+vsL(m0.a,m0.h)+'</h2><span>'+(glOf(m0)?glChip(m0)+' ':'')+(m0.t?'<span class="tag">'+esc(m0.t)+'</span> ':(m0.g&&m0.g.t?'<span class="tag">TIPPED '+esc(m0.g.t)+'</span> ':''))+'<span class="edge">'+r0.fav+' '+r0.abs+'%</span></span></div>'+
+      (chgTag(m0,m0.a)||chgTag(m0,m0.h)?'<div>'+chgTag(m0,m0.a)+' '+chgTag(m0,m0.h)+'</div>':'')+
+      '<div class="circle">'+side(m0.a,r0.ja,r0.fa,r0.ra,"",m0,r0.na)+advBlock(r0.rt,m0.a,m0.h,r0.hh,r0.fav&&isOut(m0,r0.fav,r0.fav===m0.h?r0.jh:r0.ja))+side(m0.h,r0.jh,r0.fh,r0.rh,"r",m0,r0.nh)+'</div>'+
+      what(m0)+injReport(m0)+firsts(t0)+'<h3>'+t0+' shooters · first-three attempts per start</h3>'+tb0+
+      '<div><button type="button" class="more" data-goto="pick-'+S.shOpen.i+'">Full matchup with prices ↓</button></div></div>';
+    var ri=round.indexOf('<div class="rcards"'),re=round.lastIndexOf('</div></section>');
+    if(ri>0&&re>ri)round=round.slice(0,ri)+'<div class="shdraw">'+round.slice(ri,re)+'</div>'+lite+'</div></section>'+round.slice(re+16)}
   var real=view&&view.id==="view",bt=real?btCached():null;
   if(real&&!bt)setTimeout(function(){if(S.tab!=="picks"||!$("seasonTile"))return;var v=basketTotals(),el=$("seasonTile");if(el)el.outerHTML=seasonTileHtml(v)},40);
   var hero=real?'<div class="bhero">'+seasonTileHtml(bt)+tonightTile(picks,day)+'</div>':"";
