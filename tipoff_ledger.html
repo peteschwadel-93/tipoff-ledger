@@ -1852,7 +1852,7 @@ function trackGames(season,sim){
   var IX=pickIndex(),out=[];
   D.games.forEach(function(g){if(g.s!==season||g.po||!g.tip||g.lv||!winOK(g.d))return;
     var fk=g.id+"|"+S.ft+"|"+(sim?1:0),fv=dayDone(g.d)?FIN.tg[fk]:undefined;if(fv!==undefined){if(fv)out.push(fv);return}
-    var e=IX.g[g.id],m={h:g.h,a:g.a,g:g,simLu:!!sim},o={m:g,ja:e.ja,jh:e.jh,ra:e.ra,rh:e.rh,fa:e.fa,fh:e.fh};
+    var e=IX.g[g.id],m={h:g.h,a:g.a,g:g,simLu:!!sim},o={m:sim?g:m,ja:e.ja,jh:e.jh,ra:e.ra,rh:e.rh,fa:e.fa,fh:e.fh};
     adjust(o,m,g.d);grade(o);if(!o.ok){if(dayDone(g.d))FIN.tg[fk]=null;return}
     var t=o.fav,j=t===g.h?o.jh:o.ja,f=(D.flags||{})[g.d+"|"+g.a+"|"+g.h],conf=!!sim||!!(f&&f.lu&&f.lu[t]&&f.lu[t].st&&f.lu[t].st.length);
     topShooters(t,g.d,m);var top=(topShooters.rows||[]).map(function(x){return x.p}),l=att(g,t),fo=Infinity,fs=firstScore(g);
