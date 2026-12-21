@@ -1899,6 +1899,22 @@ function t3LadTrackHtml(){var R=t3LadRecord(),run=0;
 /* Dec 17 on: a pick who never got into the game is void, as the books grade it (no stake, no result), rather than a loss */
 function didNotPlay(g,t,p){if(!g||g.d<"2026-12-17"||!dayDone(g.d))return false;if((g.st[t]||[]).indexOf(p)>=0)return false;
   if(((g.b3||{})[t]||[]).some(function(r){return r[0]===p&&r[3]>0}))return false;if(att(g,t).some(function(s){return s[0]===p}))return false;return true}
+function fb4Table(sy){var L=[];
+  trackGames(sy).forEach(function(x){if(x.lv!==4||!rngOK(x.g.d))return;var g=x.g,fs=firstScore(g),won=g.tip&&g.tip.pos===x.t;
+    x.top.forEach(function(p,i){var dnp=didNotPlay(g,x.t,p),fi=null;try{fi=fbInfo(g.d,p)}catch(_){}if(!dnp&&(!fi||fi.price==null))return;var hit=!!(fs&&fs[0]===p);
+      L.push({d:g.d,g:g,t:x.t,o:x.t===g.h?g.a:g.h,won:won,i:i+1,p:p,price:fi&&fi.price,book:fi&&fi.book,dnp:dnp,hit:hit,u:dnp?0:hit?payOf(fi.price)-1:-1,fs:fs})})});
+  L.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:a.g.id<b.g.id?-1:a.g.id>b.g.id?1:a.i-b.i});var run=0,w=0,n=0,GR={};L.forEach(function(r){run+=r.u;GR[r.g.id]=run;if(!r.dnp){n++;if(r.hit)w++}});
+  L.sort(function(a,b){return a.d>b.d?-1:a.d<b.d?1:a.g.id>b.g.id?-1:a.g.id<b.g.id?1:a.i-b.i});var ng=0,lim=S.f4All?1e9:15,shown=L.filter(function(r){if(r.i===1)ng++;return ng<=lim}),more=L.length-shown.length;
+  if(!L.length)return "";
+  function sg(u){return (u>0.004?"+":u<-0.004?"−":"")+Math.abs(u).toFixed(2)}
+  return '<section class="panel"><div class="phead"><h2>4-star shooter bets'+(rngLab()?' · '+rngLab():'')+'</h2><span class="tag '+(run>=0?"w":"l")+'">'+w+' of '+n+' · '+sg(run)+'u</span></div>'+
+    '<div class="tw"><table class="nosort"><thead><tr><th>Date</th><th>Game</th><th>Tip</th><th class="n">#</th><th>Shooter</th><th class="n">Price</th><th>Book</th><th>First basket</th><th class="n">Units</th><th class="n">Running</th></tr></thead><tbody>'+
+    shown.map(function(r,k,A){var nd=k>0&&A[k-1].g.id!==r.g.id;return '<tr'+(r.hit?' class="bwon"':'')+(nd?' style="border-top:2px solid var(--line)"':'')+'><td class="mono">'+fmtD(r.d)+'</td><td>'+vsL(r.g.a,r.g.h)+'</td><td><span class="tag '+(r.won?"w":"l")+'">'+r.t+' '+(r.won?"WON":"LOST")+'</span></td><td class="n">'+r.i+'</td><td>'+nm(r.p)+'</td>'+
+      '<td class="n"><b>'+(r.price!=null?fmtP(r.price):"–")+'</b></td><td>'+esc(r.book||"")+'</td><td>'+(r.dnp?'<span class="tag">VOID · DID NOT PLAY</span>':r.hit?'<span class="res m">HIT</span>':'<span class="o">'+(r.fs?nm(r.fs[0])+' ('+r.fs[1]+')':'–')+'</span>')+'</td>'+
+      '<td class="n '+(r.u>0?"bup":r.u<0?"bdn":"")+'">'+(r.dnp?"0":sg(r.u))+'</td><td class="n">'+(r.i===1?'<b>'+sg(GR[r.g.id])+'</b>':'')+'</td></tr>'}).join("")+'</tbody></table></div>'+
+    (more||S.f4All?'<div style="margin-top:10px"><button type="button" class="more" data-f4all="1">'+(S.f4All?'Show the latest 15 games':'Show all '+(L.length/3|0)+' games')+'</button></div>':'')+
+    '<p class="note">Every 4-star pick\'s three shooters, 1u each at the price the Tracker grades them at; newest game first. Running is the total after that game. Matches the First basket line above.</p></section>'}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-f4all]");if(!b)return;S.f4All=!S.f4All;render()});
 function trkFb4(sy){var by={};trackGames(sy).forEach(function(x){if(x.lv!==4)return;var g=x.g,fs=firstScore(g);
     x.top.forEach(function(p){if(didNotPlay(g,x.t,p))return;var fi=null;try{fi=fbInfo(g.d,p)}catch(_){}if(!fi||fi.price==null)return;var a=by[g.d]=by[g.d]||{d:g.d,n:0,w:0,u:0},hit=!!(fs&&fs[0]===p);a.n++;if(hit){a.w++;a.u+=payOf(fi.price)-1}else a.u-=1})});
   return Object.keys(by).sort().map(function(d){return by[d]})}
@@ -2022,7 +2038,7 @@ function vTracker2(){
   var today=todayET(),sy=+today.slice(0,4)-(+today.slice(5,7)>=9?0:1),lab=function(y){return y+"-"+String(y+1).slice(2)};
   var cur=trackGames(sy),shown=S.trkConf?cur.filter(function(x){return x.conf}):cur,prev=trackGames(sy-1,true);
   var log=shown.slice().reverse(),more=log.length>S.trkN;
-  view.innerHTML=rngBar()+trkRoundup(sy)+'<section class="panel"><div class="phead"><h2>Tracker · '+lab(sy)+' regular season</h2><span class="pickers">'+winSeg()+' <span class="seg" id="seg-trk"><button data-v="1" aria-pressed="'+(S.trkConf===1)+'">Lineup confirmed</button><button data-v="0" aria-pressed="'+(S.trkConf===0)+'">All games</button></span></span></div>'+
+  view.innerHTML=rngBar()+trkRoundup(sy)+fb4Table(sy)+'<section class="panel"><div class="phead"><h2>Tracker · '+lab(sy)+' regular season</h2><span class="pickers">'+winSeg()+' <span class="seg" id="seg-trk"><button data-v="1" aria-pressed="'+(S.trkConf===1)+'">Lineup confirmed</button><button data-v="0" aria-pressed="'+(S.trkConf===0)+'">All games</button></span></span></div>'+
     '<p class="note">'+(S.win?'<b>Betting window:</b> every record on this page counts only Nov 1 to two weeks before the regular season ends ('+fmtD(winEnd(sy))+' this season), with no playoffs, the stretch you bet. Choose All dates to count everything. ':'<b>All dates:</b> every record on this page counts the whole season. ')+'Every finished regular-season game, read as it stood before tip: the favoured side by the rating and its three shooters. "Lineup confirmed" counts only games where the favoured team\'s starting lineup was saved before tip. Results follow the Free throws switch. If the pick rules change, the whole table is recalculated with the new rules.</p>'+
     (shown.length?trackTable(shown):'<p class="empty">'+(cur.length?"No games yet with a lineup saved before tip. Switch to All games to see the "+cur.length+" played so far.":"No "+lab(sy)+" regular-season games have been played yet. Results start here after opening night.")+'</p>')+'</section>'+
     (log.length?'<section class="panel" style="margin-top:20px"><h2>Game by game</h2><div class="tw"><table><thead><tr><th>Date</th><th>Game</th><th>Pick</th><th>Jumper</th><th>Tip</th><th>First-basket attempt</th><th>First '+(S.ft?"score":"basket")+'</th><th>Shooters</th></tr></thead><tbody>'+
