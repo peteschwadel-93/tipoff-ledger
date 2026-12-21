@@ -627,6 +627,11 @@ h3.wh{margin:14px 0 2px}
 .rngbar label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .rngbar input[type=date]{background:var(--raise);border:1px solid #2A2A30;border-radius:10px;color:var(--ink);font:500 13px var(--body);padding:7px 10px;color-scheme:dark}
 .rngbar .o{font-size:12px}
+/* Dec 20 d: copy-for-sheet fallback box */
+.pkx{position:fixed;inset:0;z-index:60;background:rgba(5,5,5,.8);display:flex;align-items:center;justify-content:center;padding:20px}
+.pkx>div{background:var(--surface);border:1px solid var(--accent);border-radius:18px;padding:18px;width:min(900px,100%);display:flex;flex-direction:column;gap:10px}
+.pkx textarea{width:100%;height:260px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:13px var(--mono);padding:10px;box-sizing:border-box}
+.pkcopy{background:var(--accent)!important;color:#050505!important;border-color:var(--accent)!important;font-weight:700}
 </style>
 
 <div class="wrap">
@@ -1135,7 +1140,7 @@ function vPicks(){
   function side(t,j,f,r,cls,m,orig){var tg=swapTag(orig,j)+(m&&j?avail(m,t,j):"")+shareTag(t,j,day);return '<div class="side '+cls+'"><h3>'+t+' jumper</h3><div class="who">'+nm(j)+'</div>'+(tg?'<div class="rf">'+tg+'</div>':'')+'<div class="big">'+pct(f.w,f.n)+'</div><div class="kv"><span>Record <b>'+rec(f)+'</b></span><span>Last '+(r.n||15)+' <b>'+rec(r)+'</b></span></div></div>'}
   var mo={},opts="";days.forEach(function(d){var k=sd[d]?"Scheduled":fmtD(d).slice(0,3)+" "+d.slice(0,4);(mo[k]=mo[k]||[]).push(d)});
   Object.keys(mo).forEach(function(k){opts+='<optgroup label="'+k+'">'+mo[k].map(function(d){return '<option value="'+d+'"'+(d===day?' selected':'')+'>'+fmtD(d)+", "+d.slice(0,4)+(d===today?" · today":"")+'</option>'}).join("")+'</optgroup>'});
-  var hd='<section class="panel"><div class="phead"><h2>Picks</h2><div class="pickers"><button class="more" id="dayPrev"'+(at>=days.length-1?" disabled":"")+'>Earlier day</button><label class="f">Day <select id="selDay">'+opts+'</select></label><button class="more" id="dayNext"'+(at<=0?" disabled":"")+'>Later day</button>'+bookPicker(day)+
+  var hd='<section class="panel"><div class="phead"><h2>Picks</h2><div class="pickers"><button type="button" class="more pkcopy" id="pkCopy" title="Copies the night\'s 4-star shooters and Top 5 as rows you can paste into your sheet">Copy for sheet</button><button class="more" id="dayPrev"'+(at>=days.length-1?" disabled":"")+'>Earlier day</button><label class="f">Day <select id="selDay">'+opts+'</select></label><button class="more" id="dayNext"'+(at<=0?" disabled":"")+'>Later day</button>'+bookPicker(day)+
     (ms.length>1?'<label class="f">Game <select id="pkGame"><option value="">All games</option>'+ms.map(function(m){var k=m.a+"@"+m.h;return '<option value="'+k+'"'+(S.pkGame===k?' selected':'')+'>'+m.a+' @ '+m.h+'</option>'}).join("")+'</select></label>':'')+'<label class="f">Minimum rating <select id="selLv">'+[[-1,"All games"],[1,"One star · 55%+"],[2,"Two stars · 60%+"],[3,"Three stars · 65%+"],[4,"Four stars · 75%+"]].map(function(n){return '<option value="'+n[0]+'"'+(n[0]===S.minLv?' selected':'')+'>'+n[1]+'</option>'}).join("")+'</select></label></div></div>'+
     '<p class="note">'+(ms.length?(S.minLv<0?"Showing all "+ms.length+" matchups, whatever the rating; an unrated game is shown from the home side. ":picks.length+" of "+ms.length+" matchups reach the rating. "):"No games on this day. ")+'Each team\'s jumper is whoever took most of its last 10 opening tips. The rating is the favoured jumper\'s estimated chance of winning the tip, from both jumpers\' full records in this data, with tips from past seasons counted at 70% weight for each season back: one star at 55%, two at 60%, three at 65%, four at 75%.'+
     (D.inj?" For games still to be played, injury designations come from ESPN and starting lineups appear about half an hour before tip, once the NBA posts them. When a team\'s usual jumper is listed out, the rating uses its next most frequent jumper; once a lineup is posted, it uses a confirmed starter, so a pick can change or drop off close to tip. Shooters are ranked by first-three attempts per start this season, among players expected to start: the posted lineup once there is one, otherwise recent starters not listed out. Whatever was flagged before tip stays on the card after the game.":"")+(D.odds&&Object.keys(D.odds).length?" First-basket prices are the best available across US books, fetched once a few hours before tip and once in the last hour. Best value is the starter with the highest value score: the edge on his price, weighted by how likely he is to score. It has not been backtested.":"")+
@@ -1284,6 +1289,17 @@ function vPicks(){
       '<div><button type="button" class="more" data-goto="pick-'+S.shOpen.i+'">Full matchup with prices ↓</button></div></div>';
     var ri=round.indexOf('<div class="rcards"'),re=round.lastIndexOf('</div></section>');
     if(ri>0&&re>ri)round=round.slice(0,ri)+'<div class="shdraw">'+round.slice(ri,re)+'</div>'+lite+'</div></section>'+round.slice(re+16)}
+  if(view&&view.id==="view"){ // rows for the sheet: Team, First Basket, Odds, FB Bet Hit, Stake, Net Cash Flow, Net Profit/Loss, Net Units, FB Attempt, First 3 Attempt, First Team Attempt, First Team Basket
+    var XR=[],XS={},U=+S.unit||10;
+    function xrow(t,p,price,full,g){if(XS[p])return;XS[p]=1;var l=g?att(g,t):[],fs=g&&firstScore(g),ts=g&&teamFirstScore(g,t),fo=Infinity,done=!!(g&&fs);
+      if(g)[g.h,g.a].forEach(function(tt){att(g,tt).forEach(function(x){if(x[2]>0&&x[6]<fo)fo=x[6]})});
+      var hit=done&&fs[0]===p,pay=price!=null?payOf(price):null,u=!done||pay==null?null:hit?pay-1:-1;function yn(v){return done?(v?"Yes":"No"):""}
+      function $(v){return (v<0?"-$":"$")+Math.abs(v).toFixed(2)}
+      XR.push([t,full||(D.players[p]||""),price!=null?String(price):"",yn(hit),$(U),u==null?"":$(u*U),u==null?"":$(u*U),u==null?"":u.toFixed(2),
+        yn(l.some(function(x){return x[0]===p&&x[6]<=fo})),yn(l.slice(0,3).some(function(x){return x[0]===p})),yn(l[0]&&l[0][0]===p),yn(ts&&ts[0]===p)].join("\t"))}
+    picks.forEach(function(r){if(r.lv!==4||!r.fav)return;(r.top||[]).slice(0,3).forEach(function(s){var pr=r.od&&priceOf(r.od,s.p);xrow(r.fav,s.p,pr?pr[1]:null,pr?pr[0]:null,r.m.g)})});
+    (S._t5&&S._t5.day===day?S._t5.list:[]).forEach(function(s){var pr=s.r.od&&priceOf(s.r.od,s.e.x.p);xrow(s.t,s.e.x.p,s.price,pr?pr[0]:null,s.r.m.g)});
+    S._pkx=XR.join("\n")}
   var real=view&&view.id==="view",bt=real?btCached():null;
   if(real&&!bt)setTimeout(function(){if(S.tab!=="picks"||!$("seasonTile"))return;var v=basketTotals(),el=$("seasonTile");if(el)el.outerHTML=seasonTileHtml(v)},40);
   var hero=real?'<div class="bhero">'+seasonTileHtml(bt)+tonightTile(picks,day)+'</div>':"";
@@ -3061,6 +3077,11 @@ document.addEventListener("click",function(e){
   if(e.target.id==="more"){S.logN+=40;render()}
   var go=e.target.closest("[data-goto]");if(go){var el=$(go.dataset.goto);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
   if(e.target.id==="fbExport")return fbExport();
+  if(e.target.id==="pkCopy"){var tx=S._pkx||"",bt=e.target;if(!tx){bt.textContent="No picks to copy";setTimeout(function(){bt.textContent="Copy for sheet"},1800);return}
+    var ok=function(){bt.textContent="Copied "+tx.split("\n").length+" rows";setTimeout(function(){bt.textContent="Copy for sheet"},2200)},
+      fb=function(){var w=document.createElement("div");w.className="pkx";w.innerHTML='<div><p>Select all and copy, then paste into the sheet.</p><textarea readonly></textarea><button type="button" class="more">Close</button></div>';
+        w.querySelector("textarea").value=tx;document.body.appendChild(w);w.querySelector("textarea").select();w.querySelector("button").onclick=function(){w.remove()}};
+    try{navigator.clipboard.writeText(tx).then(ok,fb)}catch(_){fb()}return}
   var shx=e.target.closest("[data-shx]");if(shx){var si=+shx.dataset.shx;S.shOpen=S.shOpen&&S.shOpen.d===S.day&&S.shOpen.i===si?null:{d:S.day,i:si};return render()}
   if(e.target.id==="tgMinus"||e.target.id==="tgPlus"){S.tg.n=Math.max(2,Math.min(6,S.tg.n+(e.target.id==="tgPlus"?1:-1)));S.tg.shuf=0;S.tg.sw={};tgSave();return render()}
   if(e.target.id==="tgShuffle"){S.tg.shuf++;S.tg.sw={};return render()}
