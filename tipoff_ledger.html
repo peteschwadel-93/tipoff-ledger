@@ -1303,7 +1303,7 @@ function vPicks(){
   var real=view&&view.id==="view",bt=real?btCached():null;
   if(real&&!bt)setTimeout(function(){if(S.tab!=="picks"||!$("seasonTile"))return;var v=basketTotals(),el=$("seasonTile");if(el)el.outerHTML=seasonTileHtml(v)},40);
   var hero=real?'<div class="bhero">'+seasonTileHtml(bt)+tonightTile(picks,day)+'</div>':"";
-  view.innerHTML='<div class="picks bento">'+hd+hero+round+'<div class="bpair">'+t5H+ftPicksHtml(day,1)+'</div>'+confTbl+ftHtml(day)+gapHtml(day)+mfHtml(day)+(cards||others?'<h2 class="secth">Matchups <small>4-star games first · every game below the rating follows</small></h2>':'')+cards+other+others+'</div>';
+  view.innerHTML='<div class="picks bento">'+hd+hero+round+'<div class="bpair">'+t5H+ftPicksHtml(day,1)+'</div>'+confTbl+ftHtml(day)+mfHtml(day)+(cards||others?'<h2 class="secth">Matchups <small>4-star games first · every game below the rating follows</small></h2>':'')+cards+other+others+'</div>';
 }
 /* ---- daily lineups: posted starters when the NBA has them, otherwise the likeliest five from recent games ---- */
 var POS_RANK={PG:1,G:1.5,SG:2,GF:2.5,SF:3,F:3.5,PF:4,FC:4.5,C:5};
@@ -2020,14 +2020,7 @@ function trkRoundup(sy){
   var F4={},t5x=0;trackGames(sy).forEach(function(x){if(x.lv===4)x.top.forEach(function(p){F4[x.g.d+"|"+p]=1})});
   part("t5","Top 5 first basket","1u each · players also a 4-star pick count once, under First basket",1,confRecord(sy).nightL.map(function(x){var a={d:x.d,n:0,w:0,u:0};x.top.forEach(function(b){if(F4[x.d+"|"+b.p]){t5x++;return}a.n++;if(b.hit){a.w++;a.u+=b.pay-1}else a.u-=1});return a}).filter(function(a){return a.n}));
   var F=ftRecord();part("ft","First team basket",FTP.u+"u each (0.5u before Dec 12)",FTP.u,Object.keys(F.days).map(function(d){var a=F.days[d];return{d:d,n:a.n,w:a.h,u:a.u,st:a.n*ftU(d)}}).filter(function(x){return x.n}));
-  var mf=[],kb=S.book;S.book="";var md={};
-  try{Object.keys(D.odds||{}).forEach(function(k){var o=D.odds[k];if(o&&o.mf&&o.mf.length)md[k.slice(0,10)]=1});Object.keys(D.locks||{}).forEach(function(d){if((D.locks[d]||{}).mf)md[d]=1});
-    Object.keys(md).sort().forEach(function(d){if(!winOK(d))return;var a={d:d,n:0,w:0,u:0};mfPicks(d).top.forEach(function(r){if(r.res!==1&&r.res!==0)return;a.n++;if(r.res){a.w++;a.u+=MFP.u*(r.pay-1)}else a.u-=MFP.u});if(a.n)mf.push(a)})}finally{S.book=kb}
-  part("mf","Method picks",MFP.u+"u each",MFP.u,mf);
-  part("pz","Parlay ideas","1u each",1,pzRecord().days.map(function(x){return{d:x.d,n:x.n,w:x.w,u:x.u}}));
-  part("gp","Big gaps","reb/ast main lines, model 6+ pts over market, top 5 a night, 1u each · graded from tip-time snapshots (Dec 8 on)",1,gapRecord(sy));
-  part("vl","Value lines","main lines of all three stats, pick chance 5+ pts over break-even (model often far from market), 1u each · tip-time snapshots, Dec 8 on",1,valRecord(sy));
-  part("vn","Value lines · near market","main lines, 3+ pts over break-even with the model within 12 pts of the market (the Best plays safety rule), 1u each · tip-time snapshots, Dec 8 on",1,valRecordNear(sy));
+  /* reference-only lines (Method picks, Parlay ideas, Big gaps, Value lines) removed Dec 22: none was going to become a pick */
   function sum(keys){var a={n:0,w:0,u:0,st:0};parts.forEach(function(p){if(keys.indexOf(p.key)>=0){a.n+=p.n;a.w+=p.w;a.u+=p.u;a.st+=p.st}});return a}
   var REF={mf:1,pz:1,gp:1,vl:1,vn:1}; /* method picks and parlay ideas are research reference points: tracked here, kept out of every total */
   var T=sum(["t3","rb","as","lw","fb","t5","ft"]),PR=sum(["t3","rb","as","lw"]),FB=sum(["fb"]);
