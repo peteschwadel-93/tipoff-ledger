@@ -632,6 +632,13 @@ h3.wh{margin:14px 0 2px}
 .pkx>div{background:var(--surface);border:1px solid var(--accent);border-radius:18px;padding:18px;width:min(900px,100%);display:flex;flex-direction:column;gap:10px}
 .pkx textarea{width:100%;height:260px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:13px var(--mono);padding:10px;box-sizing:border-box}
 .pkcopy{background:var(--accent)!important;color:#050505!important;border-color:var(--accent)!important;font-weight:700}
+
+/* Dec 23 a: slimmer bars inside tables */
+td .meter{width:72px}
+th{letter-spacing:.07em}
+/* Dec 23 a: Leaders table packs tighter so it fits a laptop screen */
+.ldt th,.ldt td{padding-left:7px;padding-right:7px}
+.ldt td .meter{width:48px}
 </style>
 
 <div class="wrap">
@@ -1825,12 +1832,12 @@ function vLeaders(){
   var cols=[{k:"team",l:"Team",v:function(x){return x.team},f:function(x){return tmL(x.team)}},{k:"name",l:"Player",v:function(x){return x.name}},
     {k:"gp",l:"Games",num:1,v:function(x){return x.gp}},
     {k:"att",l:"Attempts",num:1,v:function(x){return x.att},f:function(x){return x.att+meter(x.att,rows.reduce(function(m,y){return Math.max(m,y.att)},1))}},
-    {k:"pg",l:"Per game",num:1,v:function(x){return x.gp?x.att/x.gp:0},f:function(x){return x.gp?(x.att/x.gp).toFixed(2):"–"}},
+    {k:"pg",l:"Per gm",num:1,v:function(x){return x.gp?x.att/x.gp:0},f:function(x){return x.gp?(x.att/x.gp).toFixed(2):"–"}},
     {k:"made",l:"Made",num:1,v:function(x){return x.made}},
-    {k:"mp",l:"Made %",num:1,v:function(x){return x.att?x.made/x.att:null},f:function(x){return pct(x.made,x.att)}}]
-    .concat(cs.map(function(c){return{k:"m_"+c,l:c,num:1,v:function(x){return x.mix[c]||0},f:function(x){return x.mix[c]||'<span class="o">·</span>'}}}))
-    .concat(n>1?[{k:"s1",l:"Team's 1st shot",num:1,v:function(x){return x.s1},f:function(x){return x.s1||'<span class="o">·</span>'}}]:[])
-    .concat([{k:"fs",l:"Game's 1st "+(S.ft?"score":"basket"),num:1,v:function(x){return x.fs},f:function(x){return x.fs||'<span class="o">·</span>'}}]);
+    {k:"mp",l:"Made%",num:1,v:function(x){return x.att?x.made/x.att:null},f:function(x){return pct(x.made,x.att)}}]
+    .concat(cs.map(function(c){return{k:"m_"+c,l:c==="Free throws"?"FT":c,num:1,v:function(x){return x.mix[c]||0},f:function(x){return x.mix[c]||'<span class="o">·</span>'}}}))
+    .concat(n>1?[{k:"s1",l:"Team 1st shot",num:1,v:function(x){return x.s1},f:function(x){return x.s1||'<span class="o">·</span>'}}]:[])
+    .concat([{k:"fs",l:"1st "+(S.ft?"score":"basket"),num:1,v:function(x){return x.fs},f:function(x){return x.fs||'<span class="o">·</span>'}}]);
   var st=S.sort.ld||{k:"att",dir:-1};
   var rank=[["att","Most attempts"],["pg","Attempts per game"],["made","Most makes"]].concat(cs.map(function(c){return["m_"+c,"Most "+c.toLowerCase()]})).concat([["fs","Game's first "+(S.ft?"score":"basket")]]);
   function sel(id,opts,val){return '<select id="'+id+'">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(val)?' selected':'')+'>'+o[1]+'</option>'}).join("")+'</select>'}
@@ -1840,7 +1847,7 @@ function vLeaders(){
     '<label class="f">Rank by '+sel("ldRank",rank,st.k)+'</label>'+
     '<label class="f">Team '+teamSelect("ldTeam",S.ldTeam,true)+'</label></div></div>'+
     '<p class="note">'+gs.length+' games'+(S.ldDays?' from '+fmtD(cut)+' to '+fmtD(last):' through '+fmtD(last))+', within the Season and Games filters. Attempts are each team\'s first '+(n>1?"three attempts":"attempt")+' of a game'+(S.ft?", free-throw trips included":"")+', not full-game shot totals. Days count back from the latest game in the data. Top 50 by the ranked column; select any column heading to re-rank.</p>'+
-    table("ld",cols,rows,{k:"att",dir:-1},{limit:50})+'</section>';
+    '<div class="ldt">'+table("ld",cols,rows,{k:"att",dir:-1},{limit:50})+'</div></section>';
 }
 /* ---- tracker: how the picks have done, by star level ----
    Each finished regular-season game is re-read as it stood before tip: jumpers and rating from the games before
