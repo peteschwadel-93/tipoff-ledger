@@ -688,6 +688,13 @@ th{letter-spacing:.07em}
 .ttgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .ttt{width:100%;font-size:12.5px;border-collapse:collapse;margin-top:4px}.ttt td{padding:3px 4px;border-bottom:1px solid #26262c;white-space:nowrap}.ttt tr:last-child td{border-bottom:0}
 .ttload{cursor:pointer}.ttload:hover{border-color:#4a4a55}
+.trwho{min-width:0}.trnm{display:flex;align-items:center;font-size:18px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trnm .pl{color:inherit}
+.trmu{font-size:12px;letter-spacing:.06em;opacity:.6;margin-top:2px;font-weight:600}.trteam .trp{font-size:14px;margin-top:6px}
+.trteam .trpr{font-size:18px}
+.trfoot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.trres{font-weight:800;font-size:12.5px;padding:2px 9px;border-radius:999px;white-space:nowrap;letter-spacing:.02em}
+.trres.ok{background:rgba(74,222,128,.18);color:#86efac}.trres.no{background:rgba(248,113,113,.18);color:#fca5a5}
+.trf b.w,.trf .w{color:#86efac}.trf b.l,.trf .l{color:#fca5a5}
 </style>
 
 <div class="wrap">
@@ -3569,10 +3576,10 @@ function vTrends(){
   var spk=S.trSpot,SP=R.filter(function(x){return x.sk+"|"+x.p===spk})[0]||C[0];if(SP)h+=trSpot(SP,ov,day);
   h+='<section class="panel"><div class="phead"><h2>Hottest '+side.toLowerCase()+'s '+(replay?'on '+fmtD(day):'tonight')+'</h2></div>'+(C.length?'<div class="trcards">'+C.map(function(x){
     var row=function(ic,txt,o){return '<div class="trr"><span>'+txt+'</span>'+hc(o)+'</div>'};
-    return '<div class="trc trpick trteam" style="--tc:'+(TEAM_COL[x.t]||"#444")+'" data-trs="'+x.sk+'|'+x.p+'" tabindex="0" role="button"><div class="trt"><div><span class="trlg">'+lg(x.t)+'</span><b>'+nm(x.p)+'</b> <span class="mut">'+x.t+(x.home?' vs ':' @ ')+x.opp+'</span><div class="trp">'+side+' '+x.line+' '+TR_ST[x.sk]+'</div></div><div class="trpr">'+(x.pr!=null?(x.pr>0?'+':'')+x.pr:'–')+'<i>'+esc(x.bk||"")+'</i></div></div>'+
+    return '<div class="trc trpick trteam" style="--tc:'+(TEAM_COL[x.t]||"#444")+'" data-trs="'+x.sk+'|'+x.p+'" tabindex="0" role="button"><div class="trt"><div class="trwho"><div class="trnm"><span class="trlg">'+lg(x.t)+'</span>'+nm(x.p)+'</div><div class="trmu">'+x.t+(x.home?' vs ':' @ ')+x.opp+'</div><div class="trp">'+side+' '+x.line+' '+TR_ST[x.sk]+'</div></div><div class="trpr">'+(x.pr!=null?(x.pr>0?'+':'')+x.pr:'–')+'<i>'+esc(x.bk||"")+'</i></div></div>'+
       row("","Last 10 games",x.h10)+row("","Last "+(x.hv.n||"")+" vs "+x.opp,x.hv)+row("","Last "+(x.hn.n||"")+" "+(x.home?"home":"away"),x.hn)+
       '<div class="trr"><span>'+x.opp+' '+rkTxt(x)+' '+TR_ST[x.sk]+'</span><span class="trh">'+(x.rk?x.rk.v.toFixed(1)+'/g':'–')+'</span></div>'+
-      '<div class="trf">Streak '+x.stk+' · Market '+pc(x.mk)+' · Pick '+pc(x.pc)+(x.res?' · <b class="'+((ov?x.res[TR_F[x.sk]]>x.line:x.res[TR_F[x.sk]]<x.line)?'w':'l')+'">'+((ov?x.res[TR_F[x.sk]]>x.line:x.res[TR_F[x.sk]]<x.line)?'Hit':'Miss')+' ('+x.res[TR_F[x.sk]]+')</b>':'')+'</div></div>'}).join("")+'</div>':'<p class="note">No lines posted for tonight yet.</p>')+'</section>';
+      '<div class="trf trfoot"><span>Streak '+x.stk+' · Market '+pc(x.mk)+' · Pick '+pc(x.pc)+'</span>'+(x.res?(function(){var v=x.res[TR_F[x.sk]],ok=ov?v>x.line:v<x.line;return '<span class="trres '+(ok?'ok':'no')+'">'+(ok?'Hit':'Miss')+' · '+v+'</span>'})():'')+'</div></div>'}).join("")+'</div>':'<p class="note">No lines posted for tonight yet.</p>')+'</section>';
   /* the table: every line tonight */
   var TAGS={t3:"3PM",rb:"REB",as:"AST",pt:"PTS"};
   var cols=[{k:"name",l:"Player",v:function(x){return D.players[x.p]||""},f:function(x){return '<span class="trpl">'+lg(x.t)+nm(x.p)+'</span>'}},{k:"prop",l:"Prop",v:function(x){return x.sk+x.line},f:function(x){return side.charAt(0).toLowerCase()+x.line+' '+TAGS[x.sk]}},
