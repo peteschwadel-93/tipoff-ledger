@@ -77,7 +77,7 @@ if (process.argv[2] === "--fp") {
   }))));
 
   /* every tab opens */
-  if (api.render) ["picks", "tonight", "threes", "rebounds", "assists", "parlays", "matchup", "tips", "shots", "leaders", "lineups", "movers", "games", "tracker", "bets", "model"].forEach(t => {
+  if (api.render) ["picks", "tonight", "threes", "rebounds", "assists", "parlays", "matchup", "trends", "tips", "shots", "leaders", "lineups", "movers", "games", "tracker", "bets", "model"].forEach(t => {
     S.tab = t; try { api.render(); out.views[t] = "ok"; } catch (e) { out.views[t] = e.message; }
   });
   write(); process.exit(0);

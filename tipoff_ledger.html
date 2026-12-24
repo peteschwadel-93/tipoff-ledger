@@ -639,6 +639,20 @@ th{letter-spacing:.07em}
 /* Dec 23 a: Leaders table packs tighter so it fits a laptop screen */
 .ldt th,.ldt td{padding-left:7px;padding-right:7px}
 .ldt td .meter{width:48px}
+
+.trctl{display:flex;gap:10px;flex-wrap:wrap}
+.trcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.trc{background:var(--raise);border:1px solid #2A2A30;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.trt{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.trp{color:var(--fg);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trpr{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.trpr i{display:block;font-style:normal;font-weight:400;font-size:11px;opacity:.65}
+.trr{display:flex;justify-content:space-between;gap:8px;font-size:13px;white-space:nowrap}.trr span:first-child{overflow:hidden;text-overflow:ellipsis}
+.trh{font-variant-numeric:tabular-nums;font-weight:600;padding:1px 7px;border-radius:6px;background:#26262c;white-space:nowrap}
+.trh.tq-h{background:rgba(74,222,128,.16);color:#86efac}.trh.tq-m{background:rgba(250,204,21,.13);color:#fde68a}.trh.tq-l{background:rgba(248,113,113,.15);color:#fca5a5}
+.trf{font-size:12px;opacity:.8;border-top:1px solid #2A2A30;padding-top:7px}
+.trg{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px 10px}.trg div{min-width:0}.trg b{display:block;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}.trg i{font-style:normal;font-size:11px;opacity:.65}
+.trsp{width:100%;height:54px}.trsp polyline{fill:none;stroke-width:2}.trsp .u{stroke:#4ade80}.trsp .d{stroke:#f87171}.trsp .z{stroke:#3a3a42;stroke-dasharray:3 3}
+.trwhy{margin:0;padding-left:18px;font-size:12.5px;opacity:.85}
 </style>
 
 <div class="wrap">
@@ -664,6 +678,7 @@ th{letter-spacing:.07em}
     </div>
     <div class="rtabs" id="rtabs" role="tablist" aria-label="Research" hidden>
       <button role="tab" data-tab="matchup" id="tab-matchup">Matchup</button>
+      <button role="tab" data-tab="trends" id="tab-trends">Trends</button>
       <button role="tab" data-tab="tips" id="tab-tips">Tip-offs</button>
       <button role="tab" data-tab="shots" id="tab-shots">First shots</button>
       <button role="tab" data-tab="leaders" id="tab-leaders">Leaders</button>
@@ -709,7 +724,7 @@ th{letter-spacing:.07em}
 "use strict";
 var D=null, G=[], S={trkConf:1,trkN:30,minLv:4,ldDays:30,ldScope:3,ldTeam:"",tab:"matchup",po:"all",ssn:"all",day:null,margin:20,n:0,ft:1,a:null,b:null,ja:null,jb:null,jumper:null,q:"",minTips:10,shotTeam:null,logTeam:"",logN:40,sort:{}};
 var $=function(id){return document.getElementById(id)};
-var RSUB=["matchup","tips","shots","leaders","lineups","movers","games"]; // the Research tab's sub-pages
+var RSUB=["matchup","trends","tips","shots","leaders","lineups","movers","games"]; // the Research tab's sub-pages
 var view=$("view");
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function nmT(p){return p?esc(D.players[p]||("#"+p)):"—"}
@@ -3059,7 +3074,7 @@ function render(){
   (function(){var r=RSUB.indexOf(S.tab)>=0,K=["ssn","po","n","ft"];if(!S._dflt){S._dflt={};K.forEach(function(k){S._dflt[k]=S[k]})}
     if(r&&S._fm!=="r"){if(S._rsave)K.forEach(function(k){S[k]=S._rsave[k]});S._fm="r"}
     else if(!r&&S._fm!=="o"){if(S._fm==="r"){S._rsave={};K.forEach(function(k){S._rsave[k]=S[k]})}K.forEach(function(k){S[k]=S._dflt[k]});S._fm="o"}
-    var fl=document.querySelector(".filters");if(fl)fl.hidden=!r})();
+    var fl=document.querySelector(".filters");if(fl)fl.hidden=!r||S.tab==="trends"})();
   var TWX=S._twTab===S.tab&&view.querySelectorAll?[].map.call(view.querySelectorAll(".tw"),function(e){return e.scrollLeft}):null;S._twTab=S.tab;
   PT={};TDC={};var bk=S.book+"|"+(S.bookOff?1:0);if(BCH._bk!==bk){BCH={};BCH._bk=bk}
   G=D.games.filter(function(g){return (S.po==="all"||String(g.po)===S.po)&&(S.ssn==="all"||String(g.s)===S.ssn)});
@@ -3072,7 +3087,7 @@ function render(){
   [].forEach.call(document.querySelectorAll("#seg-ft button"),function(b){b.setAttribute("aria-pressed",+b.dataset.v===S.ft)});
   if(!G.length){view.innerHTML='<p class="empty">No games match these filters.</p>';return}
   var keep=document.activeElement&&document.activeElement.id,pos=keep==="q"?document.activeElement.selectionStart:null;
-  ({picks:vPicks,tonight:vTonight,lineups:vLineups,threes:vThrees,rebounds:function(){inSK("rb",vThrees)},assists:function(){inSK("as",vThrees)},parlays:vParlays,movers:vMovers,matchup:vMatchup,tips:vTips,shots:vShots,leaders:vLeaders,tracker:vTracker,bets:vBets,games:vGames,model:vModel})[S.tab]();
+  ({trends:vTrends,picks:vPicks,tonight:vTonight,lineups:vLineups,threes:vThrees,rebounds:function(){inSK("rb",vThrees)},assists:function(){inSK("as",vThrees)},parlays:vParlays,movers:vMovers,matchup:vMatchup,tips:vTips,shots:vShots,leaders:vLeaders,tracker:vTracker,bets:vBets,games:vGames,model:vModel})[S.tab]();
   if(S.tab==="picks")dsApplyAll();else if(S.tab==="threes"||S.tab==="rebounds"||S.tab==="assists")dsApplyAll("table.alad");
   if(keep&&$(keep)){$(keep).focus();if(pos!=null)$(keep).setSelectionRange(pos,pos)}
   if(TWX&&TWX.some(function(x){return x>0}))[].forEach.call(view.querySelectorAll(".tw"),function(e,i){if(TWX[i])e.scrollLeft=TWX[i]});
@@ -3229,7 +3244,7 @@ function start(d){
     if(S.ssn!=="all"&&ss.map(String).indexOf(S.ssn)<0)S.ssn="all";
     if(!S.booted)S.ssn=nCur>=150?cur:"all"}else S.ssn="all";
   if(!S.booted&&(d.sched||[]).some(function(x){return x.d>=todayET()}))S.tab="picks";
-  if(!S.booted&&["picks","tonight","lineups","threes","rebounds","assists","parlays","movers","matchup","tips","shots","leaders","tracker","bets","games","model"].indexOf(h)>=0)S.tab=h;if(!S.booted&&h==="research")S.tab="matchup";S.booted=1;
+  if(!S.booted&&["picks","tonight","lineups","threes","rebounds","assists","parlays","movers","matchup","trends","tips","shots","leaders","tracker","bets","games","model"].indexOf(h)>=0)S.tab=h;if(!S.booted&&h==="research")S.tab="matchup";S.booted=1;
   var top=jumperTable().sort(function(a,b){return b.tips-a.tips})[0];S.jumper=top?top.p:null;
   $("subline").textContent=d.season+" season · opening tips, jumper head-to-heads and first attempts, from NBA play-by-play.";
   $("fresh").innerHTML=d.games.length+" games through "+fmtD(d.through)+", "+d.through.slice(0,4)+"<br>data built "+esc(d.built.replace("T"," ").replace("Z"," UTC"));
@@ -3362,6 +3377,109 @@ function mvRowsOf(L,one){if(!one)return L.map(function(e){return{e:e,b:e.b,f:e.f
       if(i<0)x.c.push(c.slice());else if(c[2])x.c[i][2]=c[2]})}); // a cause seen twice keeps where it started and where it ended
   return out}
 function mvMove(r){var b=r.b,f=r.f;if(b[0]!=null&&f[0]!=null)return (f[0]-b[0])*100;if(b[1]!=null&&f[1]!=null)return (f[1]-b[1])*5;return null} // chance points; with no price yet, the projection (one made three, rebound or assist ≈ 5 points)
+
+/* ---- Dec 24: Research > Trends. Prop trends for tonight's main lines (threes, rebounds, assists): how often each player has cleared
+   tonight's line lately, against this opponent, home or away, and how the opponent defends the stat; plus season records of simple
+   trend rules (riding a hot streak, fading it, soft matchups, back-to-backs ...) on every main line since prices were first saved,
+   at the best price across books, 1u each. Built from box scores and saved prices only; no model numbers go into the hit rates. */
+var TR_NM={t3:"Threes",rb:"Rebounds",as:"Assists"},TR_ST={t3:"threes",rb:"rebounds",as:"assists"},TR_F={t3:2,rb:4,as:5};
+function trKey(n){n=normName(n).split(" ");return n[0].charAt(0)+" "+n.slice(1).join(" ")}
+function trIndex(){if(D._tri)return D._tri;var P={},DEF={},last={};
+  D.games.slice().sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0}).forEach(function(g){if(!g.b3||g.po)return;
+    [g.h,g.a].forEach(function(t){var o=t===g.h?g.a:g.h,tot={t3:0,rb:0,as:0},pd=last[t],b2b=false;
+      if(pd){var x=new Date(g.d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()-1);b2b=x.toISOString().slice(0,10)===pd}last[t]=g.d;
+      (g.b3[t]||[]).forEach(function(r){if(!(r[3]>0))return;tot.t3+=r[2];tot.rb+=r[4];tot.as+=r[5];
+        (P[r[0]]=P[r[0]]||[]).push({d:g.d,s:g.s,t:t,o:o,h:t===g.h,b2b:b2b,t3:r[2],rb:r[4],as:r[5]})});
+      (DEF[o]=DEF[o]||[]).push({d:g.d,s:g.s,t3:tot.t3,rb:tot.rb,as:tot.as})})});
+  return D._tri={P:P,DEF:DEF}}
+/* opponent rank: 1 = allows the most of the stat per game this season, before the day (a soft matchup for Overs) */
+function trRank(o,sk,day,s){var X=trIndex();X.rk=X.rk||{};var ck=day+s+sk;if(!X.rk[ck]){var R={};Object.keys(X.DEF).forEach(function(t){var h=X.DEF[t].filter(function(x){return x.s===s&&x.d<day});if(h.length>=5){var a=0;h.forEach(function(x){a+=x[sk]});R[t]=a/h.length}});
+    var ts=Object.keys(R).sort(function(a,b){return R[b]-R[a]}),out={};ts.forEach(function(t,i){out[t]={r:i+1,v:R[t],n:ts.length}});X.rk[ck]=out}
+  return X.rk[ck][o]||null}
+function trOrd(n){var v=n%100;return n+((v>10&&v<14)?"th":({1:"st",2:"nd",3:"rd"}[n%10]||"th"))}
+/* a player's games before the day: hit counts against a line on one side */
+function trHits(L,sk,line,over){var w=0;L.forEach(function(x){if(over?x[sk]>line:x[sk]<line)w++});return {w:w,n:L.length}}
+function trStreak(L,sk,line,over){var k=0;for(var i=L.length-1;i>=0;i--){if(over?L[i][sk]>line:L[i][sk]<line)k++;else break}return k}
+function trAvg(L,sk){if(!L.length)return null;var a=0;L.forEach(function(x){a+=x[sk]});return a/L.length}
+function trSeasonOf(d){var y=+d.slice(0,4);return +d.slice(5,7)>=9?y:y-1}
+/* every main line since prices were first saved, with what was known before tip; cached per data load */
+function trHistory(){if(D._trh)return D._trh;var X=trIndex(),out=[],today=todayET(),gi={};D.games.forEach(function(g){if(g.b3)gi[g.d+"|"+g.a+"|"+g.h]=g});
+  Object.keys(D.odds||{}).sort().forEach(function(k){var d=k.slice(0,10);if(d>=today)return;var g=gi[k],o=D.odds[k];if(!g||g.po)return;
+    var who={};[g.h,g.a].forEach(function(t){(g.b3[t]||[]).forEach(function(r){if(r[3]>0&&D.players[r[0]])who[trKey(D.players[r[0]])]=[r[0],t]})});
+    ["t3","rb","as"].forEach(function(sk){(o[sk]||[]).forEach(function(x){var w=who[trKey(x[0])];if(!w||x[1]==null)return;var p=w[0],t=w[1],L=(X.P[p]||[]).filter(function(q){return q.d<d}),me=(X.P[p]||[]).filter(function(q){return q.d===d})[0];if(!me||L.length<5)return;
+      var line=x[1],v=me[sk];if(v===line)return;var l5=L.slice(-5),l10=L.slice(-10),rk=trRank(me.o,sk,d,g.s);
+      out.push({d:d,k:k,sk:sk,p:p,t:t,line:line,po:x[2],pu:x[4],over:v>line,h5:trHits(l5,sk,line,true).w,m5:trHits(l5,sk,line,false).w,a10:trAvg(l10,sk),rk:rk&&rk.r,b2b:me.b2b,home:me.h})})})});
+  return D._trh=out}
+var TR_RULES=[
+  {id:"hot",nm:"Riding the hot hand",side:1,why:["The player cleared this line in 4 or 5 of his last 5 games.","Bet the Over."],f:function(x){return x.h5>=4}},
+  {id:"fade",nm:"Fading the hot hand",side:0,why:["The player cleared this line in 4 or 5 of his last 5 games.","Bet the Under."],f:function(x){return x.h5>=4}},
+  {id:"cold",nm:"Bounce-back spot",side:1,why:["The player cleared this line in at most 1 of his last 5 games.","Bet the Over."],f:function(x){return x.h5<=1}},
+  {id:"above",nm:"Line above recent form",side:0,why:["The line is above his average over his last 10 games.","Bet the Under."],f:function(x){return x.a10!=null&&x.line>x.a10}},
+  {id:"below",nm:"Line below recent form",side:1,why:["The line is below his average over his last 10 games.","Bet the Over."],f:function(x){return x.a10!=null&&x.line<x.a10}},
+  {id:"soft",nm:"Soft matchup",side:1,why:["The opponent allows one of the 5 highest per-game totals of the stat this season.","Bet the Over."],f:function(x){return x.rk!=null&&x.rk<=5}},
+  {id:"tough",nm:"Tough matchup",side:0,why:["The opponent allows one of the 5 lowest per-game totals of the stat this season.","Bet the Under."],f:function(x){return x.rk!=null&&x.rk>=26}},
+  {id:"b2b",nm:"Second night of a back-to-back",side:0,why:["His team played the night before.","Bet the Under."],f:function(x){return x.b2b}},
+  {id:"pmo",nm:"Plus-money Overs",side:1,why:["The best Over price across books is +100 or longer.","Bet the Over."],f:function(x){return x.po!=null&&x.po>=100}},
+  {id:"allo",nm:"Every Over",side:1,why:["Every main line, no conditions.","Bet the Over. The baseline for the cards above."],f:function(){return true}},
+  {id:"allu",nm:"Every Under",side:0,why:["Every main line, no conditions.","Bet the Under. The baseline for the cards above."],f:function(){return true}}];
+function trRecord(rule,sk){var H=trHistory(),B=[];H.forEach(function(x){if(sk&&x.sk!==sk)return;if(!rule.f(x))return;var pr=rule.side?x.po:x.pu;if(pr==null)return;var won=rule.side?x.over:!x.over;B.push({d:x.d,won:won,u:won?payOf(pr)-1:-1})});
+  var w=0,u=0,run=[],c=0;B.forEach(function(b){if(b.won)w++;u+=b.u;c+=b.u;run.push(c)});var l10=B.slice(-10),lw=l10.filter(function(b){return b.won}).length;
+  return {n:B.length,w:w,u:u,roi:B.length?u/B.length:0,run:run,l10w:lw,l10n:l10.length,from:B.length?B[0].d:null}}
+function trSpark(run){if(run.length<2)return "";var W=260,H=54,mn=Math.min(0,Math.min.apply(null,run)),mx=Math.max(0,Math.max.apply(null,run)),sp=mx-mn||1,step=W/(run.length-1);
+  var y=function(v){return (H-4-(v-mn)/sp*(H-8)).toFixed(1)},pts=run.map(function(v,i){return (i*step).toFixed(1)+","+y(v)}).join(" "),up=run[run.length-1]>=0;
+  return '<svg class="trsp" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="'+W+'" y1="'+y(0)+'" y2="'+y(0)+'" class="z"/><polyline points="'+pts+'" class="'+(up?"u":"d")+'"/></svg>'}
+/* tonight: one entry per player, stat and main line */
+function trTonight(day){var X=trIndex(),out=[],s=trSeasonOf(day);
+  ["t3","rb","as"].forEach(function(sk){var T;try{T=inSK(sk,function(){return t3Day(day,1)})}catch(e){return}
+    (T.rows||[]).forEach(function(r){var ln=r.o&&r.o.line;if(!ln||ln[1]==null)return;var line=ln[1],L=(X.P[r.p]||[]).filter(function(q){return q.d<day});if(L.length<5)return;
+      var c=r.cand||[],co=c.filter(function(x){return !x.rg&&x.lab==="Over "+line})[0],cu=c.filter(function(x){return !x.rg&&x.lab==="Under "+line})[0];
+      out.push({sk:sk,p:r.p,t:r.t,opp:r.opp,home:r.m.h===r.t,line:line,po:ln[2],bo:ln[3],pu:ln[4],bu:ln[5],co:co,cu:cu,L:L,res:r.res&&!r.dnp?r.res:null,
+        cur:L.filter(function(q){return q.s===s}),prev:L.filter(function(q){return q.s===s-1}),vs:L.filter(function(q){return q.o===r.opp}),ven:L.filter(function(q){return q.h===(r.m.h===r.t)}),rk:trRank(r.opp,sk,day,s)})})});
+  return out}
+function vTrends(){
+  var sched=D.sched||[],today=todayET(),sd={};sched.forEach(function(x){if(x.d>=today)sd[x.d]=1});var up=Object.keys(sd).sort(),day=up[0]||today;
+  var sk=S.trSk||"",ov=S.trSide!=="u",side=ov?"Over":"Under";
+  var R=trTonight(day).filter(function(x){return !sk||x.sk===sk});
+  R.forEach(function(x){var h=function(L){return trHits(L,x.sk,x.line,ov)};x.h5=h(x.L.slice(-5));x.h10=h(x.L.slice(-10));x.h20=h(x.L.slice(-20));x.hc=h(x.cur);x.hp=h(x.prev);x.hv=h(x.vs.slice(-10));x.hn=h(x.ven.slice(-10));
+    x.stk=trStreak(x.L,x.sk,x.line,ov);x.a5=trAvg(x.L.slice(-5),x.sk);x.a10=trAvg(x.L.slice(-10),x.sk);x.pr=ov?x.po:x.pu;x.bk=ov?x.bo:x.bu;var c=ov?x.co:x.cu;x.mk=c?c.mk:null;x.pc=c?c.p:null;
+    x.r10=x.h10.n?x.h10.w/x.h10.n:0});
+  var seg=function(id,cur,opts){return '<span class="seg" id="'+id+'">'+opts.map(function(o){return '<button data-v="'+o[0]+'" aria-pressed="'+(cur===o[0])+'">'+o[1]+'</button>'}).join("")+'</span>'};
+  var sgn=function(v){return v==null?"–":(v>0?"+":"")+v};
+  var hc=function(o){if(!o||!o.n)return '<span class="trh">–</span>';var r=o.w/o.n;return '<span class="trh '+(r>=.7?"tq-h":r>=.5?"tq-m":"tq-l")+'">'+o.w+'/'+o.n+'</span>'};
+  var pc=function(v){return v==null?"–":Math.round(v*100)+"%"};
+  var rkTxt=function(x){if(!x.rk)return "–";var r=x.rk.r;return r===1?"allows the most":"allows the "+trOrd(r)+"-most"};
+  var h='<section class="panel"><div class="phead"><h2>Trends</h2><div class="trctl">'+seg("tr-sk",sk,[["","All"],["t3","Threes"],["rb","Rebounds"],["as","Assists"]])+seg("tr-side",ov?"o":"u",[["o","Over"],["u","Under"]])+'</div></div>'+
+    '<p class="note">Tonight'+(day!==today?' ('+fmtD(day)+')':'')+'\'s main lines, against how often each player has cleared the same line. Last-x counts use games he played (regular season, this season and last). Market is the books\' chance with the margin taken out; Pick is the page\'s pick chance. A hot streak the market already prices in is not an edge on its own: the season records at the bottom show how each kind of trend has actually paid.</p></section>';
+  /* cards: the strongest recent trends tonight */
+  var C=R.filter(function(x){return x.h10.n>=8}).sort(function(a,b){return b.r10-a.r10||(b.h20.n?b.h20.w/b.h20.n:0)-(a.h20.n?a.h20.w/a.h20.n:0)||b.stk-a.stk}).slice(0,9);
+  h+='<section class="panel"><div class="phead"><h2>Hottest '+side.toLowerCase()+'s tonight</h2></div>'+(C.length?'<div class="trcards">'+C.map(function(x){
+    var row=function(ic,txt,o){return '<div class="trr"><span>'+txt+'</span>'+hc(o)+'</div>'};
+    return '<div class="trc"><div class="trt"><div><b>'+nm(x.p)+'</b> <span class="mut">'+x.t+(x.home?' vs ':' @ ')+x.opp+'</span><div class="trp">'+side+' '+x.line+' '+TR_ST[x.sk]+'</div></div><div class="trpr">'+(x.pr!=null?(x.pr>0?'+':'')+x.pr:'–')+'<i>'+esc(x.bk||"")+'</i></div></div>'+
+      row("","Last 10 games",x.h10)+row("","Last "+(x.hv.n||"")+" vs "+x.opp,x.hv)+row("","Last "+(x.hn.n||"")+" "+(x.home?"home":"away"),x.hn)+
+      '<div class="trr"><span>'+x.opp+' '+rkTxt(x)+' '+TR_ST[x.sk]+'</span><span class="trh">'+(x.rk?x.rk.v.toFixed(1)+'/g':'–')+'</span></div>'+
+      '<div class="trf">Streak '+x.stk+' · Market '+pc(x.mk)+' · Pick '+pc(x.pc)+(x.res?' · <b>'+(ov?x.res[TR_F[x.sk]]>x.line:x.res[TR_F[x.sk]]<x.line?'Hit':'Miss')+'</b>':'')+'</div></div>'}).join("")+'</div>':'<p class="note">No lines posted for tonight yet.</p>')+'</section>';
+  /* the table: every line tonight */
+  var cols=[{k:"t",l:"Team",v:function(x){return x.t}},{k:"name",l:"Player",v:function(x){return D.players[x.p]||""}},{k:"prop",l:"Prop",v:function(x){return x.sk+x.line},f:function(x){return side.charAt(0).toLowerCase()+x.line+' '+TR_NM[x.sk]}},
+    {k:"a5",l:"L5 avg",num:1,v:function(x){return x.a5},f:function(x){return x.a5==null?"–":x.a5.toFixed(1)}},{k:"a10",l:"L10 avg",num:1,v:function(x){return x.a10},f:function(x){return x.a10==null?"–":x.a10.toFixed(1)}},
+    {k:"pr",l:"Odds",num:1,v:function(x){return x.pr},f:function(x){return x.pr==null?"–":sgn(x.pr)}},{k:"stk",l:"Streak",num:1,v:function(x){return x.stk}},
+    {k:"rk",l:"Opp rank",num:1,v:function(x){return x.rk?x.rk.r:null},f:function(x){return x.rk?'<span class="trh '+(ov?(x.rk.r<=10?"tq-h":x.rk.r>=21?"tq-l":"tq-m"):(x.rk.r>=21?"tq-h":x.rk.r<=10?"tq-l":"tq-m"))+'">'+x.opp+' '+x.rk.r+'</span>':"–"}}];
+  [["h5","L5"],["h10","L10"],["h20","L20"],["hc","This season"],["hp","Last season"],["hv","H2H"]].forEach(function(c){cols.push({k:c[0],l:c[1],num:1,v:function(x){return x[c[0]].n?x[c[0]].w/x[c[0]].n+x[c[0]].n/1e4:null},f:function(x){return hc(x[c[0]])}})});
+  cols.push({k:"mk",l:"Market",num:1,v:function(x){return x.mk},f:function(x){return pc(x.mk)}},{k:"pc",l:"Pick",num:1,v:function(x){return x.pc},f:function(x){return pc(x.pc)}});
+  h+='<section class="panel"><div class="phead"><h2>Every line tonight</h2><span class="mut">'+R.length+' lines · '+side+' · best price across books</span></div>'+table("trends",cols,R,{k:"h10",dir:-1},{limit:S.trAll?0:60})+(R.length>60?'<button class="more" id="tr-all">'+(S.trAll?'Show the top 60':'Show all '+R.length+' lines')+'</button>':'')+'</section>';
+  /* season records of simple trend rules */
+  var first=null;var cards=TR_RULES.map(function(rule){var A=trRecord(rule,sk);if(A.from&&(!first||A.from<first))first=A.from;
+    var m=R.filter(function(x){if(rule.side!==(ov?1:0))return false;var q={h5:trHits(x.L.slice(-5),x.sk,x.line,true).w,a10:x.a10,line:x.line,rk:x.rk&&x.rk.r,b2b:x.L.length&&(function(){var y=new Date(day+"T12:00:00Z");y.setUTCDate(y.getUTCDate()-1);return x.L[x.L.length-1].d===y.toISOString().slice(0,10)&&x.L[x.L.length-1].t===x.t})(),po:x.po};return rule.f(q)});
+    var good=A.u>=0;
+    return '<div class="trc trrule"><div class="trt"><div><b>'+rule.nm+'</b><div class="trp">'+(sk?TR_NM[sk]:'All three stats')+' · '+(rule.side?'Overs':'Unders')+'</div></div></div>'+
+      '<div class="trg"><div><b class="'+(good?'w':'l')+'">'+A.w+'–'+(A.n-A.w)+'</b><i>Record</i></div><div><b class="'+(good?'w':'l')+'">'+(A.n?(A.roi>=0?'+':'')+(A.roi*100).toFixed(1)+'%':'–')+'</b><i>ROI</i></div><div><b>'+pct(A.w,A.n)+'</b><i>Win rate</i></div><div><b class="'+(good?'w':'l')+'">'+(A.u>=0?'+':'')+A.u.toFixed(1)+'</b><i>Units</i></div><div><b>'+A.l10w+'–'+(A.l10n-A.l10w)+'</b><i>Last 10</i></div><div><b>'+A.n+'</b><i>Bets</i></div></div>'+
+      trSpark(A.run)+'<ul class="trwhy">'+rule.why.map(function(t){return '<li>'+t+'</li>'}).join("")+'</ul>'+
+      (rule.side===(ov?1:0)?'<div class="trf">Tonight: '+(m.length?m.length+' line'+(m.length===1?'':'s')+' match: '+m.slice(0,6).map(function(x){return nmT(x.p)+' '+(ov?'o':'u')+x.line+' '+TR_ST[x.sk]}).join(", ")+(m.length>6?' …':''):'no line matches')+'</div>':'<div class="trf mut">Switch to '+(rule.side?'Over':'Under')+' above to see tonight\'s matches.</div>')+'</div>'}).join("");
+  h+='<section class="panel"><div class="phead"><h2>Do trends pay?</h2></div><p class="note">Every main line since prices were first saved ('+(first?fmtD(first):'–')+' to yesterday), 1u each at the best price across books at tip, with only what was known before the game. Lines are graded on the game itself; players who did not play are left out. Records this short swing a lot: compare each card with the "Every Over" and "Every Under" baselines before reading anything into it.</p><div class="trcards">'+cards+'</div></section>';
+  view.innerHTML=h;
+  [].forEach.call(view.querySelectorAll("#tr-sk button"),function(b){b.onclick=function(){S.trSk=b.dataset.v;render()}});
+  var ta=$("tr-all");if(ta)ta.onclick=function(){S.trAll=!S.trAll;render()};
+  [].forEach.call(view.querySelectorAll("#tr-side button"),function(b){b.onclick=function(){S.trSide=b.dataset.v;render()}});
+}
 function vMovers(){var M=D.movers||{},today=todayET(),days=Object.keys(M).sort().reverse();
   var day=S.mvDay&&M[S.mvDay]?S.mvDay:(M[today]?today:days[0]);
   if(!day){view.innerHTML='<section class="panel"><div class="phead"><h2>Movers</h2></div><p class="note">Nothing has moved yet. Every refresh compares each player with the refresh before, for games still to start, and logs what changed: an injury, a posted lineup, a teammate ruled out, a new jumper, a line or a price. The log starts with the next refresh that finds a change and covers today and the two days before.</p></section>';return}
