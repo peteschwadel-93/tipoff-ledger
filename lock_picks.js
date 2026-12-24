@@ -294,6 +294,31 @@ if (ms.length) {
   rec.at = (prev.at && all) ? prev.at : stamp; rec.locked = any ? 1 : 0; rec.done = all ? 1 : 0;
   store[day] = rec;
 }
+/* Dec 23: the prop research archive. Once a game has tipped, its game numbers as they stood at tip (every player's
+   threes, rebounds and assists projection) and the prop prices stored for it (main lines and alt rungs, every book)
+   are copied to props/<date>/<away>-<home>.json and kept for good. Each game is written once and never changed again,
+   so the repository only grows by what is new. The copies in picks.json are still dropped after ten days below, so
+   this is the only lasting record of what the model said at tip. */
+(function archiveProps() {
+  try {
+    const F = { t3: "fz", rb: "rfz", as: "afz" }, O = ["t3", "rb", "as", "t3a", "rba", "asa"], odds = D.odds || {};
+    const tipped = (d, k) => { if (d < day) return true; if (d > day) return false; const [, a, h] = k.split("|"), m = ms.find(x => x.a === a && x.h === h); return !!(m && started(m)); };
+    let wrote = 0;
+    Object.keys(store).sort().forEach(d => {
+      const r = store[d]; if (!r) return;
+      const keys = new Set(); Object.values(F).forEach(f => Object.keys(r[f] || {}).forEach(k => keys.add(k)));
+      keys.forEach(k => {
+        const [, a, h] = k.split("|"), path = "props/" + d + "/" + a + "-" + h + ".json";
+        if (!tipped(d, k) || fs.existsSync(path)) return;
+        const e = { game: k, saved: stamp };
+        Object.keys(F).forEach(sk => { const z = (r[F[sk]] || {})[k]; if (z) e[sk] = z; });
+        const o = odds[k]; if (o) { e.odds = {}; O.forEach(f => { if (o[f]) e.odds[f] = o[f]; }); }
+        fs.mkdirSync("props/" + d, { recursive: true }); fs.writeFileSync(path, JSON.stringify(e)); wrote++;
+      });
+    });
+    if (wrote) console.log("props archive: " + wrote + " game" + (wrote === 1 ? "" : "s") + " added");
+  } catch (e) { console.error("props archive: " + e.message); }
+})();
 /* frozen game numbers are only needed for a little while; the picks and ladders themselves are kept for the season */
 Object.keys(store).forEach(k => { if (store[k] && Math.round((Date.parse(day) - Date.parse(k)) / 864e5) > 10) { delete store[k].fz; delete store[k].rfz; delete store[k].afz; } });
 store = Object.fromEntries(Object.keys(store).sort().slice(-300).map(k => [k, store[k]]));
