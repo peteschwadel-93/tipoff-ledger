@@ -70,14 +70,14 @@ if (process.argv[2] === "--fp") {
 
   /* props: every saved night, every player's lines, chances and results in each stat */
   const nights = Object.keys(D.locks || {}).filter(d => d < today).sort();
-  const NM = { t3: "Threes", rb: "Rebounds", as: "Assists" };
-  nights.forEach(d => ["t3", "rb", "as"].forEach(sk => tryPut(NM[sk] + "|" + d, () => api.inSK(sk, () => {
+  const NM = { t3: "Threes", rb: "Rebounds", as: "Assists", pt: "Points" };
+  nights.forEach(d => (api.PSK || ["t3", "rb", "as"]).forEach(sk => tryPut(NM[sk] + "|" + d, () => api.inSK(sk, () => {
     const T = api.t3Day(d, 1);
     return (T.rows || []).map(r => [r.p, r.m && r.m.a, r.best ? r.best.lab : null, (r.cand || []).map(x => [x.lab, rd(x.p), x.hit == null ? null : !!x.hit])]);
   }))));
 
   /* every tab opens */
-  if (api.render) ["picks", "tonight", "threes", "rebounds", "assists", "parlays", "matchup", "trends", "tips", "shots", "leaders", "lineups", "movers", "games", "tracker", "bets", "model"].forEach(t => {
+  if (api.render) ["picks", "tonight", "threes", "rebounds", "assists", "points", "parlays", "matchup", "trends", "tips", "shots", "leaders", "lineups", "movers", "games", "tracker", "bets", "model"].forEach(t => {
     S.tab = t; try { api.render(); out.views[t] = "ok"; } catch (e) { out.views[t] = e.message; }
   });
   write(); process.exit(0);

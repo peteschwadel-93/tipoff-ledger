@@ -42,6 +42,7 @@ try { (0, eval)(app); } catch (e) { console.error("lock_picks: the page script f
 if (!api || !api.data()) { console.error("lock_picks: the page did not expose its model; nothing locked"); process.exit(0); }
 
 const D = api.data(), S = api.S;
+const SKS = api.PSK || ["t3", "rb", "as"];   /* the prop stats the page has: points joined Dec 24 */
 S.book = ""; S.lockOff = 1;                       // work from best-of-all-books prices, ignoring earlier locks
 let store = {};
 try { store = JSON.parse(fs.readFileSync(storePath, "utf8")); } catch (_) {}
@@ -105,17 +106,17 @@ function lockStat(sk, P, R, OP, main = true) {
    the rest go to the best value from games still to start. */
 function openOf(P) {
   const kept = [];
-  ["t3", "rb", "as"].forEach(sk => api.inSK(sk, () => {
+  SKS.forEach(sk => api.inSK(sk, () => {
     const C = api.STAT[sk], T = api.t3Day(day, 1);
     (P[C.lk] || []).filter(k => { const m = T.ms.find(x => x.a === k.a && x.h === k.h); return !m || started(m); }).forEach(k => kept.push({ sk, p: k.p, a: k.a, h: k.h }));
   }));
   return api.propOpen ? api.propOpen(day, kept, true) : {};
 }
 /* picks already listed before this run: they stay listed while they hold 2 points above break-even (new ones need 3) */
-const stickyFrom = P => { const o = {}; ["t3", "rb", "as"].forEach(sk => { const C = api.STAT[sk], m = o[sk] = {}; (P[C.lk] || []).forEach(k => { m[k.p + "|" + k.lab] = 1; }); }); return o; };
+const stickyFrom = P => { const o = {}; SKS.forEach(sk => { const C = api.STAT[sk], m = o[sk] = {}; (P[C.lk] || []).forEach(k => { m[k.p + "|" + k.lab] = 1; }); }); return o; };
 S._sticky = stickyFrom(prev);
 const OPEN = openOf(prev);
-["t3", "rb", "as"].forEach(sk => api.inSK(sk, () => lockStat(sk, prev, rec, OPEN)));
+SKS.forEach(sk => api.inSK(sk, () => lockStat(sk, prev, rec, OPEN)));
 /* The same Best plays and Ladder watch worked out at each single book and locked the same way, so choosing a book on the
    page shows picks you can place there. The Tracker and the main picks stay on the best price across all books. */
 if (api.booksOn) {
@@ -126,8 +127,8 @@ if (api.booksOn) {
       const P = (prev.bk || {})[bk] || {}, R = {};
       S._sticky = stickyFrom(P);
       const OP = openOf(P);
-      ["t3", "rb", "as"].forEach(sk => api.inSK(sk, () => lockStat(sk, P, R, OP, false)));
-      if (["t3", "rb", "as", "lw", "rlw", "alw", "seen", "rseen", "aseen"].some(k => Object.keys(R[k] || {}).length)) out[bk] = R;
+      SKS.forEach(sk => api.inSK(sk, () => lockStat(sk, P, R, OP, false)));
+      if (SKS.some(sk => { const C = api.STAT[sk]; return [C.lk, C.lw, C.seen].some(k => Object.keys(R[k] || {}).length); })) out[bk] = R;
     });
     rec.bk = out;
   } catch (e) { console.error("per-book picks: " + e.message); }
@@ -301,7 +302,7 @@ if (ms.length) {
    this is the only lasting record of what the model said at tip. */
 (function archiveProps() {
   try {
-    const F = { t3: "fz", rb: "rfz", as: "afz" }, O = ["t3", "rb", "as", "t3a", "rba", "asa"], odds = D.odds || {};
+    const F = {}, O = [], odds = D.odds || {}; SKS.forEach(sk => { const C = api.STAT[sk]; F[sk] = C.fz; O.push(C.li, C.al); });
     const tipped = (d, k) => { if (d < day) return true; if (d > day) return false; const [, a, h] = k.split("|"), m = ms.find(x => x.a === a && x.h === h); return !!(m && started(m)); };
     let wrote = 0;
     Object.keys(store).sort().forEach(d => {
@@ -325,8 +326,9 @@ if (ms.length) {
    Model tab can grade every line without hindsight. Built from the frozen game numbers, so it needs them to still be there. */
 (function scoreLines() {
   try {
-    const F = { t3: "fz", rb: "rfz", as: "afz" }, lo = S.lockOff, r3 = x => x == null ? null : Math.round(x * 1000) / 1000;
+    const F = {}, lo = S.lockOff, r3 = x => x == null ? null : Math.round(x * 1000) / 1000;
     const tipped = (d, k) => { if (d < day) return true; if (d > day) return false; const [, a, h] = k.split("|"), m = ms.find(x => x.a === a && x.h === h); return !!(m && started(m)); };
+    SKS.forEach(sk => { F[sk] = api.STAT[sk].fz; });
     let wrote = 0;
     S.lockOff = 0;
     Object.keys(store).sort().forEach(d => {
@@ -354,7 +356,7 @@ if (ms.length) {
   } catch (e) { S.lockOff = 1; console.error("props scorecard: " + e.message); }
 })();
 /* frozen game numbers are only needed for a little while; the picks and ladders themselves are kept for the season */
-Object.keys(store).forEach(k => { if (store[k] && Math.round((Date.parse(day) - Date.parse(k)) / 864e5) > 10) { delete store[k].fz; delete store[k].rfz; delete store[k].afz; } });
+Object.keys(store).forEach(k => { if (store[k] && Math.round((Date.parse(day) - Date.parse(k)) / 864e5) > 10) { SKS.forEach(sk => { delete store[k][api.STAT[sk].fz]; }); } });
 store = Object.fromEntries(Object.keys(store).sort().slice(-300).map(k => [k, store[k]]));
 fs.writeFileSync(storePath, JSON.stringify(store));
 
