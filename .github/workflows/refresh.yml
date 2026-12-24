@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/5 * * * *"        # every 5 minutes (the most often GitHub allows)
   workflow_dispatch:            # "Run workflow" button
+    inputs:
+      accept_history_change:
+        description: "Accept changes to past results from the uploaded page"
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -50,6 +55,19 @@ jobs:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: python build_data.py --source nba --html tipoff_ledger.html --out data.json
 
+      # Safety net for page uploads (check_page.js). When the page code is new, the old and new code are both run on tonight's
+      # data and every past result is compared (4-star first basket, Top 5, first team basket, the Tracker's games, every prop
+      # line on every saved night), and every tab is opened. If anything in the past changed or a tab broke, the page is rebuilt
+      # with the last good code (kept in .gate/) so the site keeps updating as before, and this run ends marked failed with the list.
+      # A change that is meant: Run workflow with "Accept changes to past results" ticked.
+      - name: Check page changes
+        id: gate
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        env:
+          ACCEPT_HISTORY_CHANGE: ${{ github.event.inputs.accept_history_change }}
+        run: node check_page.js tipoff_ledger.html
+
       # Work out tonight's picks (threes, rebounds, assists, first team basket) with the page's own model,
       # lock each game's picks and numbers when it tips off, and log what moved since the last run (Movers tab).
       - name: Lock picks and log movers
@@ -67,11 +85,12 @@ jobs:
         if: steps.build.outcome == 'success'
         continue-on-error: true
         run: |
-          if [ -n "$(git status --porcelain flags.json odds.json picks.json movers.json props)" ]; then
+          if [ -n "$(git status --porcelain flags.json odds.json picks.json movers.json props .gate)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             for f in flags.json odds.json picks.json movers.json; do [ -f "$f" ] && git add "$f"; done
             [ -d props ] && git add props
+            [ -d .gate ] && git add .gate
             git commit -m "Record pre-tip flags, prices, picks and movers"
             # the refreshed page is still modified in the working copy, so a plain pull would refuse to run
             git push || (git pull --rebase --autostash && git push)
@@ -112,6 +131,18 @@ jobs:
       - id: deploy3
         if: steps.build.outcome == 'success' && steps.deploy.outcome == 'failure' && steps.deploy2.outcome == 'failure'
         uses: actions/deploy-pages@v4
+
+      - name: Report a turned-down page
+        if: steps.gate.outputs.failed == '1'
+        run: |
+          echo "The uploaded page changes past results or breaks a tab, so the site is still running the last good code (details above in this summary)." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
+      - name: Report a failed check
+        if: steps.gate.outcome == 'failure'
+        run: |
+          echo "The page check itself failed to run, so the uploaded page was published without being checked." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
 
       - name: Report a failed save
         if: steps.save.outcome == 'failure'
