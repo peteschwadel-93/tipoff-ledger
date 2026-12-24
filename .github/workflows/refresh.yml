@@ -60,17 +60,18 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}   # lineup alerts to your phone (ntfy app); leave the secret unset to turn them off
         run: node lock_picks.js tipoff_ledger.html picks.json movers.json
 
-      # Keep what was flagged before each game (flags.json), the prices fetched (odds.json), the locked picks (picks.json)
-      # and the movers log (movers.json) in the repository.
+      # Keep what was flagged before each game (flags.json), the prices fetched (odds.json), the locked picks (picks.json),
+      # the movers log (movers.json) and the prop research archive (props/, one file per game, written once at tip) in the repository.
       - name: Save pre-tip flags, prices, picks and movers
         id: save
         if: steps.build.outcome == 'success'
         continue-on-error: true
         run: |
-          if [ -n "$(git status --porcelain flags.json odds.json picks.json movers.json)" ]; then
+          if [ -n "$(git status --porcelain flags.json odds.json picks.json movers.json props)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             for f in flags.json odds.json picks.json movers.json; do [ -f "$f" ] && git add "$f"; done
+            [ -d props ] && git add props
             git commit -m "Record pre-tip flags, prices, picks and movers"
             # the refreshed page is still modified in the working copy, so a plain pull would refuse to run
             git push || (git pull --rebase --autostash && git push)
@@ -115,7 +116,7 @@ jobs:
       - name: Report a failed save
         if: steps.save.outcome == 'failure'
         run: |
-          echo "Saving flags.json / odds.json / picks.json / movers.json to the repository failed; prices, flags, locked picks and movers from this run were not kept." >> "$GITHUB_STEP_SUMMARY"
+          echo "Saving flags.json / odds.json / picks.json / movers.json / props to the repository failed; prices, flags, locked picks, movers and prop archive files from this run were not kept." >> "$GITHUB_STEP_SUMMARY"
           exit 1
 
       - name: Report a failed lock
