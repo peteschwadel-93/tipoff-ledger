@@ -687,6 +687,7 @@ th{letter-spacing:.07em}
 .ttctl{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0 12px}.ttctl select{max-width:220px}
 .ttgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
 .ttt{width:100%;font-size:12.5px;border-collapse:collapse;margin-top:4px}.ttt td{padding:3px 4px;border-bottom:1px solid #26262c;white-space:nowrap}.ttt tr:last-child td{border-bottom:0}
+.ttload{cursor:pointer}.ttload:hover{border-color:#4a4a55}
 </style>
 
 <div class="wrap">
@@ -3133,7 +3134,7 @@ function render(){
   if(!G.length){view.innerHTML='<p class="empty">No games match these filters.</p>';return}
   var keep=document.activeElement&&document.activeElement.id,pos=keep==="q"?document.activeElement.selectionStart:null;
   ({trends:vTrends,picks:vPicks,tonight:vTonight,lineups:vLineups,threes:vThrees,rebounds:function(){inSK("rb",vThrees)},assists:function(){inSK("as",vThrees)},points:function(){inSK("pt",vThrees)},parlays:vParlays,movers:vMovers,matchup:vMatchup,tips:vTips,shots:vShots,leaders:vLeaders,tracker:vTracker,bets:vBets,games:vGames,model:vModel})[S.tab]();
-  if(S.tab==="picks")dsApplyAll();else if(S.tab==="threes"||S.tab==="rebounds"||S.tab==="assists")dsApplyAll("table.alad");
+  if(S.tab==="picks")dsApplyAll();else if(S.tab==="threes"||S.tab==="rebounds"||S.tab==="assists"||S.tab==="points")dsApplyAll("table.alad");
   if(keep&&$(keep)){$(keep).focus();if(pos!=null)$(keep).setSelectionRange(pos,pos)}
   if(TWX&&TWX.some(function(x){return x>0}))[].forEach.call(view.querySelectorAll(".tw"),function(e,i){if(TWX[i])e.scrollLeft=TWX[i]});
   if(S.tab!=="bets")betCount();
@@ -3463,7 +3464,7 @@ var TR_RULES=[
   {id:"above",nm:"Line above recent form",side:0,why:["The line is above his average over his last 10 games.","Bet the Under."],f:function(x){return x.a10!=null&&x.line>x.a10}},
   {id:"below",nm:"Line below recent form",side:1,why:["The line is below his average over his last 10 games.","Bet the Over."],f:function(x){return x.a10!=null&&x.line<x.a10}},
   {id:"soft",nm:"Soft matchup",side:1,why:["The opponent allows one of the 5 highest per-game totals of the stat this season.","Bet the Over."],f:function(x){return x.rk!=null&&x.rk<=5}},
-  {id:"tough",nm:"Tough matchup",side:0,why:["The opponent allows one of the 5 lowest per-game totals of the stat this season.","Bet the Under."],f:function(x){return x.rk!=null&&x.rk>=26}},
+  {id:"tough",nm:"Tough matchup",side:0,why:["The opponent allows one of the 5 lowest per-game totals of the stat this season.","Bet the Under."],f:function(x){return x.rk!=null&&x.rk>=(x.rn||30)-4}},
   {id:"b2b",nm:"Second night of a back-to-back",side:0,why:["His team played the night before.","Bet the Under."],f:function(x){return x.b2b}},
   {id:"b2bup",nm:"Back-to-back, minutes rising",side:1,why:["Second night of a back-to-back, and his minutes over his last 5 games are up 3 or more a night on the 10 before.","Bet the Over. Found Dec 24 in a search of 5,000 rules, profitable in both halves of the season to Dec 18; it may still be luck, so it is tracked from here."],f:function(x){return x.b2b&&x.mt!=null&&x.mt>=3}},
   {id:"pmo",nm:"Plus-money Overs",side:1,why:["The best Over price across books is +100 or longer.","Bet the Over."],f:function(x){return x.po!=null&&x.po>=100}},
@@ -3510,8 +3511,10 @@ function trSpot(x,ov,day){var sk=x.sk,L=x.L.slice(-10),nmx=nmT(x.p),side=ov?"Ove
 /* ---- Trend tester (Dec 24): build a rule from recent hit counts, matchup, price, venue and rest, and see how it has done on every
    main line since prices were first saved (1u each at the best price across books at tip, only what was known before the game),
    with its run, months, stats, latest bets and the lines that match it on the chosen night. */
-var TT0={sk:"",side:"o",l5:5,l10:8,mu:"soft10",pmin:"",pmax:"",ven:"",rest:"",min:""};
-function ttMatch(q,T,ov){var h5=ov?q.h5:q.m5,h10=ov?q.h10:q.m10;if(T.sk&&q.sk!==T.sk)return false;if(+T.l5&&h5<+T.l5)return false;if(+T.l10&&(q.n10<10||h10<+T.l10))return false;
+var TT0={sk:"",side:"o",l5:5,l10:8,mu:"soft10",pmin:"",pmax:"",ven:"",rest:"",min:"",avg:""};
+var TT_OF={hot:{side:"o",l5:"4"},fade:{side:"u",l5:"c1"},cold:{side:"o",l5:"c1"},above:{side:"u",avg:"above"},below:{side:"o",avg:"below"},soft:{side:"o",mu:"soft5"},tough:{side:"u",mu:"tough5"},
+  b2b:{side:"u",rest:"b2b"},b2bup:{side:"o",rest:"b2b",min:"up"},pmo:{side:"o",pmin:"100"},allo:{side:"o"},allu:{side:"u"}};
+function ttMatch(q,T,ov){var h5=ov?q.h5:q.m5,h10=ov?q.h10:q.m10;if(T.sk&&q.sk!==T.sk)return false;if(T.l5==="c1"){if(h5>1)return false}else if(+T.l5&&h5<+T.l5)return false;if(T.avg==="above"&&!(q.a10!=null&&q.line>q.a10))return false;if(T.avg==="below"&&!(q.a10!=null&&q.line<q.a10))return false;if(+T.l10&&(q.n10<10||h10<+T.l10))return false;
   var r=q.rk,N=q.rn||30;if(T.mu&&r==null)return false;if(T.mu==="soft5"&&r>5)return false;if(T.mu==="soft10"&&r>10)return false;if(T.mu==="tough10"&&r<N-9)return false;if(T.mu==="tough5"&&r<N-4)return false;
   if(T.mu==="fav"&&(ov?r>10:r<N-9))return false;
   var pr=ov?q.po:q.pu;if(pr==null)return false;if(T.pmin!==""&&pr<+T.pmin)return false;if(T.pmax!==""&&pr>+T.pmax)return false;
@@ -3529,17 +3532,17 @@ function ttHtml(R,day,TL){var T=Object.assign({},TT0,S.tt||{}),ov=T.side!=="u",H
   var hd='<section class="panel"><div class="phead"><h2>Trend tester</h2><button class="more" id="tt-reset">Back to 5 of 5, 8 of 10, good matchup</button></div>'+
     '<p class="note">Build a rule and see how it has done on every main line since prices were first saved, 1u each at the best price across books at tip, using only what was known before each game. Minutes compares his last 5 games with the 10 before them. The default is the classic: cleared the line in all of his last 5 and at least 8 of his last 10, against a good matchup (for Overs, a defence allowing one of the 10 highest totals of the stat; for Unders, one of the 10 lowest).</p>'+
     '<div class="ttctl">'+sel("tt-sk",T.sk,["Stat",["","All"],["t3","Threes"],["rb","Rebounds"],["as","Assists"],["pt","Points"]])+sel("tt-side",T.side,["Side",["o","Over"],["u","Under"]])+
-    sel("tt-l5",T.l5,["Last 5"].concat([nums(5)]).reduce(function(a,b){return a.concat(b)},[]))+sel("tt-l10",T.l10,["Last 10"].concat([nums(10)]).reduce(function(a,b){return a.concat(b)},[]))+
+    sel("tt-l5",T.l5,["Last 5"].concat([nums(5).concat([["c1","At most 1"]])]).reduce(function(a,b){return a.concat(b)},[]))+sel("tt-l10",T.l10,["Last 10"].concat([nums(10)]).reduce(function(a,b){return a.concat(b)},[]))+
     sel("tt-mu",T.mu,["Matchup",["","Any"],["fav","Good for this side (top 10)"],["soft10","Soft: top 10 allowing"],["soft5","Soft: top 5 allowing"],["tough10","Tough: bottom 10"],["tough5","Tough: bottom 5"]])+
     sel("tt-pmin",T.pmin,["Price from",["","Any"],[-250,"-250"],[-200,"-200"],[-150,"-150"],[-130,"-130"],[-115,"-115"],[100,"+100"],[150,"+150"]])+sel("tt-pmax",T.pmax,["to",["","Any"],[-150,"-150"],[-130,"-130"],[-110,"-110"],[100,"+100"],[150,"+150"],[200,"+200"],[300,"+300"]])+
-    sel("tt-ven",T.ven,["Venue",["","Any"],["h","Home"],["a","Away"]])+sel("tt-rest",T.rest,["Rest",["","Any"],["nob2b","Not a back-to-back"],["b2b","Back-to-back only"]])+sel("tt-min",T.min,["Minutes",["","Any"],["up","Up 3+ a night"],["flat","Steady"],["down","Down 3+ a night"]])+'</div>';
+    sel("tt-ven",T.ven,["Venue",["","Any"],["h","Home"],["a","Away"]])+sel("tt-rest",T.rest,["Rest",["","Any"],["nob2b","Not a back-to-back"],["b2b","Back-to-back only"]])+sel("tt-min",T.min,["Minutes",["","Any"],["up","Up 3+ a night"],["flat","Steady"],["down","Down 3+ a night"]])+sel("tt-avg",T.avg,["Line vs L10 avg",["","Any"],["above","Line above it"],["below","Line below it"]])+'</div>';
   var good=u>=0;
   var res='<div class="ttgrid"><div class="trc"><div class="trg"><div><b class="'+(good?'w':'l')+'">'+w+'–'+(n-w)+'</b><i>Record</i></div><div><b class="'+(good?'w':'l')+'">'+(n?(u/n>=0?'+':'')+(u/n*100).toFixed(1)+'%':'–')+'</b><i>ROI</i></div><div><b>'+pct(w,n)+'</b><i>Win rate · needed '+(n?Math.round(avgP*100)+'%':'–')+'</i></div><div><b class="'+(good?'w':'l')+'">'+(u>=0?'+':'')+u.toFixed(1)+'</b><i>Units</i></div><div><b>'+lw+'–'+(l10.length-lw)+'</b><i>Last 10</i></div><div><b>'+n+'</b><i>Bets</i></div></div>'+trSpark(run)+
     '<div class="trf">Same stat'+(T.sk?'':'s')+', every '+(ov?'Over':'Under')+': '+(base.length?(bu/base.length>=0?'+':'')+(bu/base.length*100).toFixed(1)+'% ROI on '+base.length+' lines':'–')+'. '+(n<60?'Fewer than 60 bets: a record this small mostly reflects luck.':n<200?'Under 200 bets: treat the ROI as a rough guide.':'')+'</div></div>'+
     '<div class="trc"><b>By month</b><table class="ttt">'+Object.keys(MO).sort().map(function(k){return '<tr><td>'+fmtD(k+"-01").slice(0,3)+' '+k.slice(0,4)+'</td><td class="n">'+cell(MO[k])+'</td></tr>'}).join("")+'</table><b style="margin-top:8px">By stat</b><table class="ttt">'+PSK.filter(function(k){return ST[k]}).map(function(k){return '<tr><td>'+TR_NM[k]+'</td><td class="n">'+cell(ST[k])+'</td></tr>'}).join("")+'</table></div>'+
     '<div class="trc"><b>Latest bets</b><table class="ttt">'+B.slice(-12).reverse().map(function(b){var q=b.q;return '<tr><td>'+fmtD(q.d)+'</td><td>'+nmT(q.p)+'</td><td>'+(ov?'o':'u')+q.line+' '+({t3:"3PM",rb:"REB",as:"AST",pt:"PTS"})[q.sk]+'</td><td class="n">'+(b.pr>0?'+':'')+b.pr+'</td><td class="n"><span class="trh '+(b.won?'tq-h':'tq-l')+'">'+q.v+'</span></td></tr>'}).join("")+'</table></div></div>';
   /* the chosen night's lines that match */
-  var mt=R.filter(function(x){var q={sk:x.sk,h5:trHits(x.L.slice(-5),x.sk,x.line,true).w,m5:trHits(x.L.slice(-5),x.sk,x.line,false).w,h10:trHits(x.L.slice(-10),x.sk,x.line,true).w,m10:trHits(x.L.slice(-10),x.sk,x.line,false).w,n10:Math.min(10,x.L.length),rk:x.rk&&x.rk.r,rn:x.rk&&x.rk.n,po:x.po,pu:x.pu,home:x.home,mt:trMinTr(x.L),b2b:(function(){var y=new Date(day+"T12:00:00Z");y.setUTCDate(y.getUTCDate()-1);var l=x.L[x.L.length-1];return !!l&&l.d===y.toISOString().slice(0,10)})()};return ttMatch(q,T,ov)});
+  var mt=R.filter(function(x){var q={sk:x.sk,h5:trHits(x.L.slice(-5),x.sk,x.line,true).w,m5:trHits(x.L.slice(-5),x.sk,x.line,false).w,h10:trHits(x.L.slice(-10),x.sk,x.line,true).w,m10:trHits(x.L.slice(-10),x.sk,x.line,false).w,n10:Math.min(10,x.L.length),a10:x.a10,line:x.line,rk:x.rk&&x.rk.r,rn:x.rk&&x.rk.n,po:x.po,pu:x.pu,home:x.home,mt:trMinTr(x.L),b2b:(function(){var y=new Date(day+"T12:00:00Z");y.setUTCDate(y.getUTCDate()-1);var l=x.L[x.L.length-1];return !!l&&l.d===y.toISOString().slice(0,10)})()};return ttMatch(q,T,ov)});
   var tn='<div class="trf" style="border:0;padding-top:10px"><b>'+TL+': '+(mt.length?mt.length+' line'+(mt.length===1?'':'s')+' match</b> · '+mt.map(function(x){var r=x.res?x.res[TR_F[x.sk]]:null,ok=r==null?null:(ov?r>x.line:r<x.line);return '<span class="trpick" data-trs="'+x.sk+'|'+x.p+'" role="button" tabindex="0">'+nmT(x.p)+' '+(ov?'o':'u')+x.line+' '+TR_ST[x.sk]+' '+((ov?x.po:x.pu)!=null?'('+((ov?x.po:x.pu)>0?'+':'')+(ov?x.po:x.pu)+')':'')+(ok==null?'':' <b class="'+(ok?'w':'l')+'">'+(ok?'hit':'miss')+'</b>')+'</span>'}).join(" · "):'no line matches</b>')+'</div>';
   return hd+res+tn+'</section>'}
 function vTrends(){
@@ -3582,17 +3585,20 @@ function vTrends(){
   h+='<section class="panel"><div class="phead"><h2>Every line '+(replay?'on '+fmtD(day):'tonight')+'</h2><span class="mut">'+R.length+' lines · '+side+' · best price across books · Mkt is the market\'s chance, Pick the page\'s</span></div><div class="trtw">'+table("trends",cols,R,{k:"h10",dir:-1},{limit:S.trAll?0:60,row:function(x){return ' class="trpick" data-trs="'+x.sk+'|'+x.p+'"'}})+'</div>'+(R.length>60?'<button class="more" id="tr-all">'+(S.trAll?'Show the top 60':'Show all '+R.length+' lines')+'</button>':'')+'</section>';
   /* season records of simple trend rules */
   var first=null;var cards=TR_RULES.map(function(rule){var A=trRecord(rule,sk);if(A.from&&(!first||A.from<first))first=A.from;
-    var m=R.filter(function(x){if(rule.side!==(ov?1:0))return false;var q={h5:trHits(x.L.slice(-5),x.sk,x.line,true).w,a10:x.a10,line:x.line,mt:trMinTr(x.L),rk:x.rk&&x.rk.r,b2b:x.L.length&&(function(){var y=new Date(day+"T12:00:00Z");y.setUTCDate(y.getUTCDate()-1);return x.L[x.L.length-1].d===y.toISOString().slice(0,10)&&x.L[x.L.length-1].t===x.t})(),po:x.po};return rule.f(q)});
+    var m=R.filter(function(x){if(rule.side!==(ov?1:0))return false;var q={h5:trHits(x.L.slice(-5),x.sk,x.line,true).w,a10:x.a10,line:x.line,mt:trMinTr(x.L),rk:x.rk&&x.rk.r,rn:x.rk&&x.rk.n,b2b:x.L.length&&(function(){var y=new Date(day+"T12:00:00Z");y.setUTCDate(y.getUTCDate()-1);return x.L[x.L.length-1].d===y.toISOString().slice(0,10)&&x.L[x.L.length-1].t===x.t})(),po:x.po};return rule.f(q)});
     var good=A.u>=0;
-    return '<div class="trc trrule"><div class="trt"><div><b>'+rule.nm+'</b><div class="trp">'+(sk?TR_NM[sk]:'All stats')+' · '+(rule.side?'Overs':'Unders')+'</div></div></div>'+
+    return '<div class="trc trrule'+(TT_OF[rule.id]?' ttload':'')+'" data-tt="'+rule.id+'" tabindex="0" role="button" title="Load this rule into the Trend tester"><div class="trt"><div><b>'+rule.nm+'</b><div class="trp">'+(sk?TR_NM[sk]:'All stats')+' · '+(rule.side?'Overs':'Unders')+'</div></div></div>'+
       '<div class="trg"><div><b class="'+(good?'w':'l')+'">'+A.w+'–'+(A.n-A.w)+'</b><i>Record</i></div><div><b class="'+(good?'w':'l')+'">'+(A.n?(A.roi>=0?'+':'')+(A.roi*100).toFixed(1)+'%':'–')+'</b><i>ROI</i></div><div><b>'+pct(A.w,A.n)+'</b><i>Win rate</i></div><div><b class="'+(good?'w':'l')+'">'+(A.u>=0?'+':'')+A.u.toFixed(1)+'</b><i>Units</i></div><div><b>'+A.l10w+'–'+(A.l10n-A.l10w)+'</b><i>Last 10</i></div><div><b>'+A.n+'</b><i>Bets</i></div></div>'+
       trSpark(A.run)+'<ul class="trwhy">'+rule.why.map(function(t){return '<li>'+t+'</li>'}).join("")+'</ul>'+
       (rule.side===(ov?1:0)?'<div class="trf">'+TL+': '+(m.length?m.length+' line'+(m.length===1?'':'s')+' match: '+m.slice(0,6).map(function(x){return nmT(x.p)+' '+(ov?'o':'u')+x.line+' '+TR_ST[x.sk]}).join(", ")+(m.length>6?' …':''):'no line matches')+'</div>':'<div class="trf mut">Switch to '+(rule.side?'Over':'Under')+' above to see tonight\'s matches.</div>')+'</div>'}).join("");
-  h+='<section class="panel"><div class="phead"><h2>Do trends pay?</h2></div><p class="note">Every main line since prices were first saved ('+(first?fmtD(first):'–')+' to yesterday), 1u each at the best price across books at tip, with only what was known before the game. Lines are graded on the game itself; players who did not play are left out. Records this short swing a lot: compare each card with the "Every Over" and "Every Under" baselines before reading anything into it.</p><div class="trcards">'+cards+'</div></section>';
+  h+='<section class="panel"><div class="phead"><h2>Do trends pay?</h2></div><p class="note">Every main line since prices were first saved ('+(first?fmtD(first):'–')+' to yesterday), 1u each at the best price across books at tip, with only what was known before the game. Lines are graded on the game itself; players who did not play are left out. Records this short swing a lot: compare each card with the "Every Over" and "Every Under" baselines before reading anything into it. <b>Click a card to load its rule into the Trend tester</b> below and build on it.</p><div class="trcards">'+cards+'</div></section>';
   h+=ttHtml(R0,day,TL);
   view.innerHTML=h;
-  ["sk","side","l5","l10","mu","pmin","pmax","ven","rest","min"].forEach(function(k){var e=$("tt-"+k);if(e)e.onchange=function(){S.tt=Object.assign({},TT0,S.tt||{});S.tt[k]=e.value;render()}});
+  ["sk","side","l5","l10","mu","pmin","pmax","ven","rest","min","avg"].forEach(function(k){var e=$("tt-"+k);if(e)e.onchange=function(){S.tt=Object.assign({},TT0,S.tt||{});S.tt[k]=e.value;render()}});
   var tr0=$("tt-reset");if(tr0)tr0.onclick=function(){S.tt=null;render()};
+  [].forEach.call(view.querySelectorAll(".ttload"),function(e){var go=function(ev){if(ev&&ev.target&&ev.target.closest&&ev.target.closest(".pl,.trpick"))return;var o=TT_OF[e.dataset.tt];if(!o)return;
+    S.tt=Object.assign({},TT0,{l5:"",l10:"",mu:""},o,{sk:S.trSk||""});render();var t=$("tt-sk");if(t&&t.scrollIntoView)t.closest("section").scrollIntoView({behavior:"smooth",block:"start"})};
+    e.onclick=go;e.onkeydown=function(ev){if(ev.key==="Enter")go(ev)}});
   var dsel=$("trDaySel");if(dsel)dsel.onchange=function(){S.trDay=dsel.value;S.trSpot=null;render()};
   var dp=$("trPrev");if(dp)dp.onclick=function(){if(at<days.length-1){S.trDay=days[at+1];S.trSpot=null;render()}};
   var dn=$("trNext");if(dn)dn.onclick=function(){if(at>0){S.trDay=days[at-1];S.trSpot=null;render()}};
