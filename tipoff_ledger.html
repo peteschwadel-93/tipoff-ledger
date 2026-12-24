@@ -2378,7 +2378,7 @@ function vBets(){S.bsel=S.bsel||{};
   var cols=[
     {k:"sel",l:"",v:function(x){return S.bsel[x.b.id]?1:0},f:function(x){return x.b.m==="par"?"":'<input type="checkbox" class="bchk" data-bsel="'+x.b.id+'"'+(S.bsel[x.b.id]?" checked":"")+' aria-label="Tick to put '+esc(x.b.nm)+' in a parlay">'}},
     {k:"d",l:"Night",v:function(x){return x.b.d+x.b.at},f:function(x){return fmtD(x.b.d)}},
-    {k:"nm",l:"Player",v:function(x){return x.b.nm},f:function(x){return x.b.m==="par"?'<ul class="parl">'+x.b.legs.map(function(l,i){var q=(x.g.lg||[])[i]||{},c0=l.m.charAt(0),u=c0==="R"?" REB":c0==="A"?" AST":/^[our]$/.test(l.m)?" 3PM":"";
+    {k:"nm",l:"Player",v:function(x){return x.b.nm},f:function(x){return x.b.m==="par"?'<ul class="parl">'+x.b.legs.map(function(l,i){var q=(x.g.lg||[])[i]||{},c0=l.m.charAt(0),u=c0==="R"?" REB":c0==="A"?" AST":c0==="P"?" PTS":/^[our]$/.test(l.m)?" 3PM":"";
         return '<li class="'+(q.st==="won"?"lw":q.st==="lost"?"ll":"")+'"><b>'+(l.p>0?nm(l.p):'Any player')+'</b>'+(l.p>0?'':' <span class="o">'+esc(l.opp||"")+' @ '+esc(l.t||"")+'</span>')+' <span class="o">'+esc(betWhat(l))+'</span>'+(q.act!=null&&q.st!=="won"&&q.st!=="lost"?' <span class="lgn">'+q.act+u+'</span>':'')+(q.st==="won"?' <span class="lgn w">✓</span>':q.st==="lost"?' <span class="lgn l">✗</span>':q.st==="void"?' <span class="lgn">void</span>':'')+'</li>'}).join("")+'</ul>':(x.b.p<0?'<b>Any player</b> <span class="o">'+esc(x.b.opp||"")+' @ '+esc(x.b.t||"")+'</span>':(x.b.t?'<span class="bteam" title="'+esc(x.b.t)+'">'+lg(x.b.t)+'</span>':'')+'<b>'+nm(x.b.p)+'</b>'+(x.b.opp?' <span class="o">'+(x.b.home?"vs":"@")+" "+esc(x.b.opp)+'</span>':''))}},
     {k:"m",l:"Bet",v:function(x){return x.b.m+x.b.k},f:function(x){return '<span class="bty '+(x.b.m==="u"?"bu":x.b.m==="fb"?"bg":x.b.m==="par"?"bp":"bo")+'">'+esc(x.b.m==="par"?"Parlay · "+x.b.legs.length+" legs":betWhat(x.b))+'</span>'+(betIsLive(x.b)?' <button type="button" class="lvtag" data-blv="'+x.b.id+'" title="Placed during the game: graded as usual, but chance, edge and CLV are left out. Click if it was a pre-game bet.">LIVE BET</button>':x.b.lv===0?' <button type="button" class="lvtag off" data-blv="'+x.b.id+'" title="Marked as a pre-game bet. Click to mark it live.">pre-game</button>':'')}},
     {k:"book",l:"Book",v:function(x){return x.b.book||""},f:function(x){return esc(x.b.book||"")||'<span class="o">–</span>'}},
@@ -2769,7 +2769,7 @@ function pzRecord(){if(D._pzr)return D._pzr;var days={},kb=S.book,R={n:0,w:0,u:0
    than chance alone. Nov 1 - Dec 14, top three a night at best prices: old (main lines of all three stats, by chance) 48 of 111, -5%;
    this 25 of 68, +7%. Small samples: for fun, not tracked. */
 function likelyLegs(day){var out=[],kb=S.book,ko=S.bookOff;S.book="";S.bookOff=1;
-  try{["rb","as"].forEach(function(sk){inSK(sk,function(){var C=SC();t3Day(day).rows.forEach(function(r){
+  try{["rb","as","pt"].forEach(function(sk){inSK(sk,function(){var C=SC();t3Day(day).rows.forEach(function(r){
     if(!r.o||!r.cand||!r.ln||r.chk||r.pr.att<C.volShow||t3Started(r.m))return;
     r.cand.forEach(function(x){var main=!x.rg;if(main&&!/^(Over|Under) /.test(x.lab))return;if(!main&&!x.over)return;if(x.p<.45||x.gap>.12||x.pay==null)return;
       var bk={};Object.keys(x.all||{}).forEach(function(b){if(b.indexOf(" · ")<0&&x.all[b]!=null)bk[b]=x.all[b]});if(!Object.keys(bk).length&&x.book)bk[x.book]=x.price;
@@ -2817,7 +2817,7 @@ function legChance(l){if(!l||!l.p||!l.d||!l.m)return null;var key=l.d+"|"+(S.boo
   if(l.m==="fb"){var f=fbInfo(l.d,l.p);return f?f.e.p:null}
   if(l.m==="mf")return mfChance(l);
   if(l.m==="ftb"){var fr=(c.ft||(c.ft=ftDay(l.d))).filter(function(x){return x.p===l.p})[0];return fr?fr.p2:null}
-  var c0=l.m.charAt(0),sk=c0==="R"?"rb":c0==="A"?"as":"t3",bm=sk==="t3"?l.m:l.m.slice(1);if(!/^[our]$/.test(bm))return null;
+  var c0=l.m.charAt(0),sk=c0==="R"?"rb":c0==="A"?"as":c0==="P"?"pt":"t3",bm=sk==="t3"?l.m:l.m.slice(1);if(!/^[our]$/.test(bm))return null;
   var rows=c[sk]||(c[sk]=inSK(sk,function(){var o={};t3Day(l.d).rows.forEach(function(r){o[r.p]=r});return o})),r=rows[l.p];if(!r)return null;
   var x=(r.cand||[]).filter(function(q){return q.k===l.k&&(bm==="u"?!q.over:q.over)}).sort(function(a,b){return b.p-a.p})[0];if(x)return x.p;
   var q=t3AtLeast(r.d,l.k);return bm==="u"?1-q:q}
@@ -2888,13 +2888,17 @@ function betCopy(id){var b=S.bets.filter(function(x){return x.id===id})[0];if(!b
    First basket, first team basket and method of first basket are never legs. Same-game legs are adjusted by how those stats
    move together in the box scores of the last two seasons (2.6 million pairs): a player's own rebounds and assists +0.15,
    a teammate's threes with a player's assists +0.07, a player's own threes with his rebounds or assists +0.05, the rest about 0. */
-var PCOR={"same|AST+REB":.146,"same|3PM+REB":.051,"same|3PM+AST":.044,"mate|3PM+AST":.066,"opp|REB+REB":.027};
+/* Dec 24: points legs. Measured on the same two seasons, in the way that reproduces the pairs above: a player's own threes and points
+   move together strongly (+0.66), his rebounds and points +0.18, his assists and points +0.08; a teammate's assists with a player's
+   points +0.04, two teammates' points -0.02, two opponents' points +0.02. */
+var PCOR={"same|AST+REB":.146,"same|3PM+REB":.051,"same|3PM+AST":.044,"mate|3PM+AST":.066,"opp|REB+REB":.027,
+  "same|3PM+PTS":.66,"same|PTS+REB":.18,"same|AST+PTS":.08,"mate|AST+PTS":.04,"mate|PTS+PTS":-.02,"opp|PTS+PTS":.02};
 var PAR={legs:[],book:"",boost:0,units:1,open:false};try{var _pz=JSON.parse(localStorage.getItem("tolPar"));if(_pz&&Array.isArray(_pz.legs))PAR=Object.assign(PAR,_pz)}catch(_){}
 function savePar(){try{localStorage.setItem("tolPar",JSON.stringify(PAR))}catch(_){}}
-function parSK(m){var c=m.charAt(0);return c==="R"?"rb":c==="A"?"as":"t3"}
-function parStat(m){var c=m.charAt(0);return c==="R"?"REB":c==="A"?"AST":"3PM"}
-function parOk(m){return /^[RA]?[oru]$/.test(m)}
-function parAdd(key){var k=key.split("|"),l={p:+k[0],d:k[1],t:k[2],opp:k[3],home:+k[4],m:k[5],k:+k[6]};if(!parOk(l.m)){toast("Parlays take threes, rebounds and assists only");return}
+function parSK(m){var c=m.charAt(0);return c==="R"?"rb":c==="A"?"as":c==="P"?"pt":"t3"}
+function parStat(m){var c=m.charAt(0);return c==="R"?"REB":c==="A"?"AST":c==="P"?"PTS":"3PM"}
+function parOk(m){return /^[RAP]?[oru]$/.test(m)}
+function parAdd(key){var k=key.split("|"),l={p:+k[0],d:k[1],t:k[2],opp:k[3],home:+k[4],m:k[5],k:+k[6]};if(!parOk(l.m)){toast("Parlays take threes, rebounds, assists and points only");return}
   if(PAR.legs.some(function(x){return x.p===l.p&&parSK(x.m)===parSK(l.m)})){toast("He already has a "+STAT[parSK(l.m)].nm.toLowerCase()+" leg in the parlay");return}
   PAR.legs.push(l);PAR.open=true;savePar();hideTip();toast("Parlay: "+(D.players[l.p]||"")+" · "+betWhat(l)+" · "+PAR.legs.length+" leg"+(PAR.legs.length===1?"":"s"));renderSlip()}
 function parLeg(l){var sk=parSK(l.m),bm=l.m.slice(-1),r=inSK(sk,function(){return t3Day(l.d).rows.filter(function(q){return q.p===l.p})[0]||null});
@@ -2912,7 +2916,7 @@ function parCalc(L){var q=1,warn=[],sg=false,book=PAR.book,d=1,miss=0;
     var rel=a.l.p===b.l.p?"same":a.l.t===b.l.t?"mate":"opp",pair=[parStat(a.l.m),parStat(b.l.m)].sort().join("+"),rho=PCOR[rel+"|"+pair]||0;if(!rho)continue;
     var sign=((a.l.m.slice(-1)==="u")===(b.l.m.slice(-1)==="u"))?1:-1,rb=sign*2/Math.PI*Math.asin(rho),pa=a.ch||0,pb=b.ch||0;if(!pa||!pb)continue;
     var f=1+rb*Math.sqrt((1-pa)*(1-pb)/(pa*pb));q*=Math.max(.5,f);
-    warn.push((rel==="same"?(D.players[a.l.p]||"")+"’s two legs":(D.players[a.l.p]||"")+" and "+(D.players[b.l.p]||""))+" move together a little ("+(f>=1?"+":"")+Math.round((f-1)*100)+"% on the chance, already in the model chance).")}
+    warn.push((rel==="same"?(D.players[a.l.p]||"")+"’s two legs":(D.players[a.l.p]||"")+" and "+(D.players[b.l.p]||""))+(Math.abs(f-1)>=.15?" move together strongly (":" move together a little (")+(f>=1?"+":"")+Math.round((f-1)*100)+"% on the chance, already in the model chance).")}
   if(sg)warn.push("Legs from the same game make this a same-game parlay. Books price those their own way, so their price will differ from the plain product here: type the slip’s price into My bets after adding.");
   L.forEach(function(x){if(x.st)warn.push((D.players[x.l.p]||"")+": his game has started, so the pre-game price is gone.");if(!x.r)warn.push((D.players[x.l.p]||"")+": no projection for him that night.")});
   if(L.length===1)warn.push("One leg is a single, not a parlay.");
@@ -2937,7 +2941,7 @@ function renderSlip(){var el=$("slip");if(!el){el=document.body.appendChild(Obje
   if(n)h+='<div class="slipact"><button class="btn2" type="button" id="parLog"'+(c&&c.d?"":" disabled")+'>Add to My bets</button><button class="btn2" type="button" id="parClear">Clear</button></div>';
   h+='<p class="note">A profit boost multiplies the winnings, not the stake. The model chance multiplies the legs’ pick chances (model and market averaged), with the small same-game adjustments above. Parlays compound edges and misses alike.</p></div>';
   el.innerHTML=h}
-function parFill(k){var day=S.day||todayET(),pool=[];["t3","rb","as"].forEach(function(sk){inSK(sk,function(){t3Day(day).top.forEach(function(x){if(!t3Started(x.row.m))pool.push(x)})})});
+function parFill(k){var day=S.day||todayET(),pool=[];PSK.forEach(function(sk){inSK(sk,function(){t3Day(day).top.forEach(function(x){if(!t3Started(x.row.m))pool.push(x)})})});
   pool.sort(function(a,b){return b.vs-a.vs});var seen={},out=[];
   pool.forEach(function(x){var r=x.row,m=r.m,g=m.a+"@"+m.h;if(out.length>=k||seen[g])return;seen[g]=1;out.push({p:r.p,d:m.g?m.g.d:m.d,t:r.t,opp:r.opp,home:r.t===m.h?1:0,m:STAT[x.sk].mp+(x.over?(x.rg?"r":"o"):"u"),k:x.k})});
   if(!out.length){toast("No Best plays still to play on "+fmtD(day));return}PAR.legs=out;PAR.open=true;savePar();renderSlip();if(out.length<k)toast("Only "+out.length+" Best plays in different games still to play")}
@@ -2963,7 +2967,7 @@ function tnItems(day){var out=[],conf=tnConf(day),seen={};
   PSK.forEach(function(sk){inSK(sk,function(){t3Day(day).top.forEach(function(x){var r=x.row,C=STAT[sk];
     out.push({mk:C.nm,tag:C.tag||"3PM",p:r.p,t:r.t,opp:r.opp,m:r.m,bet:/^(Over|Under)/.test(x.lab)?x.lab+" "+C.u:x.lab,code:C.mp+(x.over?(x.rg?"r":"o"):"u"),k:x.k,price:x.price,book:x.book,all:x.all,ch:x.p,u:1,res:x.hit===true?1:x.hit===false?0:null})})})});
   out.forEach(function(x){x.ts=x.ts||x.m.ts||(x.m.g&&x.m.g.ts)||"";x.ev=x.ch!=null&&x.price!=null?x.ch*payOf(x.price)-1:null;x.mine=tnMine(day,x.p,x.code,x.k,x.code==="par"?x.key:null)});
-  var ORD={"1B":0,"T5":1,"FTB":2,"3PM":3,"REB":4,"AST":5};
+  var ORD={"1B":0,"T5":1,"FTB":2,"3PM":3,"REB":4,"AST":5,"PTS":5.5};
   return out.sort(function(a,b){var oa=ORD[a.tag]!=null?ORD[a.tag]:6,ob=ORD[b.tag]!=null?ORD[b.tag]:6;if(oa!==ob)return oa-ob;return (a.ts||"")<(b.ts||"")?-1:(a.ts||"")>(b.ts||"")?1:(a.t5||9)-(b.t5||9)})}
 /* the boost optimizer: every bet on the board at one book, ranked by its edge after a profit boost */
 function bstPool(day,book){var out=[],LG=null;
@@ -3318,7 +3322,7 @@ if(served){
    teammates out, tip jumpers), compares it with the snapshot from the refresh before, and logs each player whose numbers
    or inputs changed, with the causes. The first prices of the day are not a move, so they are not logged. The log covers
    today and the two days before and is carried in the data as "movers". */
-var MVK={fb:"First basket",ftb:"First team basket",t3:"Threes",rb:"Rebounds",as:"Assists"},MVS={fb:"1B",ftb:"FTB",t3:"3PM",rb:"REB",as:"AST"};
+var MVK={fb:"First basket",ftb:"First team basket",t3:"Threes",rb:"Rebounds",as:"Assists",pt:"Points"},MVS={fb:"1B",ftb:"FTB",t3:"3PM",rb:"REB",as:"AST",pt:"PTS"};
 function mvR(v,n){return v==null||isNaN(v)?null:+(+v).toFixed(n)}
 function mvNm(p){var n=String(D.players[p]||("#"+p)).split(" ");return n.length>1?n[0].charAt(0)+". "+n.slice(1).join(" "):n[0]}
 function mvSnap(day){var out={};
@@ -3330,7 +3334,7 @@ function mvSnap(day){var out={};
     cf.list.forEach(function(s){var r=s.r,m=r.m,e=s.e;put("fb",m,s.t,e.x.p,{q:mvR(e.p,4),pr:s.price==null?null:s.price,bk:s.book||"",v:mvR(s.vs,2),j:(s.t===m.h?r.jh:r.ja)||0,jo:(s.t===m.h?r.ja:r.jh)||0,
       w:five[m.a+m.h+s.t].slice().sort(function(a,b){return a-b}),n:e.x.st})})}
   ftDay(day).forEach(function(r){put("ftb",r.m,r.t,r.p,{q:mvR(r.p2,4),pr:r.price==null?null:r.price,bk:r.book||"",v:mvR(r.vs,2),n:r.x.gs})});
-  ["t3","rb","as"].forEach(function(sk){inSK(sk,function(){var T=t3Day(day),pk={};(T.top||[]).forEach(function(x){pk[x.row.p]=x.lab});T.rows.forEach(function(r){var pr=r.pr;if(pr.att<STAT[sk].volShow&&!r.o)return; // the deep bench only when he has a price
+  PSK.forEach(function(sk){inSK(sk,function(){var T=t3Day(day),pk={};(T.top||[]).forEach(function(x){pk[x.row.p]=x.lab});T.rows.forEach(function(r){var pr=r.pr;if(pr.att<STAT[sk].volShow&&!r.o)return; // the deep bench only when he has a price
     var c=r.cand||[],ov=c.filter(function(x){return /^Over /.test(x.lab)})[0],un=c.filter(function(x){return /^Under /.test(x.lab)})[0],b=c[0],rg={};
     c.forEach(function(x){if(x.rg&&x.price>=100&&x.p>=.1)rg[x.k]=[x.price,mvR(x.p,4)]}); // the plus-money ladder rungs, so a move there is logged too
     put(sk,r.m,r.t,r.p,{pk:pk[r.p]||"",rg:rg,q:ov?mvR(ov.p,4):null,mu:mvR(pr.mu,2),ln:r.ln?r.ln[1]:null,po:ov?ov.price:null,pu:un?un.price:null,bk:ov?ov.book:"",v:b?mvR(b.vs,2):null,vl:b?b.lab:"",st:pr.st?1:0,
@@ -3506,7 +3510,7 @@ function vMovers(){var M=D.movers||{},today=todayET(),days=Object.keys(M).sort()
       '<td class="n o">'+mvPct(r.b[0])+'</td><td class="n"><b>'+mvPct(r.f[0])+'</b></td><td class="n">'+(chg?sg(mvv,(mvv>0?"+":mvv<0?"−":"")+Math.abs(mvv).toFixed(1)+" pts"):prj!=null?sg(prj,mvUnit(e.mk,prj)):'<span class="o">–</span>')+'</td>'+
       '<td class="n">'+(e.pr!=null?'<b>'+fmtP(e.pr)+'</b> <span class="o">'+esc(e.bk||"")+'</span>':'<span class="o">–</span>')+'</td><td class="n">'+(ev!=null?'<span class="tag '+(ev>0?"w":"")+'">'+(ev>0?"+":"")+Math.round(ev*100)+'%</span>':'<span class="o">–</span>')+'</td>'+
       '<td class="n o">'+(r.b[2]!=null?(r.b[2]>0?"+":"")+r.b[2].toFixed(1):'–')+'</td><td class="n">'+(r.f[2]!=null?'<b>'+(r.f[2]>0?"+":"")+r.f[2].toFixed(1)+'</b>'+(e.vl&&e.mk!=="fb"&&e.mk!=="ftb"?' <span class="o">'+esc(e.vl)+'</span>':''):'<span class="o">–</span>')+'</td><td class="n">'+(vm!=null?sg(vm,(vm>0?"+":vm<0?"−":"")+Math.abs(vm).toFixed(1)):'<span class="o">–</span>')+'</td></tr>'}).join("");
-  var pills='<div class="gp" id="mvMk">'+[["all","All markets"],["fb","First basket"],["ftb","First team basket"],["t3","Threes"],["rb","Rebounds"],["as","Assists"]].map(function(x){return '<button data-mvk="'+x[0]+'" aria-pressed="'+(mk===x[0])+'">'+x[1]+(x[0]!=="all"&&cnt[x[0]]?' <span class="o">'+cnt[x[0]]+'</span>':'')+'</button>'}).join("")+'</div>';
+  var pills='<div class="gp" id="mvMk">'+[["all","All markets"],["fb","First basket"],["ftb","First team basket"],["t3","Threes"],["rb","Rebounds"],["as","Assists"],["pt","Points"]].map(function(x){return '<button data-mvk="'+x[0]+'" aria-pressed="'+(mk===x[0])+'">'+x[1]+(x[0]!=="all"&&cnt[x[0]]?' <span class="o">'+cnt[x[0]]+'</span>':'')+'</button>'}).join("")+'</div>';
   var rowsSw='<div class="gp" id="mvRows"><button data-mvr="one" aria-pressed="'+one+'">One a player</button><button data-mvr="every" aria-pressed="'+!one+'">Every change</button></div>';
   view.innerHTML='<section class="panel"><div class="phead"><h2>Movers · '+fmtD(day)+'</h2><div class="pickers"><label class="f">Day <select id="mvDay">'+days.map(function(d){return '<option value="'+d+'"'+(d===day?" selected":"")+'>'+fmtD(d)+', '+d.slice(0,4)+(d===today?" · today":"")+'</option>'}).join("")+'</select></label></div></div>'+
     '<div class="mvbar">'+pills+rowsSw+'<span class="tag">'+Object.keys(pl).length+' players</span> <span class="tag nu up">'+up+' up</span> <span class="tag nu dn">'+dn+' down</span></div>'+
