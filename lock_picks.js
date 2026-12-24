@@ -319,6 +319,40 @@ if (ms.length) {
     if (wrote) console.log("props archive: " + wrote + " game" + (wrote === 1 ? "" : "s") + " added");
   } catch (e) { console.error("props archive: " + e.message); }
 })();
+/* Dec 24: the props scorecard. Once a game has tipped, every player's Over/Under main line in each stat is saved as the model
+   and market had it at tip: [player, line, model's Over chance, market's Over chance, market's Under chance, Over price, Under price].
+   Saved under the night's "sc", once per game, and kept for the season (unlike the game numbers, which go after ten days), so the
+   Model tab can grade every line without hindsight. Built from the frozen game numbers, so it needs them to still be there. */
+(function scoreLines() {
+  try {
+    const F = { t3: "fz", rb: "rfz", as: "afz" }, lo = S.lockOff, r3 = x => x == null ? null : Math.round(x * 1000) / 1000;
+    const tipped = (d, k) => { if (d < day) return true; if (d > day) return false; const [, a, h] = k.split("|"), m = ms.find(x => x.a === a && x.h === h); return !!(m && started(m)); };
+    let wrote = 0;
+    S.lockOff = 0;
+    Object.keys(store).sort().forEach(d => {
+      const r = store[d]; if (!r) return;
+      const need = new Set();
+      Object.values(F).forEach(f => Object.keys(r[f] || {}).forEach(k => { if (tipped(d, k) && !(r.sc && r.sc[k])) need.add(k); }));
+      if (!need.size) return;
+      const out = {};
+      Object.keys(F).forEach(sk => api.inSK(sk, () => {
+        const T = api.t3Day(d, 1);
+        (T.rows || []).forEach(row => {
+          const k = d + "|" + row.m.a + "|" + row.m.h; if (!need.has(k) || !((r[F[sk]] || {})[k])) return;
+          const c = row.cand || [], o = c.find(x => !x.rg && x.over && /^Over /.test(x.lab)), u = c.find(x => !x.rg && !x.over && /^Under /.test(x.lab));
+          const z = o || u; if (!z) return;
+          const line = +z.lab.split(" ")[1];
+          if (u && o && +u.lab.split(" ")[1] !== line) return;
+          const e = out[k] || (out[k] = { at: stamp });
+          (e[sk] = e[sk] || []).push([row.p, line, r3(o ? o.pm : 1 - u.pm), o ? r3(o.mk) : null, u ? r3(u.mk) : null, o ? o.price : null, u ? u.price : null]);
+        });
+      }));
+      need.forEach(k => { r.sc = r.sc || {}; r.sc[k] = out[k] || { at: stamp }; wrote++; });
+    });
+    S.lockOff = lo;
+    if (wrote) console.log("props scorecard: " + wrote + " game" + (wrote === 1 ? "" : "s") + " saved");
+  } catch (e) { S.lockOff = 1; console.error("props scorecard: " + e.message); }
+})();
 /* frozen game numbers are only needed for a little while; the picks and ladders themselves are kept for the season */
 Object.keys(store).forEach(k => { if (store[k] && Math.round((Date.parse(day) - Date.parse(k)) / 864e5) > 10) { delete store[k].fz; delete store[k].rfz; delete store[k].afz; } });
 store = Object.fromEntries(Object.keys(store).sort().slice(-300).map(k => [k, store[k]]));
