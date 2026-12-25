@@ -1003,6 +1003,39 @@ function ratingNJ(left,right){var L=left||{w:0,n:0},R=right||{w:0,n:0},nl=L.n<5,
   function sc(x,isNew){var w=x.ww!=null?x.ww:x.w,n=x.wn!=null?x.wn:x.n;return isNew?(w+NEWJ*8)/(n+8):(w+4)/(n+8)}
   var pr=1/(1+Math.exp(-ADV_K*(sc(R,nr)-sc(L,nl)))),p=Math.max(pr,1-pr),pc=Math.round(p*100);
   return{p:p,pct:pc,right:pr>=.5,lv:pc>=75?4:pc>=65?3:pc>=60?2:pc>=55?1:0,nj:nl?"l":"r"}}
+/* ---- Dec 25: a second tip rating, tracked beside the real one and never used for picks. It is opponent-aware, like a chess
+   rating: beating a strong jumper counts for more than beating a weak one. Each tip moves both jumpers by 0.15 × how surprising the
+   result was; a chance is 1 / (1 + e^-(gap)); both need five tips. On this season to Dec 23 (right jumpers) it called 63% of tips
+   against 60% for the real rating, with no gain on four-star games yet, so it is tracked from TA_FROM before anything changes. */
+var TA_FROM="2026-12-25",ELO_K=.15;
+function eloIdx(){if(D._elo)return D._elo;var R={},N={},H={},gs=D.games,i=0;
+  while(i<gs.length){var j=i;while(j<gs.length&&gs[j].d===gs[i].d)j++;var touched={};
+    for(var k=i;k<j;k++){var t=gs[k].tip;if(!t||!t.w||!t.l)continue;var rw=R[t.w]||0,rl=R[t.l]||0,e=1/(1+Math.exp(-(rw-rl)));R[t.w]=rw+ELO_K*(1-e);R[t.l]=rl-ELO_K*(1-e);N[t.w]=(N[t.w]||0)+1;N[t.l]=(N[t.l]||0)+1;touched[t.w]=1;touched[t.l]=1}
+    Object.keys(touched).forEach(function(p){(H[p]=H[p]||[]).push([gs[i].d,R[p],N[p]])});i=j}
+  return D._elo=H}
+function eloAt(p,day){var L=eloIdx()[p];if(!L)return null;var r=null;for(var i=L.length-1;i>=0;i--)if(L[i][0]<day){r=L[i];break}return r}
+function eloP(a,b,day){var x=eloAt(a,day),y=eloAt(b,day);if(!x||!y||x[2]<5||y[2]<5)return null;return 1/(1+Math.exp(-(x[1]-y[1])))} // a beats b
+function htOf(p){if(!D.ht)return null;if(!D._htk){D._htk={};Object.keys(D.ht).forEach(function(k){D._htk[lvKey(k)]=D.ht[k]})}var n=D.players[p];return n?(D._htk[lvKey(n)]||null):null}
+function taRows(){if(D._tar)return D._tar;var IX=pickIndex(),out=[],today=todayET(),sy=seasonOf(today);
+  D.games.forEach(function(g){if(g.s!==sy||g.po||!g.tip||!g.tip.pos||g.d>=today)return;var e=IX.g[g.id];if(!e)return;var o={m:g,ja:e.ja,jh:e.jh,ra:e.ra,rh:e.rh,fa:e.fa,fh:e.fh};
+    if(D.flags&&D.flags[g.d+"|"+g.a+"|"+g.h])adjust(o,{h:g.h,a:g.a,g:g},g.d);grade(o);var pe=o.jh&&o.ja?eloP(o.jh,o.ja,g.d):null,qe=pe==null?null:Math.max(pe,1-pe);
+    out.push({d:g.d,won:g.tip.pos,favC:o.ok?o.fav:null,lvC:o.ok?o.lv:-1,pC:o.ok?o.abs/100:null,favE:pe==null?null:(pe>=.5?g.h:g.a),pE:qe,lvE:qe==null?-1:(Math.round(qe*100)>=75?4:Math.round(qe*100)>=65?3:Math.round(qe*100)>=60?2:Math.round(qe*100)>=55?1:0)})});
+  return D._tar=out}
+function taHtml(){var R=taRows();function blk(L){var c4=L.filter(function(x){return x.lvC===4}),e4=L.filter(function(x){return x.lvE===4}),cr=L.filter(function(x){return x.favC}),er=L.filter(function(x){return x.favE}),
+      dis=L.filter(function(x){return x.favC&&x.favE&&x.favC!==x.favE});
+    function rec(A,f){var w=A.filter(function(x){return x[f]===x.won}).length;return A.length?w+'–'+(A.length-w)+' <span class="o">('+Math.round(100*w/A.length)+'%)</span>':'none yet'}
+    function st(A,f){return A.length?' <span class="o">· said '+Math.round(100*A.reduce(function(a,x){return a+x[f]},0)/A.length)+'%</span>':''}
+    return '<span><b>Four stars · current rating</b> '+rec(c4,"favC")+st(c4,"pC")+'</span><span><b>Four stars · opponent-aware</b> '+rec(e4,"favE")+st(e4,"pE")+'</span><span><b>Every rated game, favourite won · current</b> '+rec(cr,"favC")+'</span><span><b>Every rated game, favourite won · opponent-aware</b> '+rec(er,"favE")+'</span><span><b>They pick different teams</b> '+(dis.length?dis.length+' games: current right '+dis.filter(function(x){return x.favC===x.won}).length+', opponent-aware right '+dis.filter(function(x){return x.favE===x.won}).length:'none yet')+'</span>'}
+  var live=R.filter(function(x){return x.d>=TA_FROM}),past=R.filter(function(x){return x.d<TA_FROM});
+  return '<section class="panel" style="margin-top:20px"><div class="phead"><h2>Tip ratings side by side</h2><span class="tag">tracked from '+fmtD(TA_FROM)+' · never used for picks</span></div><p class="note">The real tip rating against an opponent-aware one (beating a strong jumper counts for more), on the same games and the same expected jumpers before tip. The tip winner here is the team that got the ball. If the opponent-aware rating keeps winning more of the four-star games over a month or so, it is worth switching; until then picks use the current rating only.</p>'+
+    '<h3 style="margin-top:12px">Since '+fmtD(TA_FROM)+'</h3><div class="kv">'+blk(live)+'</div><h3 style="margin-top:14px">This season before that <span class="o" style="text-transform:none;letter-spacing:0;font-weight:400">· replayed, for reference</span></h3><div class="kv">'+blk(past)+'</div>'+htStudyHtml()+'</section>'}
+/* height: which jumper is taller, against who won, over every recorded tip (heights from the ESPN rosters, so players no longer on one are missing) */
+function htStudyHtml(){if(!D.ht)return '<h3 style="margin-top:14px">Height</h3><p class="note">Player heights arrive with the next data refresh; this then shows how often the taller jumper wins, by how much taller, and for jumpers with few tips on record.</p>';
+  var B={},cnt={},nj={n:0,w:0},vs={n:0,w:0},IX=pickIndex();function add(k,won){var a=B[k]=B[k]||{n:0,w:0};a.n++;a.w+=won?1:0}
+  D.games.forEach(function(g){var t=g.tip;if(!t||!t.w||!t.l)return;var hw=htOf(t.w),hl=htOf(t.l),few=(cnt[t.w]||0)<5||(cnt[t.l]||0)<5;cnt[t.w]=(cnt[t.w]||0)+1;cnt[t.l]=(cnt[t.l]||0)+1;if(!hw||!hl)return;var gap=Math.abs(hw-hl),tw=hw>hl;
+    if(gap===0)add("Same height",true);else{add(gap<=1?"1 inch":gap<=3?"2–3 inches":"4+ inches",tw);if(few){nj.n++;nj.w+=tw?1:0}}});
+  var L=["1 inch","2–3 inches","4+ inches"].filter(function(k){return B[k]}).map(function(k){var a=B[k];return '<span><b>Taller by '+k+'</b> taller jumper won '+a.w+' of '+a.n+' <span class="o">('+Math.round(100*a.w/a.n)+'%)</span></span>'});
+  return '<h3 style="margin-top:14px">Height</h3><div class="kv">'+(L.length?L.join(""):'<span>Not enough tips with both heights known yet.</span>')+(nj.n?'<span><b>Either jumper with under 5 tips on record</b> taller won '+nj.w+' of '+nj.n+' <span class="o">('+Math.round(100*nj.w/nj.n)+'%)</span></span>':'')+'</div><p class="note">Every recorded tip since 2024-25 where both jumpers\' heights are known. If the taller jumper wins clearly more often, especially against new jumpers the rating knows little about, height is worth adding to the rating.</p>'}
 function grade(o){ // rating and favourite from the two jumpers' full records (o.fa away, o.fh home)
   var r=rating(o.fa,o.fh),gd=o.m&&(o.m.d||(o.m.g&&o.m.g.d));if(!r&&gd&&gd>="2026-12-18")r=ratingNJ(o.fa,o.fh);o.rt=r;o.ok=!!r;o.lv=r?r.lv:-1;o.abs=r?r.pct:-1;o.fav=r?(r.right?o.m.h:o.m.a):null;
   // From Dec 18: once a game has started, its rating is the one from the last refresh before tip (kept by the lock script), not a
@@ -2219,7 +2252,7 @@ function trkRoundup(sy){
     wks.map(function(k){var r=W[k];run+=r.tot;return '<tr><td>'+fmtD(k)+'</td>'+parts.filter(function(p){return !REF[p.key]}).map(function(p){var v=r[p.key];return '<td class="n">'+(v==null?'<span class="o">–</span>':'<span class="'+cl(v)+'">'+uu(v)+'</span>')+'</td>'}).join("")+'<td class="n"><b class="'+cl(r.tot)+'">'+uu(r.tot)+'</b></td><td class="n rate"><b class="'+cl(run)+'">'+uu(run)+'</b></td>'+parts.filter(function(p){return REF[p.key]}).map(function(p){var v=r[p.key];return '<td class="n rref">'+(v==null?'<span class="o">–</span>':'<span class="'+cl(v)+'">'+uu(v)+'</span>')+'</td>'}).join("")+'</tr>'}).join("")+'</tbody></table></div>';
   h+='<p class="note">The total counts the model-backed bets, settled at the stored price before tip, best price across books: one unit on each Best play for threes, rebounds and assists, one unit split across each Ladder watch ladder as suggested, one unit on each first basket shooter picked in a 4-star game (games at fewer stars are left out), one unit on each of the night\'s Top 5 first basket confidences not already a 4-star pick (a player on both lists counts once, one unit; the full Top 5 record is in its own table further down), and '+FTP.u+'u on each first team basket pick. Method picks ('+MFP.u+'u each) and parlay ideas (one unit each) are research reference points: their records are shown, dimmed, but they are not in the total, the week totals or the running line. '+(S.win?'Counts the betting window only (switch to All dates below to count everything). ':'Counts every date of the season. ')+'Weeks run Monday to Sunday. Each part has its full record further down this page.</p></section>';
   return h}
-function vTracker(){S.bookOff=1;try{vTracker2();try{view.insertAdjacentHTML("beforeend",tbTrackHtml())}catch(e){}}finally{S.bookOff=0}}
+function vTracker(){S.bookOff=1;try{vTracker2();try{view.insertAdjacentHTML("beforeend",tbTrackHtml())}catch(e){}try{view.insertAdjacentHTML("beforeend",taHtml())}catch(e){}}finally{S.bookOff=0}}
 function vTracker2(){
   var today=todayET(),sy=+today.slice(0,4)-(+today.slice(5,7)>=9?0:1),lab=function(y){return y+"-"+String(y+1).slice(2)};
   var cur=trackGames(sy),shown=S.trkConf?cur.filter(function(x){return x.conf}):cur,prev=trackGames(sy-1,true);
