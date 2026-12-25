@@ -130,6 +130,9 @@ def load_injuries():
 ESPN_TEAMS = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams"
 
 
+ROSTER_HT = {}   # Dec 24: each rostered player's height in inches from the same ESPN roster call, {"D. Bane": 77}; used by the tip study
+
+
 def load_rosters(cache="pbp_cache", every=120):
     """Every team's current roster from ESPN, {TEAM: ["D. Bane", ...]}, so a player who changed teams is listed with his new
     team from the first day, long before lineups post. Kept in the play-by-play cache and refreshed every two hours."""
@@ -137,13 +140,14 @@ def load_rosters(cache="pbp_cache", every=120):
     try:
         with open(path, encoding="utf-8") as f:
             old = json.load(f)
-        if (datetime.now(timezone.utc) - datetime.fromisoformat(old["at"])).total_seconds() < every * 60:
+        if (datetime.now(timezone.utc) - datetime.fromisoformat(old["at"])).total_seconds() < every * 60 and old.get("h"):
+            ROSTER_HT.update(old.get("h") or {})
             return old["r"]
     except Exception:
         old = None
     try:
         teams = json.loads(get(ESPN_TEAMS))["sports"][0]["leagues"][0]["teams"]
-        out = {}
+        out, hts = {}, {}
         for t in teams:
             tm = t.get("team") or {}
             ab = ESPN_ABBR.get(tm.get("abbreviation"), tm.get("abbreviation"))
@@ -155,15 +159,22 @@ def load_rosters(cache="pbp_cache", every=120):
             if ath and isinstance(ath[0], dict) and "items" in ath[0]:  # grouped by position in some sports
                 ath = [x for grp in ath for x in grp.get("items") or []]
             names = [a.get("shortName") or a.get("displayName") for a in ath if a.get("shortName") or a.get("displayName")]
+            for a in ath:
+                nm, h = a.get("shortName") or a.get("displayName"), a.get("height")
+                if nm and isinstance(h, (int, float)) and 60 <= h <= 96:
+                    hts[nm] = int(round(h))
             if ab and names:
                 out[ab] = names
         if len(out) >= 25:
             os.makedirs(cache, exist_ok=True)
             with open(path, "w", encoding="utf-8") as f:
-                json.dump({"at": datetime.now(timezone.utc).isoformat(), "r": out}, f)
+                json.dump({"at": datetime.now(timezone.utc).isoformat(), "r": out, "h": hts}, f)
+            ROSTER_HT.update(hts)
             return out
     except Exception as e:
         print(f"rosters unavailable: {e}", file=sys.stderr)
+    if old:
+        ROSTER_HT.update(old.get("h") or {})
     return old["r"] if old else None
 
 
@@ -1435,6 +1446,11 @@ def make(source, season, prev=False, html=None):
         rost = load_rosters()
         if rost:
             out["rost"] = rost
+        # heights build up over the season: anyone seen on a roster keeps his height even after he leaves it
+        ht = dict((old or {}).get("ht") or {})
+        ht.update(ROSTER_HT)
+        if ht:
+            out["ht"] = ht
         DIAG.append(f"ESPN rosters: {len(rost or {})} teams")
         try:
             apply_bm(sched, players, games, rost)
