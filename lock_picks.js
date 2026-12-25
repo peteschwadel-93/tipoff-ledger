@@ -320,6 +320,24 @@ if (ms.length) {
     if (wrote) console.log("props archive: " + wrote + " game" + (wrote === 1 ? "" : "s") + " added");
   } catch (e) { console.error("props archive: " + e.message); }
 })();
+/* Dec 24: results for the archive. Once a game is final, its box score (every player: id, threes tried, made, minutes x10,
+   rebounds, assists, points), its starters, the tip and the first basket are saved next to its prop file as
+   props/<date>/<away>-<home>.res.json, once. With the prop files this is everything a later review needs to grade past nights
+   without the dashboard file. The first run saves every final game of the season still in the page. */
+(function archiveResults() {
+  try {
+    let wrote = 0; const sy = +day.slice(0, 4) - (+day.slice(5, 7) >= 9 ? 0 : 1);
+    (D.games || []).forEach(g => {
+      if (!g.b3 || g.lv || g.s !== sy || g.d >= day) return;
+      const path = "props/" + g.d + "/" + g.a + "-" + g.h + ".res.json";
+      if (fs.existsSync(path)) return;
+      fs.mkdirSync("props/" + g.d, { recursive: true });
+      fs.writeFileSync(path, JSON.stringify({ game: g.d + "|" + g.a + "|" + g.h, id: g.id, saved: stamp, b3: g.b3, st: g.st || null, tip: g.tip || null, fb: g.fb || null, fp: g.fp || null, sc: g.sc || null, po: g.po || 0 }));
+      wrote++;
+    });
+    if (wrote) console.log("results archive: " + wrote + " game" + (wrote === 1 ? "" : "s") + " added");
+  } catch (e) { console.error("results archive: " + e.message); }
+})();
 /* Dec 24: the props scorecard. Once a game has tipped, every player's Over/Under main line in each stat is saved as the model
    and market had it at tip: [player, line, model's Over chance, market's Over chance, market's Under chance, Over price, Under price].
    Saved under the night's "sc", once per game, and kept for the season (unlike the game numbers, which go after ten days), so the
