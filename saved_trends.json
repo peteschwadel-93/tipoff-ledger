@@ -1,0 +1,98 @@
+[
+ {
+  "id": "umy2gdmb2",
+  "nm": "Assists Unders: His team Underdog by 12+, Role Starter",
+  "desc": "Assists Unders · His team Underdog by 12+ · Role Starter",
+  "tt": {
+   "sk": "as",
+   "side": "u",
+   "l5": "",
+   "l10": "",
+   "mu": "",
+   "pmin": "",
+   "pmax": "",
+   "ven": "",
+   "rest": "",
+   "min": "",
+   "avg": "",
+   "spr": "d12",
+   "role": "st",
+   "mkt": "",
+   "bk": "",
+   "tot": ""
+  },
+  "at": "2026-12-24"
+ },
+ {
+  "id": "umy2gjcuq",
+  "nm": "Rebounds Unders: Role Bench, Game total 240 or more",
+  "desc": "Rebounds Unders · Role Bench · Game total 240 or more",
+  "tt": {
+   "sk": "rb",
+   "side": "u",
+   "l5": "",
+   "l10": "",
+   "mu": "",
+   "pmin": "",
+   "pmax": "",
+   "ven": "",
+   "rest": "",
+   "min": "",
+   "avg": "",
+   "spr": "",
+   "role": "bn",
+   "mkt": "",
+   "bk": "",
+   "tot": "240"
+  },
+  "at": "2026-12-24"
+ },
+ {
+  "id": "umy2goh1p",
+  "nm": "Points Unders: Minutes Up 3+ a night, His team Underdog by 8+, Role Bench",
+  "desc": "Points Unders · Minutes Up 3+ a night · His team Underdog by 8+ · Role Bench",
+  "tt": {
+   "sk": "pt",
+   "side": "u",
+   "l5": "",
+   "l10": "",
+   "mu": "",
+   "pmin": "",
+   "pmax": "",
+   "ven": "",
+   "rest": "",
+   "min": "up",
+   "avg": "",
+   "spr": "d8",
+   "role": "bn",
+   "mkt": "",
+   "bk": "",
+   "tot": ""
+  },
+  "at": "2026-12-24"
+ },
+ {
+  "id": "umy3g2ddz",
+  "nm": "Threes Unders: Venue Home, His team Underdog by 12+, Role Starter",
+  "desc": "Threes Unders · Venue Home · His team Underdog by 12+ · Role Starter",
+  "tt": {
+   "sk": "t3",
+   "side": "u",
+   "l5": "",
+   "l10": "",
+   "mu": "",
+   "pmin": "",
+   "pmax": "",
+   "ven": "h",
+   "rest": "",
+   "min": "",
+   "avg": "",
+   "spr": "d12",
+   "role": "st",
+   "mkt": "",
+   "bk": "",
+   "tot": ""
+  },
+  "at": "2026-12-25"
+ }
+]
