@@ -684,6 +684,13 @@ def build(df):
             seen.add(r.personId)
             if not (r.actionType == "substitution" and r.subType == "in"):
                 starters[r.teamTricode].append(int(r.personId))
+        # Dec 25: the two jumpers started by definition. Early in a live game a jumper may have no other logged action yet
+        # (the jump ball lists only the winner), so he was missing and the page treated him as not starting. Added from
+        # Dec 25 on only, so no past game changes.
+        if tip and ts.strftime("%Y-%m-%d") >= "2026-12-25":
+            for p_, t_ in ((tip.get("w"), tip.get("wt")), (tip.get("l"), tip.get("lt"))):
+                if p_ and t_ in starters and p_ not in starters[t_]:
+                    starters[t_].insert(0, int(p_))
 
         # --- first attempts per team, in game order: field goals and free-throw trips.
         # entry: [player, pts (1 = free throws), made, distance, shot type, seconds elapsed,

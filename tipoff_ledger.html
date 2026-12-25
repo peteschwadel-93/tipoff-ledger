@@ -1052,7 +1052,8 @@ function ctxOf(m){ // what is known about availability: live feeds for games to 
   var lu=null;if(m.g.st&&(m.g.st[m.h]||[]).length&&(m.g.st[m.a]||[]).length){lu={};[m.h,m.a].forEach(function(t){lu[t]={st:m.g.st[t].map(function(p){return[p,D.players[p]||""]}),out:[]}})}
   var f=m.simLu?null:(D.flags||{})[m.g.d+"|"+m.a+"|"+m.h],inj={};
   if(f){Object.keys(f.inj||{}).forEach(function(t){inj[t]=f.inj[t].map(function(x){return{n:x[0],st:x[1],ty:x[2],c:""}})});
-    if(lu&&f.lu)Object.keys(f.lu).forEach(function(t){if(lu[t])lu[t].out=f.lu[t].out||[]});if(!lu)lu=f.lu||null}
+    if(lu&&f.lu)Object.keys(f.lu).forEach(function(t){if(lu[t])lu[t].out=f.lu[t].out||[]});if(!lu)lu=f.lu||null;
+    if(lu&&m.g.lv&&f.lu)[m.h,m.a].forEach(function(t){var u=f.lu[t];if(lu[t]&&lu[t].st.length<5&&u&&u.st&&u.st.length>=5)lu[t]={st:u.st.slice(),out:u.out||[]}})}
   if(!f&&!lu)return null;
   return{inj:inj,lu:lu,past:true,actual:!!lu}}
 function injOf(c,t,p){var l=c.inj[t]||[],n=normName(D.players[p]);if(!n)return null;for(var i=0;i<l.length;i++)if(normName(l[i].n)===n)return l[i];return null}
