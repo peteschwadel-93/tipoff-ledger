@@ -1453,6 +1453,14 @@ def make(source, season, prev=False, html=None):
         rost = load_rosters()
         if rost:
             out["rost"] = rost
+        # trends saved in the page's Trend tester and uploaded as saved_trends.json show on every device
+        try:
+            with open("saved_trends.json", encoding="utf-8") as f:
+                sv = json.load(f)
+            if isinstance(sv, list) and sv:
+                out["saved"] = [{k: u.get(k) for k in ("id", "nm", "desc", "tt", "at")} for u in sv if isinstance(u, dict) and isinstance(u.get("tt"), dict)][:200]
+        except (OSError, ValueError):
+            pass
         # heights build up over the season: anyone seen on a roster keeps his height even after he leaves it
         ht = dict((old or {}).get("ht") or {})
         ht.update(ROSTER_HT)
