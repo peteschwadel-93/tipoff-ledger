@@ -9,6 +9,10 @@ on:
         description: "Accept changes to past results from the uploaded page"
         type: boolean
         default: false
+      backfill_points:
+        description: "One time: fill this season's past points lines (about 4,500 Odds API credits)"
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -54,6 +58,16 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: python build_data.py --source nba --html tipoff_ledger.html --out data.json
+
+      # One-time points backfill (Run workflow with "fill this season's past points lines" ticked). Writes into odds.json,
+      # which the next refresh puts into the page. Stops before the key drops under 4,000 credits; safe to run again.
+      - name: Backfill points lines
+        if: steps.build.outcome == 'success' && github.event.inputs.backfill_points == 'true'
+        continue-on-error: true
+        timeout-minutes: 60
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python build_data.py --backfill-points --reserve 4000 --html tipoff_ledger.html
 
       # Safety net for page uploads (check_page.js). When the page code is new, the old and new code are both run on tonight's
       # data and every past result is compared (4-star first basket, Top 5, first team basket, the Tracker's games, every prop
