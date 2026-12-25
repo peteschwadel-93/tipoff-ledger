@@ -1115,6 +1115,19 @@ def remember_odds(sched, old):
             store.update(json.load(f))
     except Exception:
         pass
+    # Dec 25: until today the slate's game-line call also rewrote games already being played with their in-game spread and
+    # total (301 of 411 games by Dec 18). pretip_lines.json holds each game's last spread and total from before its tip,
+    # recovered from the repo history; they are put back on every run.
+    try:
+        with open("pretip_lines.json", encoding="utf-8") as f:
+            for k, v in (json.load(f) or {}).items():
+                if k in store and isinstance(v, list) and len(v) == 2:
+                    if v[0] is not None:
+                        store[k]["sp"] = v[0]
+                    if v[1] is not None:
+                        store[k]["tot"] = v[1]
+    except (OSError, ValueError):
+        pass
     key = os.environ.get("ODDS_API_KEY", "").strip()
     if not key:
         return {k: v for k, v in store.items() if not k.startswith("_")}
@@ -1254,8 +1267,11 @@ def remember_odds(sched, old):
                 if not a or not h:
                     continue
                 try:
-                    d = datetime.fromisoformat(e["commence_time"].replace("Z", "+00:00")).astimezone(ET).strftime("%Y-%m-%d")
+                    ct = datetime.fromisoformat(e["commence_time"].replace("Z", "+00:00"))
+                    d = ct.astimezone(ET).strftime("%Y-%m-%d")
                 except Exception:
+                    continue
+                if ct <= now:   # already under way: its lines are in-game now, so the pre-tip ones stay
                     continue
                 sps, tots = [], []
                 for bk in e.get("bookmakers") or []:
