@@ -373,6 +373,27 @@ if (ms.length) {
     if (wrote) console.log("props scorecard: " + wrote + " game" + (wrote === 1 ? "" : "s") + " saved");
   } catch (e) { S.lockOff = 1; console.error("props scorecard: " + e.message); }
 })();
+/* Dec 25: the Trends page's Trend board. When a game tips, its board lines are saved under the night's "tb", once per game:
+   [player, stat, line, 1 = Over / 0 = Under, best price, book, paying trends matched, which ones, the average price they got].
+   The page's Tracker grades them on the box score. Starts on the board's first night (TB_FROM in the page). */
+(function lockBoard() {
+  try {
+    if (!api.tbRows || !api.TB_FROM || day < api.TB_FROM) return;
+    const lo = S.lockOff; S.lockOff = 1;
+    const games = api.t3Day(day).ms || [], r = store[day] || (store[day] = {}), tb = r.tb || {};
+    const todo = games.filter(m => started(m) && !tb[day + "|" + m.a + "|" + m.h]);
+    if (todo.length) {
+      const L = api.tbRows(day), r3 = x => x == null ? null : Math.round(x * 1000) / 1000;
+      todo.forEach(m => {
+        const k = day + "|" + m.a + "|" + m.h;
+        tb[k] = { at: stamp, l: L.filter(e => e.x.m.a === m.a && e.x.m.h === m.h).map(e => [e.x.p, e.x.sk, e.x.line, e.side, e.pr, e.side ? e.x.bo : e.x.bu, e.P.length, e.P.map(pp => pp.rule.id + ":" + pp.st).join(","), r3(e.ap)]) };
+      });
+      r.tb = tb;
+      console.log("trend board: " + todo.length + " game" + (todo.length === 1 ? "" : "s") + " saved");
+    }
+    S.lockOff = lo;
+  } catch (e) { S.lockOff = 1; console.error("trend board: " + e.message); }
+})();
 /* frozen game numbers are only needed for a little while; the picks and ladders themselves are kept for the season */
 Object.keys(store).forEach(k => { if (store[k] && Math.round((Date.parse(day) - Date.parse(k)) / 864e5) > 10) { SKS.forEach(sk => { delete store[k][api.STAT[sk].fz]; }); } });
 store = Object.fromEntries(Object.keys(store).sort().slice(-300).map(k => [k, store[k]]));
