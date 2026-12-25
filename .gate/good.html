@@ -698,6 +698,8 @@ th{letter-spacing:.07em}
 .trgs{display:inline-block;font-size:10.5px;letter-spacing:.04em;padding:0 6px;border-radius:5px;background:rgba(229,195,74,.16);color:#f2d57a;margin-left:4px;vertical-align:1px}
 .trspw{position:relative}.trsp .m{stroke:#3a3a42;stroke-width:1;vector-effect:non-scaling-stroke}
 .trax{position:relative;height:15px;font-size:10.5px;opacity:.6;margin-top:2px}.trax span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.trax span.a0{transform:none}.trax span.a1{transform:translateX(-100%)}
+.fl{font-variant-numeric:tabular-nums;opacity:.85}.fl.bad{color:#fca5a5;opacity:1;font-weight:700}
+.flb{font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap;margin-left:3px}.flb.bad{color:#fca5a5;font-weight:700}
 </style>
 
 <div class="wrap">
@@ -1175,7 +1177,7 @@ function shCards(picks,day){ // one small card per 4-star game: the favoured tea
     return '<div class="shc'+(hit?" win":fs?" lost":"")+(open?" open":"")+'" role="button" tabindex="0" data-shx="'+i+'" aria-expanded="'+(open?"true":"false")+'" title="Show or hide the full details">'+
       '<div class="shh">'+lg(r.fav)+'<b>'+r.fav+'</b><span class="o">'+(r.fav===m.h?"vs ":"@ ")+opp+'</span>'+(g&&g.tip?'<span class="tag '+(won?"w":"l")+'">TIP '+(won?"WON":"LOST")+'</span>':'<span class="o shm">'+r.abs+'%</span>')+'</div>'+
       top.map(function(s){var pr=r.od&&priceOf(r.od,s.p),h=fs&&fs[0]===s.p,o=pr?bx('<b class="px">'+fmtP(pr[1])+'</b>',s.p,m.g?m.g.d:m.d,r.fav,opp,r.fav===m.h,"fb",0,pr[1],pr[2],pr[3]):'<span class="o">–</span>';
-        return '<div class="shr'+(h?" hit":"")+'"><span>'+(s.p&&D.players[s.p]?nm(s.p):esc(s.name))+'</span><span>'+o+'</span></div>'}).join("")+
+        return '<div class="shr'+(h?" hit":"")+'"><span>'+(s.p&&D.players[s.p]?nm(s.p):esc(s.name))+'</span><span>'+o+(fs?'':'@@FL'+s.p+'|'+(pr?pr[1]:'')+'@@')+'</span></div>'}).join("")+
       '<div class="shf">'+(open?"Hide details ▴":"Details ▾")+'</div></div>'}).join("")}
 function vPicks(){
   var all=D.games,sched=D.sched||[],today=todayET(),sd={},pd={},IX=pickIndex();
@@ -1341,7 +1343,7 @@ function vPicks(){
     function t5Row(s,i){var e=s.e,m=s.r.m,R=t5Res(s),pr=s.price,pay=pr!=null?payOf(pr):null,cg=chgTag(m,s.t);
       var st=R.fs?(R.hit?'<span class="tag w">WIN'+(pay?' +'+(pay-1).toFixed(1)+'U':'')+'</span>':'<span class="tag l">MISS</span>'):R.g&&R.g.lv?'<span class="tag q">LIVE</span>':R.g?'<span class="tag t5" title="His game has tipped, so his place is set.">SET</span>':'<span class="tag q" title="Can still move until his game tips.">OPEN'+(m.t?' · '+esc(String(m.t).replace(/ ET$/,"")):'')+'</span>';
       return '<div class="brow'+(R.fs?(R.hit?" win":" lost"):"")+'"><span class="bn">'+(i+1)+'</span>'+lg(s.t)+'<span class="bw"><b>'+nm(e.x.p)+'</b><span class="o">'+m.a+' @ '+m.h+(cg?' '+cg:'')+'</span></span>'+
-        '<span class="bc">'+(e.p*100).toFixed(1)+'%</span><span class="bp">'+(pr!=null?bx('<b class="px">'+fmtP(pr)+'</b>',e.x.p,m.g?m.g.d:m.d,s.t,s.t===m.h?m.a:m.h,s.t===m.h,"fb",0,pr,s.book,s.all,1)+' <span class="o">'+esc(s.book||"")+'</span>':'<span class="o">no price</span>')+'</span><span class="bs">'+st+'</span></div>'}
+        '<span class="bc">'+(e.p*100).toFixed(1)+'%</span><span class="bp">'+(pr!=null?bx('<b class="px">'+fmtP(pr)+'</b>',e.x.p,m.g?m.g.d:m.d,s.t,s.t===m.h?m.a:m.h,s.t===m.h,"fb",0,pr,s.book,s.all,1)+' <span class="o">'+esc(s.book||"")+'</span>':'<span class="o">no price</span>')+(R.fs?'':' '+flTag(e.p,FL_FB,pr))+'</span><span class="bs">'+st+'</span></div>'}
     var t5Rows=TOP.map(t5Row).join("");
     var rows=T10.map(slRow).join("");
     t5H='<section class="panel"><div class="phead"><h2>Top 5 first basket</h2><span class="nightly">'+(tN?nightTag(tU,tH+' of '+tN+' hit','One unit on each at the price shown.'):'')+'<span class="tag">1u each</span></span></div>'+
@@ -1377,7 +1379,8 @@ function vPicks(){
   var real=view&&view.id==="view",bt=real?btCached():null;
   if(real&&!bt)setTimeout(function(){if(S.tab!=="picks"||!$("seasonTile"))return;var v=basketTotals(),el=$("seasonTile");if(el)el.outerHTML=seasonTileHtml(v)},40);
   var hero=real?'<div class="bhero">'+seasonTileHtml(bt)+tonightTile(picks,day)+'</div>':"";
-  view.innerHTML='<div class="picks bento">'+hd+hero+round+'<div class="bpair">'+t5H+ftPicksHtml(day,1)+'</div>'+confTbl+ftHtml(day)+mfHtml(day)+(cards||others?'<h2 class="secth">Matchups <small>4-star games first · every game below the rating follows</small></h2>':'')+cards+other+others+'</div>';
+  var CHM={};((S._conf&&S._conf.day===day&&S._conf.list)||[]).forEach(function(q){CHM[q.e.x.p]=q.e.p});
+  view.innerHTML=('<div class="picks bento">'+hd+hero+round+'<div class="bpair">'+t5H+ftPicksHtml(day,1)+'</div>'+confTbl+ftHtml(day)+mfHtml(day)+(cards||others?'<h2 class="secth">Matchups <small>4-star games first · every game below the rating follows</small></h2>':'')+cards+other+others+'</div>').replace(/@@FL(\d+)\|(-?\d*)@@/g,function(_,p,pr){return ' '+flTag(CHM[p],FL_FB,pr===""?null:+pr)});
 }
 /* ---- daily lineups: posted starters when the NBA has them, otherwise the likeliest five from recent games ---- */
 var POS_RANK={PG:1,G:1.5,SG:2,GF:2.5,SF:3,F:3.5,PF:4,FC:4.5,C:5};
@@ -1481,6 +1484,21 @@ function mbOn(day){return SC().mb!=null&&(day||S.day||"")>=MB_FROM}
 function pkChance(x,C,day){if(!x.rg&&C.mb!=null&&day>=MB_FROM){var c=function(p){return Math.min(.9999,Math.max(.0001,p))},L=function(p){p=c(p);return Math.log(p/(1-p))},z=L(x.mk)+C.mb*(L(x.pm)-L(x.mk));return 1/(1+Math.exp(-z))}
   var w=C.mw!=null?C.mw:.5;return w*x.pm+(1-w)*x.mk}
 function blendTxt(day){return mbOn(day)?"the market\'s chance moved toward the model by "+Math.round(SC().mb*100)+"% of the gap between them (in log-odds)":(SC().mw===.5||SC().mw==null?"half and half":Math.round(SC().mw*100)+"% model, "+Math.round(100-SC().mw*100)+"% market")}
+/* Dec 24: Best plays skip Overs (main lines) for a starter whose team is an underdog by 8 or more. On the rebuilt history it removed
+   9 plays that lost 4.6u and lifted the Best plays in both halves of the season (the deep dive: starters on big underdogs' Overs went
+   -12.5% across all lines, because they get pulled in blowouts). From Dec 25 only, so earlier nights stay as they were. */
+var VETO_FROM="2026-12-25";
+function bpVeto(day,m,row,pr){if(day<VETO_FROM||!pr||!pr.st)return false;var og=(D.odds||{})[day+"|"+m.a+"|"+m.h]||{};if(og.sp==null)return false;var ts=row.t===m.h?og.sp:-og.sp;return ts>=8}
+/* Dec 24: "bet at X or longer", the shortest price a pick is still worth taking at. First basket and first team basket floors are the
+   fair price at the chance these picks have actually hit at: 4-star and Top 5 picks hit about 1.25 times the page's chance this season
+   (16.8% against 13.6%, and 18.3% against 14.5%), first team basket picks about 0.8 times it (17.1% against 21.4%). Graded on the
+   season, picks priced at or above these floors made +35u (4-star), +66u (Top 5) and +37u (first team basket); those below them made
+   -0.6u, -1.3u and -9.8u. Prop Best plays keep their own rule: plus money and 3 points over break-even. */
+function amOf(pay){if(!(pay>1))return null;var a=pay>=2?Math.round((pay-1)*100):-Math.round(100/(pay-1));return a}
+var FL_FB=1.25,FL_FTB=.8;
+function flTag(ch,mult,price){if(ch==null)return "";var q=ch*mult;if(!(q>0&&q<.97))return "";var f=amOf(1/q);if(f==null)return "";var bad=price!=null&&price<f;
+  return '<span class="flb'+(bad?' bad':'')+'" title="Bet at '+fmtP(f)+' or longer: the fair price at the rate these picks have actually hit'+(bad?'. The current price is shorter.':'')+'">≥'+fmtP(f)+'</span>'}
+function floorOf(x){if(x.ch==null||x.code==="par")return null;var pr=/^[RAP]?[our]$/.test(x.code),q=x.code==="fb"?x.ch*FL_FB:x.code==="ftb"?x.ch*FL_FTB:pr?x.ch-.03:null;if(!(q>0&&q<.97))return null;var a=amOf(1/q);if(a==null)return null;if(pr&&a<100)a=100;return a}
 function CNT(){return SK!=="t3"}
 function SP(){return SC().P||RB}
 var PSK=["t3","rb","as","pt"]; /* the prop stats; points joined Dec 24 */
@@ -1701,7 +1719,7 @@ function t3Day0(day,raw){var all=D.games,sched=D.sched||[],C=SC(),LK=lkOf(day),P
           row.chk=cand.some(function(x){return !x.rg&&x.gap>.12});row.best=row.chk?null:cand.filter(function(x){return x.ev>0&&x.gap<=.12})[0]||null;
           // a Best play: plus money, at least 3 points above break-even, a real chance, the model near the market, and a shooter with volume
           var hold=function(x){return STK[p+"|"+x.lab]&&x.p-1/x.pay>=PK_HOLD&&x.p>=PK_HMIN},NBP=day>=BP_MAIN,
-            pl=cand.filter(function(x){if(NBP){if(x.rg||!/^(Over|Under) /.test(x.lab)||x.gap>.12)return false;var e=x.p-1/x.pay;return e>=PK_MAIN||(STK[p+"|"+x.lab]&&e>=PK_MHOLD)}
+            pl=cand.filter(function(x){if(x.over&&!x.rg&&bpVeto(day,m,row,pr))return false;if(NBP){if(x.rg||!/^(Over|Under) /.test(x.lab)||x.gap>.12)return false;var e=x.p-1/x.pay;return e>=PK_MAIN||(STK[p+"|"+x.lab]&&e>=PK_MHOLD)}
               return x.price>=100&&x.gap<=.12&&((x.p-1/x.pay>=PK_IN&&x.p>=PK_MIN)||hold(x))})[0];if(pl&&row.chk)pl=null;if(pl&&pl.over&&pr.st&&(blowRisk(m)||0)>=GL.skip)pl=null;if(pl&&pr.att>=C.volMin)plays.push(pl)}
         row.lad=row.chk||(pr.st&&(blowRisk(m)||0)>=GL.skip)?null:t3LadderOf(row);
         rows.push(row)})})});
@@ -2656,7 +2674,7 @@ function ftCard(r,i){var m=r.m,pos=posOf(r.p),vl=r.vs>=12?4:r.vs>=8?3:r.vs>=4?2:
 function ftRow(r,i,day){var m=r.m,cg=chgTag(m,r.t);
   var st=r.res===1?'<span class="tag w">WIN +'+(ftU(day)*(r.pay-1)).toFixed(1)+'U</span>':r.res===0?'<span class="tag l">MISS</span>':r.res==="dnp"?'<span class="tag">VOID</span>':r.res==="unknown"?'<span class="tag">SETTLE BY HAND</span>':m.g&&m.g.lv?'<span class="tag q">LIVE</span>':t3Started(m)?'<span class="tag" title="Fixed when this game tipped off.">LOCKED</span>':'<span class="tag q" title="This pick can still change until its game tips off.">OPEN'+(m.t?' · '+esc(String(m.t).replace(/ ET$/,"")):'')+'</span>';
   return '<div class="brow'+(r.res===1?" win":r.res===0?" lost":"")+'"><span class="bn">'+(i+1)+'</span>'+lg(r.t)+'<span class="bw"><b>'+nm(r.p)+'</b><span class="o">'+m.a+' @ '+m.h+(cg?' '+cg:'')+'</span></span>'+
-    '<span class="bc"><span class="tag w">+'+Math.round(r.ev*100)+'%</span></span><span class="bp">'+bx('<b class="px">'+fmtP(r.price)+'</b>',r.p,m.g?m.g.d:m.d,r.t,r.opp,r.t===m.h,"ftb",0,r.price,r.book,r.all)+' <span class="o">'+esc(r.book)+'</span></span><span class="bs">'+st+'</span></div>'}
+    '<span class="bc"><span class="tag w">+'+Math.round(r.ev*100)+'%</span></span><span class="bp">'+bx('<b class="px">'+fmtP(r.price)+'</b>',r.p,m.g?m.g.d:m.d,r.t,r.opp,r.t===m.h,"ftb",0,r.price,r.book,r.all)+' <span class="o">'+esc(r.book)+'</span>'+(r.res===1||r.res===0?'':' '+flTag(r.p2,FL_FTB,r.price))+'</span><span class="bs">'+st+'</span></div>'}
 function ftPicksHtml(day,rowsOnly){var F=ftPicks(day),priced=ftDay(day).some(function(r){return r.price!=null});if(!priced&&!F.top.length)return "";
   function clock(s){try{return new Date(s).toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"})}catch(_){return ""}}
   var nD=0,nH=0,u=0;F.top.forEach(function(r){if(r.res===1||r.res===0){nD++;if(r.res){nH++;u+=ftU(day)*(r.pay-1)}else u-=ftU(day)}});
@@ -3027,6 +3045,8 @@ function bstPool(day,book){var out=[],LG=null;
   pzIdeas(day).forEach(function(z,i){if(z.book!==book||z.win!=null)return;out.push({kind:"parlay",mk:"Parlay idea",p:0,t:"",opp:"",m:{a:"",h:""},bet:z.legs.map(function(l){return (D.players[l.p]||"")+" "+pzLegTxt(l)}).join(" + "),code:"par",pz:i,price:z.price,ch:z.P})});
   var B=(S.bst.pct||0)/100;out.forEach(function(x){var pay=payOf(x.price);x.ev0=x.ch*pay-1;x.bpay=1+(pay-1)*(1+B);x.ev=x.ch*x.bpay-1;x.bprice=payToAm(x.bpay)});
   return out.filter(function(x){return S.bst.kind==="all"||x.kind===(S.bst.kind==="par"?"parlay":"single")}).sort(function(a,b){return b.ev-a.ev})}
+function tnCopy(day){var L=tnItems(day);if(!L.length)return;var t=["Tip\tMarket\tPlayer\tTeam\tBet\tBook\tPrice\tBet at\tChance\tStake"].concat(L.map(function(x){var f=floorOf(x);return [(x.m.t||"").replace(/ ET$/,""),x.mk,x.p?(D.players[x.p]||""):"Parlay",x.t||"",x.bet,x.book||"",x.price==null?"":fmtP(x.price),f==null?"":fmtP(f),x.ch==null?"":(x.ch*100).toFixed(1)+"%",(+(+x.u).toFixed(2))+"u"].join("\t")})).join("\n");
+  try{navigator.clipboard.writeText(t).then(function(){toast("Copied "+L.length+" picks: paste into your sheet")},function(){toast("Copy did not work in this browser")})}catch(e){toast("Copy did not work in this browser")}}
 function vTonight(){TNC=null;
   var today=todayET(),sd={};(D.sched||[]).forEach(function(x){if(x.d>=today)sd[x.d]=1});var up=Object.keys(sd).sort(),past=[...new Set(D.games.map(function(g){return g.d}))].sort().reverse().filter(function(d){return !sd[d]}),days=up.concat(past);
   if(days.indexOf(S.day)<0)S.day=up.length?up[0]:days[0];var day=S.day;S._days=days.slice().sort().reverse();
@@ -3034,7 +3054,7 @@ function vTonight(){TNC=null;
   var opts=days.slice(0,40).map(function(d){return '<option value="'+d+'"'+(d===day?' selected':'')+'>'+fmtD(d)+', '+d.slice(0,4)+(d===today?' · today':'')+'</option>'}).join("");
   var rows=L.map(function(x){var m=x.m,live=m.g&&m.g.lv,tip=m.g&&m.g.t?"tipped "+m.g.t:m.t||"";
     var price=x.price==null?'<span class="o">no price</span>':(x.code==="par"?'<b>'+fmtP(x.price)+'</b> <span class="o">'+esc(x.book)+'</span>':bx('<b>'+fmtP(x.price)+'</b>',x.p,m.g?m.g.d:m.d||day,x.t,x.opp,x.t===m.h,x.code,x.k,x.price,x.book,x.all,x.u)+' <span class="o">'+esc(x.book||"")+'</span>');
-    return '<tr'+(x.res===1?' class="bwon"':'')+'><td class="o">'+esc(tip.replace(/ ET$/,""))+'</td><td><span class="tag">'+x.tag+'</span>'+(x.tag==='1B'&&x.t5?' <span class="tag t5" title="Also #'+x.t5+' in tonight\'s Top 5: one bet, one unit">T5</span>':'')+'</td><td>'+(x.p?nm(x.p):'<b>Parlay</b>')+(x.t?' <span class="o">'+x.t+(m.a?' · '+m.a+' @ '+m.h:'')+'</span>':'')+'</td><td>'+esc(x.bet)+(/^[RAP]?[or]$/.test(x.code)?glTag(m,true):'')+'</td><td class="n">'+price+'</td><td class="n">'+(x.ch!=null?(x.ch*100).toFixed(1)+'%':'–')+'</td><td class="n">'+(x.ev!=null?'<span class="tag '+(x.ev>0?"w":"")+'">'+(x.ev>0?"+":"")+Math.round(x.ev*100)+'%</span>':'–')+'</td><td class="n">'+(+(+x.u).toFixed(2))+'u</td>'+
+    return '<tr'+(x.res===1?' class="bwon"':'')+'><td class="o">'+esc(tip.replace(/ ET$/,""))+'</td><td><span class="tag">'+x.tag+'</span>'+(x.tag==='1B'&&x.t5?' <span class="tag t5" title="Also #'+x.t5+' in tonight\'s Top 5: one bet, one unit">T5</span>':'')+'</td><td>'+(x.p?nm(x.p):'<b>Parlay</b>')+(x.t?' <span class="o">'+x.t+(m.a?' · '+m.a+' @ '+m.h:'')+'</span>':'')+'</td><td>'+esc(x.bet)+(/^[RAP]?[or]$/.test(x.code)?glTag(m,true):'')+'</td><td class="n">'+price+'</td><td class="n">'+(function(){var f=floorOf(x);if(f==null)return '<span class="o">–</span>';var ok=x.price==null||x.price>=f;return '<span class="'+(ok?'fl':'fl bad')+'" title="'+(ok?'The price can drift to here and the pick still holds':'The best price is below the floor: the pick no longer clears its own rule at this price')+'">'+fmtP(f)+(ok?'':' ✕')+'</span>'})()+'</td><td class="n">'+(x.ch!=null?(x.ch*100).toFixed(1)+'%':'–')+'</td><td class="n">'+(x.ev!=null?'<span class="tag '+(x.ev>0?"w":"")+'">'+(x.ev>0?"+":"")+Math.round(x.ev*100)+'%</span>':'–')+'</td><td class="n">'+(+(+x.u).toFixed(2))+'u</td>'+
       '<td>'+(x.res===1?'<span class="tag w">WON</span>':x.res===0?'<span class="tag l">LOST</span>':live?'<span class="tag q">LIVE</span>':'')+(x.mine?' <span class="tag w" title="Already in My bets">IN MY BETS ✓</span>':x.res==null&&x.price!=null?(x.code==="par"?' <button class="btn2 sm pzadd" data-pz="'+x.pz+'">+ Add</button>':' <span class="o" style="font-size:12px">click the price to add</span>'):'')+'</td></tr>'}).join("");
   var books=booksOn(day),bk=S.bst.book&&books.indexOf(S.bst.book)>=0?S.bst.book:books[0]||"",B=S.bst.pct||0,P=bk&&B?bstPool(day,bk).slice(0,15):[];
   var boost='<section class="panel"><div class="phead"><h2>Boost optimizer</h2><span class="tag">which bet a profit boost is worth most on</span></div>'+
@@ -3045,9 +3065,9 @@ function vTonight(){TNC=null;
     (!bk?'<p class="empty">No prices on record for this night yet.</p>':!B?'<p class="empty">Enter a boost to rank tonight’s bets.</p>':P.length?'<div class="tw"><table><thead><tr><th>#</th><th>Bet</th><th>Market</th><th class="n">Price</th><th class="n">Boosted</th><th class="n">Chance</th><th class="n">Edge before</th><th class="n rate">Edge with boost</th>'+(S.bst.max?'<th class="n">Expected profit at $'+S.bst.max+'</th>':'')+'</tr></thead><tbody>'+
       P.map(function(x,i){var m=x.m;return '<tr><td class="o">'+(i+1)+'</td><td>'+(x.p>0?nm(x.p)+' ':'')+esc(x.bet)+(m.a?' <span class="o">'+m.a+' @ '+m.h+'</span>':'')+'</td><td>'+esc(x.mk)+'</td><td class="n">'+(x.code==="par"?fmtP(x.price):bx(fmtP(x.price),x.p,m.g?m.g.d:m.d||day,x.t,x.opp,x.t===m.h,x.code,x.k,x.price,bk,x.all))+'</td><td class="n"><b>'+fmtP(x.bprice)+'</b></td><td class="n">'+(x.ch*100).toFixed(1)+'%</td><td class="n"><span class="o">'+(x.ev0>0?"+":"")+Math.round(x.ev0*100)+'%</span></td><td class="n rate"><span class="tag '+(x.ev>0?"w":"")+'">'+(x.ev>0?"+":"")+Math.round(x.ev*100)+'%</span></td>'+(S.bst.max?'<td class="n">'+(x.ev>=0?'+':'−')+'$'+Math.abs(x.ev*S.bst.max).toFixed(2)+'</td>':'')+'</tr>'}).join("")+'</tbody></table></div>':'<p class="empty">Nothing priced at '+esc(bk)+' still to tip.</p>')+'</section>';
   view.innerHTML='<div class="picks"><section class="panel"><div class="phead"><h2>Tonight</h2><div class="pickers"><label class="f">Day <select id="selDay">'+opts+'</select></label></div></div>'+
-    '<div class="kv"><span><b>'+n+'</b> picks across every market</span><span><b>'+mine+'</b> in My bets</span><span><b>'+(+stake.toFixed(2))+'u</b> if you take them all at the suggested stakes</span>'+(inWin(day)?'':'<span class="tag q">OUTSIDE YOUR BETTING WINDOW</span>')+'</div>'+
-    '<p class="note">The night\'s picks in one list, grouped by bet and in tip order within each: the first-basket shooters (at your Minimum rating on the Picks page: '+(S.minLv<0?"all games":S.minLv+" star"+(S.minLv===1?"":"s")+" and up")+'), the Top 5, first team basket, then the threes, rebounds and assists Best plays. A Top 5 player who is already a first-basket shooter stays one row, marked T5 (one bet, one unit). Click a price to add it to My bets at the book you bet it at; a pick already there is marked. Suggested stakes: one unit, '+FTP.u+'u on first team basket.</p>'+
-    (n?'<div class="tw"><table id="tnTbl"><thead><tr><th>Tip</th><th>Market</th><th>Player</th><th>Bet</th><th class="n">Best price</th><th class="n">Chance</th><th class="n">Edge</th><th class="n">Stake</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="empty">No picks on this night yet: they appear as prices come in, from about eight hours before tip.</p>')+'</section>'+boost+'</div>'}
+    '<div class="kv"><span><b>'+n+'</b> picks across every market</span><span><b>'+mine+'</b> in My bets</span><span><b>'+(+stake.toFixed(2))+'u</b> if you take them all at the suggested stakes</span>'+(inWin(day)?'':'<span class="tag q">OUTSIDE YOUR BETTING WINDOW</span>')+(n?'<button class="btn2 sm" id="tnCopy">Copy the list</button>':'')+'</div>'+
+    '<p class="note">The night\'s picks in one list, grouped by bet and in tip order within each: the first-basket shooters (at your Minimum rating on the Picks page: '+(S.minLv<0?"all games":S.minLv+" star"+(S.minLv===1?"":"s")+" and up")+'), the Top 5, first team basket, then the points, threes, rebounds and assists Best plays. <b>Bet at</b> is the shortest price the pick is still worth taking at: for first basket, Top 5 and first team basket, the fair price at the rate these picks have actually hit this season (picks priced below it about broke even or lost); for props, plus money and 3 points over break-even. A price below it is marked ✕. A Top 5 player who is already a first-basket shooter stays one row, marked T5 (one bet, one unit). Click a price to add it to My bets at the book you bet it at; a pick already there is marked. Suggested stakes: one unit, '+FTP.u+'u on first team basket.</p>'+
+    (n?'<div class="tw"><table id="tnTbl"><thead><tr><th>Tip</th><th>Market</th><th>Player</th><th>Bet</th><th class="n">Best price</th><th class="n" title="Bet at this price or longer: the shortest price at which the pick still clears its rule">Bet at</th><th class="n">Chance</th><th class="n">Edge</th><th class="n">Stake</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="empty">No picks on this night yet: they appear as prices come in, from about eight hours before tip.</p>')+'</section>'+boost+'</div>'}
 
 function t5ModelLive(){ // the Top 5's live record, for the Model page
   try{var sy=Math.max.apply(null,D.games.map(function(g){return g.s})),R=confRecord(sy),n=0,h=0,u=0,ch=0,be=0;
@@ -3198,6 +3218,7 @@ document.addEventListener("click",function(e){
   if(e.target.id==="t3More"){S.t3All=!S.t3All;return render()}
   if(e.target.id==="calOpen"){S.calOpen=1;e.target.textContent="Working it out…";e.target.disabled=true;return setTimeout(render,30)}
   if(e.target.id==="alMore"){S.alAll=!S.alAll;return render()}
+  if(e.target.id==="tnCopy"){return tnCopy(S.day||todayET())}
   b=e.target.closest("#seg-al button");if(b&&!b.disabled){S.alShow=b.dataset.v;return render()}
   if(e.target.id==="ftMore"){S.ftAll=!S.ftAll;return render()}
   if(e.target.id==="mfMore"){S.mfAll=!S.mfAll;return render()}
