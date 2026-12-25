@@ -973,6 +973,109 @@ def backfill_odds(season, html, max_credits=0, reserve=300):
     print(f"done: prices for {got} games, {empty} without, {used:.0f} credits used" + (f", {left:.0f} left on the key" if left is not None else ""))
 
 
+def backfill_points(html, reserve=4000, max_credits=0):
+    """One-time fill of this season's points lines (player_points, main line only) for games played before Dec 24, 2026,
+    when points prices started being fetched live. Reads The Odds API's historical snapshot 30 minutes before tip
+    (2 hours before if that one has none). Cost: 1 credit a day to list the games, 10 a game. Each game is marked
+    when done ("pth"), so the job can be stopped and run again without paying twice. It stops before the key drops
+    below `reserve` credits, so the live site keeps what it needs. Alternate rungs are not fetched: the page drops
+    ladder prices after two weeks anyway. Backfilled nights feed Trends and the Points tab's past nights, not the
+    Tracker (it counts points from Dec 25 on)."""
+    key = os.environ.get("ODDS_API_KEY", "").strip()
+    if not key:
+        sys.exit("Set ODDS_API_KEY first.")
+    old = embedded(html) if html else None
+    if not old:
+        sys.exit(f"Could not read the games inside {html}.")
+    store = dict(old.get("odds") or {})
+    try:
+        with open(ODDS, encoding="utf-8") as f:
+            store.update(json.load(f))
+    except Exception:
+        pass
+    season = max(g["s"] for g in old["games"])
+    days = {}
+    for g in old["games"]:
+        if g["s"] == season and g["d"] < "2026-12-24":
+            days.setdefault(g["d"], []).append(g)
+    hist = "https://api.the-odds-api.com/v4/historical/sports/basketball_nba"
+    iso = lambda t: t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    st = {"used": 0, "left": None, "got": 0, "none": 0}
+
+    def save():
+        with open(ODDS, "w", encoding="utf-8") as f:
+            json.dump(store, f, separators=(",", ":"), ensure_ascii=False, sort_keys=True)
+
+    def call(url, fallback):
+        doc, rem, cost = odds_get(url)
+        st["used"] += cost if cost is not None else fallback
+        if rem is not None:
+            st["left"] = rem
+        return doc
+
+    def short(need):
+        return (max_credits and st["used"] + need > max_credits) or (st["left"] is not None and st["left"] - need < reserve)
+
+    try:
+        st["left"] = odds_get(f"https://api.the-odds-api.com/v4/sports?apiKey={key}")[1]
+    except Exception:
+        pass
+    print(f"points backfill: {sum(len(v) for v in days.values())} games on {len(days)} days, "
+          f"{st['left']:.0f} credits on the key, keeping {reserve} in reserve" if st["left"] is not None else "points backfill", flush=True)
+    stop = False
+    try:
+        for d in sorted(days):
+            if stop:
+                break
+            todo = [g for g in days[d] if not (store.get(f"{d}|{g['a']}|{g['h']}") or {}).get("pth")]
+            if not todo:
+                continue
+            if short(1 + 10 * len(todo)):
+                print(f"stopping before {d}: would go under the reserve", flush=True)
+                break
+            doc = call(f"{hist}/events?apiKey={key}&date={d}T14:00:00Z", 1)
+            events = {}
+            for e in doc.get("data") or []:
+                when = datetime.fromisoformat(e["commence_time"].replace("Z", "+00:00"))
+                if when.astimezone(ET).strftime("%Y-%m-%d") == d:
+                    events[(TEAM_NAMES.get(e.get("away_team")), TEAM_NAMES.get(e.get("home_team")))] = (e["id"], when)
+            for g in todo:
+                k = f"{d}|{g['a']}|{g['h']}"
+                rec = store.setdefault(k, {})
+                ev = events.get((g["a"], g["h"]))
+                if not ev:
+                    rec["pth"] = 1
+                    st["none"] += 1
+                    continue
+                pts = []
+                for back in (30, 120):
+                    if short(10):
+                        stop = True
+                        break
+                    doc = call(f"{hist}/events/{ev[0]}/odds?apiKey={key}&date={iso(ev[1] - timedelta(minutes=back))}"
+                               f"&regions=us&markets=player_points&oddsFormat=american", 10)
+                    pts = parse_threes(doc.get("data") or {}, "player_points", "player_points_alternate")[0]
+                    if pts:
+                        break
+                if stop and not pts:
+                    break
+                if pts:
+                    rec["pt"] = [x[:6] for x in pts]
+                    st["got"] += 1
+                else:
+                    st["none"] += 1
+                rec["pth"] = 1
+                time.sleep(0.15)
+            save()
+            print(f"{d}: {st['used']:.0f} credits used" + (f", {st['left']:.0f} left" if st["left"] is not None else ""), flush=True)
+    except urllib.error.HTTPError as e:
+        save()
+        sys.exit(f"The Odds API refused a request ({e.code}). Saved {st['got']} games; run it again to carry on.")
+    save()
+    print(f"done: points lines for {st['got']} games, {st['none']} without, {st['used']:.0f} credits used"
+          + (f", {st['left']:.0f} left" if st["left"] is not None else ""))
+
+
 MARKETS = {"p": "player_first_basket", "ft": "player_first_team_basket", "mf": "player_method_of_first_basket",
            "t3": "player_threes", "t3a": "player_threes_alternate", "rb": "player_rebounds", "rba": "player_rebounds_alternate",
            "as": "player_assists", "asa": "player_assists_alternate", "pt": "player_points", "pta": "player_points_alternate"}
@@ -1525,11 +1628,15 @@ def main():
     ap.add_argument("--no-open", action="store_true")
     ap.add_argument("--backfill-odds", type=int, metavar="SEASON", help="fill odds.json with a past season's first-basket prices (paid Odds API key)")
     ap.add_argument("--max-credits", type=int, default=0, help="with --backfill-odds: stop after using this many credits (0 = no limit)")
+    ap.add_argument("--backfill-points", action="store_true", help="one time: fill this season's past points lines (historical Odds API)")
+    ap.add_argument("--reserve", type=int, default=4000, help="with --backfill-points: stop before the key has fewer credits than this")
     a = ap.parse_args()
     if a.install:
         return install(a)
     if a.uninstall:
         return uninstall(a)
+    if a.backfill_points:
+        return backfill_points(a.html or "tipoff_ledger.html", a.reserve, a.max_credits)
     if a.backfill_odds:
         return backfill_odds(a.backfill_odds, a.html or "tipoff_ledger.html", a.max_credits)
     if pd is None:
