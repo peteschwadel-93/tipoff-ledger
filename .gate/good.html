@@ -700,6 +700,44 @@ th{letter-spacing:.07em}
 .trax{position:relative;height:15px;font-size:10.5px;opacity:.6;margin-top:2px}.trax span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}.trax span.a0{transform:none}.trax span.a1{transform:translateX(-100%)}
 .fl{font-variant-numeric:tabular-nums;opacity:.85}.fl.bad{color:#fca5a5;opacity:1;font-weight:700}
 .flb{font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap;margin-left:3px}.flb.bad{color:#fca5a5;font-weight:700}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.psearch input{background:var(--raise);border:1px solid #2A2A30;border-radius:10px;padding:8px 12px;color:inherit;font:inherit;min-width:220px}
+.psearch input:focus{outline:2px solid var(--accent,#ff7a1a);outline-offset:1px}
+@media (max-width:700px){
+  header.top{gap:10px;margin-bottom:8px}header.top h1{font-size:22px!important;line-height:1.05;letter-spacing:.01em}#subline{display:none}
+  .psearch{width:100%}.psearch input{width:100%;min-width:0;padding:7px 11px}
+  .bar{position:sticky;top:0;z-index:50;background:var(--bg,#050505);padding:6px 0;margin:0 -2px}
+  .tabs,#rtabs:not([hidden]){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar,#rtabs::-webkit-scrollbar{display:none}
+  .tabs button,#rtabs button{flex:0 0 auto;padding:7px 13px!important;font-size:14px!important;min-height:0!important}
+  #rtabs{margin-top:6px;padding:6px!important;border-radius:12px}
+  .panel{padding:14px 14px!important;border-radius:16px}.phead{flex-wrap:wrap;gap:8px}.phead h2{font-size:13px}
+  .pickers{gap:6px 8px!important}.pickers .more,.pickers select,.trctl select,.trctl .more{font-size:13px;padding:6px 9px}
+  .note{font-size:13px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;position:relative}
+  .note.open{display:block}.note:not(.open)::after{content:"more";position:absolute;right:0;bottom:0;padding-left:28px;background:linear-gradient(90deg,transparent,var(--surface,#131316) 40%);color:var(--accent,#ff7a1a);font-weight:700;font-size:12px}
+  #tnTbl thead{display:none}#tnTbl,#tnTbl tbody{display:block;width:100%;min-width:0!important;table-layout:auto}
+  #tnTbl tr{display:grid;width:100%;box-sizing:border-box;grid-template-columns:max-content minmax(0,1fr) max-content;grid-template-areas:"tag pl tip" "bet bet fl" "px px st" "ss ss ss";gap:3px 10px;padding:11px 2px;border-bottom:1px solid #26262c;align-items:center}
+  #tnTbl td{display:block;padding:0!important;border:0!important;background:none!important;text-align:left;min-width:0;font-size:14px}
+  #tnTbl td:nth-child(1){grid-area:tip;text-align:right;font-size:12px}#tnTbl td:nth-child(2){grid-area:tag;white-space:nowrap;min-width:max-content!important;display:flex!important;gap:4px}#tnTbl td:nth-child(3){grid-area:pl;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #tnTbl td:nth-child(4){grid-area:bet;font-weight:600}#tnTbl td:nth-child(5){grid-area:px}#tnTbl td:nth-child(6){grid-area:fl;text-align:right}#tnTbl td:nth-child(6)::before{content:"bet at ";opacity:.55;font-size:11px}
+  #tnTbl td:nth-child(7),#tnTbl td:nth-child(8){display:none}#tnTbl td:nth-child(9){grid-area:st;text-align:right}#tnTbl td:nth-child(10){grid-area:ss;font-size:12px}#tnTbl td:nth-child(10) .o{display:none}#tnTbl td:nth-child(10):empty{display:none}
+  .slipchip{font-size:11px!important;padding:8px 12px!important;letter-spacing:.06em!important}
+  .tsn{font-size:22px}.tsch{gap:4px;padding:10px 8px 8px}.tsb{min-width:30px}.tsl{font-size:10px}.tsl b{font-size:10.5px}
+  .ttctl{gap:6px 10px}.ttctl select{max-width:150px}
+  .trcards,.ttgrid{grid-template-columns:1fr}
+}
+/* Dec 24: one colour language. Green = a hit, a win or an edge; red = a miss or a loss; gold = a note or a flag to look at;
+   orange stays the site's own colour and marks live and open picks. */
+:root{--win:var(--made,#C6FF3D);--win-soft:rgba(198,255,61,.14);--loss:var(--miss,#FF8A8A);--loss-soft:rgba(255,138,138,.14);--note:#F2D57A;--note-soft:rgba(242,213,122,.14)}
+.trh.tq-h,.trres.ok{background:var(--win-soft)!important;color:var(--win)!important}
+.trh.tq-l,.trres.no{background:var(--loss-soft)!important;color:var(--loss)!important}
+.trh.tq-m{background:var(--note-soft)!important;color:var(--note)!important}
+.trf b.w,.trf .w,.trg b.w,b.w,span.w:not(.tag){color:var(--win)}.trf b.l,.trf .l,.trg b.l,b.l,span.l:not(.tag){color:var(--loss)}
+.fl.bad,.flb.bad{color:var(--loss)!important}
+.trgs{background:var(--note-soft)!important;color:var(--note)!important}
+.tsc i.ok{background:color-mix(in srgb,var(--win) 62%,#1a1a1a)!important}.tsc i.no{background:color-mix(in srgb,var(--loss) 62%,#1a1a1a)!important}
+.trsp .u{stroke:var(--win)!important}.trsp .d{stroke:var(--loss)!important}
+.tag.chk{color:var(--note);background:var(--note-soft);border-color:rgba(242,213,122,.4)}
+.shchg{margin:2px 0 4px}.shchg .tag{white-space:normal;line-height:1.3}
 </style>
 
 <div class="wrap">
@@ -708,6 +746,7 @@ th{letter-spacing:.07em}
       <h1>First Basket Dashboard</h1>
       <p class="sub" id="subline">Opening tips, jumper head-to-heads and first shots, from NBA play-by-play.</p>
     </div>
+    <div class="psearch"><input id="pSearch" type="search" list="pSearchL" placeholder="Find a player" autocomplete="off" aria-label="Find a player"><datalist id="pSearchL"></datalist></div>
     </header>
 
   <div class="bar">
@@ -1148,15 +1187,30 @@ function fbExport(){var X=S._fbx;if(!X||!X.rows.length)return;
 /* ---- Picks hero (bento, Dec 19): the season's basket units and tonight's 4-star games ---- */
 var BT={k:null,v:null};
 function btKey(){var today=todayET(),sy=+today.slice(0,4)-(+today.slice(5,7)>=9?0:1),lv=0;D.games.forEach(function(g){if(g.lv)lv++});var sg=0;D.games.forEach(function(g){if(g.d>=today.slice(0,8)+"01"||g.lv){var f=firstScore(g);sg+=(g.lv?1:0)+(f?3:0)+(g.tip?7:0)}});return [D.built,S.win,S.ft,sy,D.games.length,lv,sg,today].join("|")}
-function btCached(){return BT.k===btKey()?BT.v:null}
+/* Dec 24: the season tile's count is kept in the browser between visits. It is keyed on the results and the page code, not on the
+   five-minute rebuild, so a repeat visit shows the tile at once and it is worked out again only when a result or the code changes. */
+var APPSIG=(typeof document!=="undefined"&&document.currentScript&&document.currentScript.text||"").length;
+function btKey2(){var today=todayET(),sy=+today.slice(0,4)-(+today.slice(5,7)>=9?0:1),fin=0,lv=0,sg=0;D.games.forEach(function(g){if(g.lv)lv++;var f=firstScore(g);if(f)fin++;if(g.d>=today.slice(0,8)+"01"||g.lv)sg+=(g.lv?1:0)+(f?3:0)+(g.tip?7:0)});
+  var lk=D.locks||{},nl=0;Object.keys(lk).forEach(function(d){var r=lk[d];nl+=(r&&r.t5at?Object.keys(r.t5at).length:0)+(r&&r.cf?Object.keys(r.cf).length:0)});
+  return ["v1",APPSIG,S.win,S.ft,sy,D.games.length,fin,lv,sg,today,Object.keys(lk).length,nl].join("|")}
+function btLoad(k){try{var o=JSON.parse(localStorage.getItem("tolBT")||"null");if(o&&o.k2===btKey2()&&o.v){BT={k:k,v:o.v};return o.v}}catch(_){}return null}
+function btSave(v){try{if(v)localStorage.setItem("tolBT",JSON.stringify({k2:btKey2(),v:v}))}catch(_){}}
+/* Dec 24: player search: every player who has played this season or last, by name; choosing one opens his player page */
+function psFill(){var dl=$("pSearchL");if(!dl||dl.dataset.n)return;var sy=+todayET().slice(0,4)-(+todayET().slice(5,7)>=9?0:1),seen={},team={};
+  D.games.slice().sort(function(a,b){return a.d<b.d?-1:1}).forEach(function(g){if(!g.b3||g.s<sy-1)return;[g.h,g.a].forEach(function(t){(g.b3[t]||[]).forEach(function(x){if(x[3]>0){seen[x[0]]=1;team[x[0]]=t}})})});
+  var L=Object.keys(seen).filter(function(p){return D.players[p]}).map(function(p){return [p,D.players[p]+" · "+team[p]]}).sort(function(a,b){return a[1]<b[1]?-1:1});
+  dl.innerHTML=L.map(function(x){return '<option value="'+esc(x[1])+'"></option>'}).join("");dl.dataset.n=L.length;S._psL=L}
+function psGo(v){var L=S._psL||[],q=String(v||"").toLowerCase().trim();if(!q)return;var hit=L.filter(function(x){return x[1].toLowerCase()===q})[0]||L.filter(function(x){return x[1].toLowerCase().indexOf(q)===0})[0]||L.filter(function(x){return x[1].toLowerCase().indexOf(q)>=0})[0];
+  if(hit){var e=$("pSearch");if(e){e.value="";e.blur()}showPlayer(+hit[0])}else toast("No player matches “"+v+"”")}
+function btCached(){var k=btKey();return BT.k===k?BT.v:btLoad(k)}
 function basketTotals(){ // the same three lines and the same rules as the Tracker's total: 4-star first basket, Top 5 (a player also a 4-star pick counts once), first team basket
-  var k=btKey();if(BT.k===k)return BT.v;if(BT.k&&BT.k.split("|")[0]===k.split("|")[0]){D._ftr=null;D._trk=null;D._cfr=null} /* results came in without a new build: work them out again */var sy=+k.split("|")[3],kb=S.bookOff,out=null;S.bookOff=1;
+  var k=btKey();if(BT.k===k)return BT.v;var lv0=btLoad(k);if(lv0)return lv0;if(BT.k&&BT.k.split("|")[0]===k.split("|")[0]){D._ftr=null;D._trk=null;D._cfr=null} /* results came in without a new build: work them out again */var sy=+k.split("|")[3],kb=S.bookOff,out=null;S.bookOff=1;
   try{var F4={};trackGames(sy).forEach(function(x){if(x.lv===4)x.top.forEach(function(p){F4[x.g.d+"|"+p]=1})});
     var fb={n:0,w:0,u:0},days={},dd=function(d,u){days[d]=(days[d]||0)+u};trkFb4(sy).forEach(function(x){if(seasonOf(x.d)!==sy)return;fb.n+=x.n;fb.w+=x.w;fb.u+=x.u;dd(x.d,x.u)});
     var t5={n:0,w:0,u:0};confRecord(sy).nightL.forEach(function(x){if(seasonOf(x.d)!==sy)return;x.top.forEach(function(b){if(F4[x.d+"|"+b.p])return;t5.n++;if(b.hit){t5.w++;t5.u+=b.pay-1;dd(x.d,b.pay-1)}else{t5.u-=1;dd(x.d,-1)}})});
     var F=ftRecord(),ft={n:0,w:0,u:0};Object.keys(F.days).forEach(function(d){if(seasonOf(d)!==sy)return;var a=F.days[d];if(!a.n)return;ft.n+=a.n;ft.w+=a.h;ft.u+=a.u;dd(d,a.u)});
     out={sy:sy,fb:fb,t5:t5,ft:ft,n:fb.n+t5.n+ft.n,u:fb.u+t5.u+ft.u,days:days}}catch(_){out=null}finally{S.bookOff=kb;BCH={}}
-  BT={k:k,v:out};return out}
+  BT={k:k,v:out};btSave(out);return out}
 function seasonTileHtml(v0){function uu(u){return (u>0.004?"+":u<-0.004?"−":"")+Math.abs(u).toFixed(1)+"u"}
   var L={n:0,u:0,fb:0,t5:0,ft:0};L.tn=0;L.tc=0;Object.keys(S._live||{}).forEach(function(d){var x=S._live[d];if(d>todayET()||dayDone(d))return;if(x.tc){L.tn+=x.tn;L.tc=1}if(!x.n)return;L.n+=x.n;L.u+=x.u;L.fb+=x.fb;L.t5+=x.t5;L.ft+=x.ft||0});
   var v=v0&&(L.n||L.tc)?{sy:v0.sy,n:v0.n+L.n,u:v0.u+L.u,fb:{u:v0.fb.u+L.fb},t5:{u:v0.t5.u+L.t5},ft:{u:v0.ft.u+L.ft},live:L}:v0;
@@ -1175,7 +1229,7 @@ function tonightTile(picks,day){var lab=(day===todayET()?"Tonight's":fmtD(day)+"
 function shCards(picks,day){ // one small card per 4-star game: the favoured team's three shooters and their prices
   return picks.map(function(r,i){var m=r.m,g=m.g,fs=g&&firstScore(g),won=g&&g.tip&&g.tip.pos===r.fav,opp=r.fav===m.h?m.a:m.h,top=(r.top||[]).slice(0,3),hit=fs&&top.some(function(s){return s.p===fs[0]}),open=S.shOpen&&S.shOpen.d===day&&S.shOpen.i===i;
     return '<div class="shc'+(hit?" win":fs?" lost":"")+(open?" open":"")+'" role="button" tabindex="0" data-shx="'+i+'" aria-expanded="'+(open?"true":"false")+'" title="Show or hide the full details">'+
-      '<div class="shh">'+lg(r.fav)+'<b>'+r.fav+'</b><span class="o">'+(r.fav===m.h?"vs ":"@ ")+opp+'</span>'+(g&&g.tip?'<span class="tag '+(won?"w":"l")+'">TIP '+(won?"WON":"LOST")+'</span>':'<span class="o shm">'+r.abs+'%</span>')+'</div>'+
+      '<div class="shh">'+lg(r.fav)+'<b>'+r.fav+'</b><span class="o">'+(r.fav===m.h?"vs ":"@ ")+opp+'</span>'+(g&&g.tip?'<span class="tag '+(won?"w":"l")+'">TIP '+(won?"WON":"LOST")+'</span>':'<span class="o shm">'+r.abs+'%</span>')+'</div>'+(function(){var c=g?"":chgTag(m,r.fav);return c?'<div class="shchg">'+c+'</div>':''})()+
       top.map(function(s){var pr=r.od&&priceOf(r.od,s.p),h=fs&&fs[0]===s.p,o=pr?bx('<b class="px">'+fmtP(pr[1])+'</b>',s.p,m.g?m.g.d:m.d,r.fav,opp,r.fav===m.h,"fb",0,pr[1],pr[2],pr[3]):'<span class="o">–</span>';
         return '<div class="shr'+(h?" hit":"")+'"><span>'+(s.p&&D.players[s.p]?nm(s.p):esc(s.name))+'</span><span>'+o+(fs?'':'@@FL'+s.p+'|'+(pr?pr[1]:'')+'@@')+'</span></div>'}).join("")+
       '<div class="shf">'+(open?"Hide details ▴":"Details ▾")+'</div></div>'}).join("")}
@@ -3168,6 +3222,7 @@ function render(){
   if(keep&&$(keep)){$(keep).focus();if(pos!=null)$(keep).setSelectionRange(pos,pos)}
   if(TWX&&TWX.some(function(x){return x>0}))[].forEach.call(view.querySelectorAll(".tw"),function(e,i){if(TWX[i])e.scrollLeft=TWX[i]});
   if(S.tab!=="bets")betCount();
+  var pse=$("pSearch");if(pse&&!pse.dataset.on){pse.dataset.on=1;pse.addEventListener("focus",psFill);pse.addEventListener("change",function(){psGo(pse.value)});pse.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();psFill();psGo(pse.value)}})}
   renderSlip();
 }
 
@@ -3219,6 +3274,7 @@ document.addEventListener("click",function(e){
   if(e.target.id==="calOpen"){S.calOpen=1;e.target.textContent="Working it out…";e.target.disabled=true;return setTimeout(render,30)}
   if(e.target.id==="alMore"){S.alAll=!S.alAll;return render()}
   if(e.target.id==="tnCopy"){return tnCopy(S.day||todayET())}
+  var nt=e.target.closest&&e.target.closest("#view .note");if(nt&&window.matchMedia&&window.matchMedia("(max-width:700px)").matches&&!e.target.closest("a,button,[data-pl],select,input")){nt.classList.toggle("open");return}
   b=e.target.closest("#seg-al button");if(b&&!b.disabled){S.alShow=b.dataset.v;return render()}
   if(e.target.id==="ftMore"){S.ftAll=!S.ftAll;return render()}
   if(e.target.id==="mfMore"){S.mfAll=!S.mfAll;return render()}
