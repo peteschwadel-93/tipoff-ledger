@@ -3425,7 +3425,25 @@ document.addEventListener("change",function(e){var id=e.target.id,v=e.target.val
 document.addEventListener("input",function(e){if(e.target.id==="q"){S.q=e.target.value;render()}});
 
 /* ---- boot: data embedded in the file if present, otherwise data.json next to the page ---- */
+/* From Dec 26: a game whose last lock was saved more than 45 minutes before it tipped (the lock step was down) is void for
+   everything bet on it: its Top 5 places, Best plays, ladders, first team basket and 4-star picks are dropped from the page and
+   the Tracker instead of being graded at stale numbers. Frozen confidences stay for display. Earlier nights are untouched. */
+var LK_STALE=45*60000;
+function lkClean(d){var L=d.locks;if(!L)return;var tip={};(d.sched||[]).forEach(function(u){if(u.ts)tip[u.d+"|"+u.a+"|"+u.h]=Date.parse(u.ts)});
+  Object.keys(L).forEach(function(day){if(day<"2026-12-26")return;var r=L[day];if(!r||!r.cf)return;var bad={},nb=0;
+    Object.keys(r.cf).forEach(function(k){var t=tip[k],a=Date.parse((r.cf[k]||{}).at);if(t&&a&&Date.now()>=t&&t-a>LK_STALE){bad[k]=1;nb++}});
+    if(!nb)return;r=L[day]=JSON.parse(JSON.stringify(r));r.void=bad;
+    function gk(x){return x&&typeof x==="object"&&x.a&&x.h?day+"|"+x.a+"|"+x.h:null}
+    function scrub(o){Object.keys(o).forEach(function(f){var v=o[f];
+      if(Array.isArray(v)){o[f]=v.filter(function(x){return !bad[gk(x)]})}
+      else if(v&&typeof v==="object"&&f!=="tb"&&f!=="void"){
+        if(f==="t5at"){Object.keys(v).forEach(function(k){if(bad[k])v[k]={at:v[k].at,p:[],void:1}})}
+        else if(f==="sfz"){Object.keys(v).forEach(function(k){if(bad[k]){v[k].lv=0;v[k].void=1}})}
+        else if(f==="bk"){Object.keys(v).forEach(function(b){if(v[b]&&typeof v[b]==="object")scrub(v[b])})}
+        else Object.keys(v).forEach(function(k){if(bad[gk(v[k])])delete v[k]})}})}
+    scrub(r)})}
 function start(d){
+  try{lkClean(d)}catch(_){}
   D=d;G=d.games;D._idx=null;D._gi=null;TDC={};PT={};BCH={};S._fbiM={};S._fbi=null;
   // players with no game on record yet (rookies, new signings) take their name from the posted or expected lineups
   d.players=d.players||{};(d.sched||[]).forEach(function(u){["lu","ex"].forEach(function(k){var L=u[k]||{};Object.keys(L).forEach(function(t){((L[t]||{}).st||[]).concat((L[t]||{}).out||[]).forEach(function(x){if(x&&x[0]&&x[1]&&(!d.players[x[0]]||/^#/.test(d.players[x[0]])))d.players[x[0]]=x[1]})})})});var last=d.games[d.games.length-1],saved={};

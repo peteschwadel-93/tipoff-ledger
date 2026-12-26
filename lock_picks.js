@@ -223,16 +223,18 @@ let T5NOW = null;
       const v = started(E.r.m) ? (f && f.r[E.e.x.p] != null ? f.r[E.e.x.p] : null) : E.e.p;
       return { k, p: E.e.x.p, v, m: E.r.m };
     }).filter(x => x.v != null).sort((a, b) => b.v - a.v);
+    const games = {}; L.forEach(x => games[x.k] = x.m);
     T5NOW = L.slice(0, 5);
     /* From Dec 26 the Top 5 is always five: players kept from games that already tipped hold their places (earliest lock first),
        and games still to tip fill only the places left. Before, the kept players were added on top of a fresh top five. */
     if (day >= "2026-12-26") {
-      const kept = L.filter(x => started(x.m) && t5at[x.k] && t5at[x.k].p.indexOf(x.p) >= 0)
+      // a game whose last lock came more than 45 minutes before its tip (lock step down) holds no places
+      const fresh = k => { const m = games[k], t = m && m.ts ? Date.parse(m.ts) : NaN, a = Date.parse(t5at[k].at); return !(t && a && t - a > 45 * 60000); };
+      const kept = L.filter(x => started(x.m) && t5at[x.k] && t5at[x.k].p.indexOf(x.p) >= 0 && fresh(x.k))
         .sort((a, b) => (t5at[a.k].at < t5at[b.k].at ? -1 : t5at[a.k].at > t5at[b.k].at ? 1 : b.v - a.v)).slice(0, 5);
       const open = L.filter(x => !started(x.m));
       T5NOW = kept.concat(open.slice(0, Math.max(0, 5 - kept.length))).sort((a, b) => b.v - a.v);
     }
-    const games = {}; L.forEach(x => games[x.k] = x.m);
     Object.keys(games).forEach(k => { if (started(games[k])) return; t5at[k] = { at: stamp, p: T5NOW.filter(x => x.k === k).map(x => x.p) }; });
     rec.t5at = t5at;
   } catch (e) { console.error("top 5 at lock: " + e.message); }
