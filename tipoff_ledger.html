@@ -2032,6 +2032,8 @@ function vLeaders(){
     Object.keys(seen).forEach(function(p){r(+p,t).gp++})});
     var fs=firstScore(g);if(fs&&P[fs[0]])P[fs[0]].fs++});
   var rows=Object.keys(P).map(function(k){return P[k]}).filter(function(x){return x.att&&(!S.ldTeam||x.team===S.ldTeam)});
+  var gpMax=rows.reduce(function(a,x){return Math.max(a,x.gp)},0),ldMin=S.ldMin==null||S.ldMin===""?Math.max(1,Math.round(gpMax*.4)):+S.ldMin;
+  rows=rows.filter(function(x){return x.gp>=ldMin});
   var cs=CATS.filter(function(c){return S.ft||c!=="Free throws"});
   var cols=[{k:"team",l:"Team",v:function(x){return x.team},f:function(x){return tmL(x.team)}},{k:"name",l:"Player",v:function(x){return x.name}},
     {k:"gp",l:"Games",num:1,v:function(x){return x.gp}},
@@ -2049,8 +2051,9 @@ function vLeaders(){
     '<label class="f">Span '+sel("ldDays",[[7,"Last 7 days"],[14,"Last 14 days"],[30,"Last 30 days"],[60,"Last 60 days"],[0,"Whole season"]],S.ldDays)+'</label>'+
     '<label class="f">Count '+sel("ldScope",[[3,"First 3 attempts"],[1,"First attempt only"]],S.ldScope)+'</label>'+
     '<label class="f">Rank by '+sel("ldRank",rank,st.k)+'</label>'+
-    '<label class="f">Team '+teamSelect("ldTeam",S.ldTeam,true)+'</label></div></div>'+
-    '<p class="note">'+gs.length+' games'+(S.ldDays?' from '+fmtD(cut)+' to '+fmtD(last):' through '+fmtD(last))+', within the Season and Games filters. Attempts are each team\'s first '+(n>1?"three attempts":"attempt")+' of a game'+(S.ft?", free-throw trips included":"")+', not full-game shot totals. Days count back from the latest game in the data. Top 50 by the ranked column; select any column heading to re-rank.</p>'+
+    '<label class="f">Team '+teamSelect("ldTeam",S.ldTeam,true)+'</label>'+
+    '<label class="f">Min games '+sel("ldMin",[["","Auto ("+Math.max(1,Math.round(gpMax*.4))+"+)"],[1,"Any"],[3,"3+"],[5,"5+"],[10,"10+"],[15,"15+"],[20,"20+"],[30,"30+"]],S.ldMin==null?"":S.ldMin)+'</label></div></div>'+
+    '<p class="note">'+gs.length+' games'+(S.ldDays?' from '+fmtD(cut)+' to '+fmtD(last):' through '+fmtD(last))+', within the Season and Games filters. Attempts are each team\'s first '+(n>1?"three attempts":"attempt")+' of a game'+(S.ft?", free-throw trips included":"")+', not full-game shot totals. Days count back from the latest game in the data'+(ldMin>1?'. Players with fewer than '+ldMin+' games are left out (Min games)':'')+'. Top 50 by the ranked column; select any column heading to re-rank.</p>'+
     '<div class="ldt">'+table("ld",cols,rows,{k:"att",dir:-1},{limit:50})+'</div></section>';
 }
 /* ---- tracker: how the picks have done, by star level ----
@@ -3409,7 +3412,7 @@ document.addEventListener("change",function(e){var id=e.target.id,v=e.target.val
   if(id==="tgStake"||id==="tgTarget"){S.tg[id==="tgStake"?"stake":"target"]=+v;S.tg.shuf=0;S.tg.sw={};tgSave();return render()}
   if(id==="selBook"){S.book=v;try{localStorage.setItem("tolBook",v)}catch(_){}return render()}
   if(id==="selA"){S.a=v;S.ja=null}else if(id==="selB"){S.b=v;S.jb=null}else if(id==="selJA")S.ja=+v;else if(id==="selJB")S.jb=+v;
-  else if(id==="selShot")S.shotTeam=v;else if(id==="selLog"){S.logTeam=v;S.logN=40}else if(id==="minTips")S.minTips=+v;else if(id==="selDay")S.day=v;else if(id==="pkGame")S.pkGame=v;else if(id==="mvDay")S.mvDay=v;else if(id==="ldDays")S.ldDays=+v;else if(id==="ldScope")S.ldScope=+v;else if(id==="ldTeam")S.ldTeam=v;else if(id==="ldRank")S.sort.ld={k:v,dir:-1};else if(id==="selMargin")S.margin=+v;else if(id==="selLv")S.minLv=+v;else return;
+  else if(id==="selShot")S.shotTeam=v;else if(id==="selLog"){S.logTeam=v;S.logN=40}else if(id==="minTips")S.minTips=+v;else if(id==="selDay")S.day=v;else if(id==="pkGame")S.pkGame=v;else if(id==="mvDay")S.mvDay=v;else if(id==="ldDays")S.ldDays=+v;else if(id==="ldScope")S.ldScope=+v;else if(id==="ldTeam")S.ldTeam=v;else if(id==="ldMin")S.ldMin=v===""?null:+v;else if(id==="ldRank")S.sort.ld={k:v,dir:-1};else if(id==="selMargin")S.margin=+v;else if(id==="selLv")S.minLv=+v;else return;
   try{localStorage.setItem("tol",JSON.stringify({a:S.a,b:S.b,s:S.shotTeam}))}catch(_){}
   render()});
 document.addEventListener("input",function(e){if(e.target.id==="q"){S.q=e.target.value;render()}});
