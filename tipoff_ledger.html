@@ -1227,6 +1227,10 @@ var APPSIG=(typeof document!=="undefined"&&document.currentScript&&document.curr
 function btKey2(){var today=todayET(),sy=+today.slice(0,4)-(+today.slice(5,7)>=9?0:1),fin=0,lv=0,sg=0;D.games.forEach(function(g){if(g.lv)lv++;var f=firstScore(g);if(f)fin++;if(g.d>=today.slice(0,8)+"01"||g.lv)sg+=(g.lv?1:0)+(f?3:0)+(g.tip?7:0)});
   var lk=D.locks||{},nl=0;Object.keys(lk).forEach(function(d){var r=lk[d];nl+=(r&&r.t5at?Object.keys(r.t5at).length:0)+(r&&r.cf?Object.keys(r.cf).length:0)});
   return ["v1",APPSIG,S.win,S.ft,sy,D.games.length,fin,lv,sg,today,Object.keys(lk).length,nl].join("|")}
+// From Dec 26 the Top 5 is always five: players kept from tipped games hold their places (earliest lock first), games still to tip fill the rest
+function t5Sel(L,TA,d,st){var lk=[],rest=[];L.forEach(function(E,i){var m=E.r.m,a=TA[d+"|"+m.a+"|"+m.h];if(a&&st(m)){if(a.p.indexOf(E.e.x.p)>=0)lk.push({E:E,at:a.at||"",i:i})}else rest.push(E)});
+  lk.sort(function(x,y){return x.at<y.at?-1:x.at>y.at?1:x.i-y.i});var pick=lk.slice(0,5).map(function(x){return x.E}).concat(rest.slice(0,Math.max(0,5-Math.min(5,lk.length))));
+  return L.filter(function(E){return pick.indexOf(E)>=0})}
 function btLoad(k){try{var o=JSON.parse(localStorage.getItem("tolBT")||"null");if(o&&o.k2===btKey2()&&o.v){BT={k:k,v:o.v};return o.v}}catch(_){}return null}
 function btSave(v){try{if(v)localStorage.setItem("tolBT",JSON.stringify({k2:btKey2(),v:v}))}catch(_){}}
 /* Dec 24: player search: every player who has played this season or last, by name; choosing one opens his player page */
@@ -1386,7 +1390,7 @@ function vPicks(){
   // From Dec 17 a player is in the Top 5 if he was in it when his game locked (kept by the lock script at every refresh before tip),
   // so a later game cannot bump someone already bet; games still to tip use the current ranking. Usually five, now and then six.
   var TA=(lkOf(day)||{}).t5at,TOP=SRT.slice(0,5);
-  if(TA&&Object.keys(TA).length){TOP=SRT.filter(function(s,i){var m=s.r.m,a=TA[day+"|"+m.a+"|"+m.h];return a&&t3Started(m)?a.p.indexOf(s.e.x.p)>=0:i<5})}
+  if(TA&&Object.keys(TA).length&&day>="2026-12-26")TOP=t5Sel(SRT,TA,day,t3Started);else if(TA&&Object.keys(TA).length){TOP=SRT.filter(function(s,i){var m=s.r.m,a=TA[day+"|"+m.a+"|"+m.h];return a&&t3Started(m)?a.p.indexOf(s.e.x.p)>=0:i<5})}
   var inT={};TOP.forEach(function(s,i){T5[s.e.x.p+"|"+s.id]=i+1;inT[s.e.x.p+"|"+s.id]=1});
   T10=TOP.concat(SRT.filter(function(s){return !inT[s.e.x.p+"|"+s.id]})).slice(0,Math.max(10,TOP.length+5));
   S._conf={day:day,list:confL};
@@ -2152,7 +2156,7 @@ function confRecord(sy){ // the night's top 1-5 first-basket chances, whatever t
   var ck=sy+"|"+S.book+"|"+S.ft;if(D._cfr&&D._cfr.k===ck)return D._cfr;
   var days={};D.games.forEach(function(g){if(!g.po&&seasonOf(g.d)===sy&&winOK(g.d)&&dayDone(g.d))days[g.d]=1});days=Object.keys(days).sort();
   var nights=days.map(function(d){try{fbInfo(d,-1)}catch(_){}var L=(S._fbi&&S._fbi.key.indexOf(d+"|")===0?S._fbi.list:[]).filter(function(E){return E&&E.e&&E.e.x&&E.price!=null&&E.e.p!=null&&E.r&&E.r.m&&E.r.m.g}).slice().sort(function(a,b){return b.e.p-a.e.p});
-    var TA=((D.locks||{})[d]||{}).t5at,TP=TA&&Object.keys(TA).length?L.filter(function(E,i){var a=TA[d+"|"+E.r.m.a+"|"+E.r.m.h];return a?a.p.indexOf(E.e.x.p)>=0:i<5}):L.slice(0,5);
+    var TA=((D.locks||{})[d]||{}).t5at,TP=TA&&Object.keys(TA).length&&d>="2026-12-26"?t5Sel(L,TA,d,function(){return true}):TA&&Object.keys(TA).length?L.filter(function(E,i){var a=TA[d+"|"+E.r.m.a+"|"+E.r.m.h];return a?a.p.indexOf(E.e.x.p)>=0:i<5}):L.slice(0,5);
     return {d:d,top:TP.filter(function(E){return !didNotPlay(E.r.m.g,E.t,E.e.x.p)}).map(function(E){var fs=firstScore(E.r.m.g);return {p:E.e.x.p,t:E.t,g:E.r.m.a+' @ '+E.r.m.h,ch:E.e.p,price:E.price,pay:payOf(E.price),hit:!!(fs&&fs[0]===E.e.x.p),fs:fs?fs[0]:null,fst:fs?fs[1]:null}})}}).filter(function(x){return x.top.length});
   var mid=nights.length?nights[Math.floor(nights.length/2)].d:"",rows=[1,2,3,4,5].map(function(N){var r={N:N,n:0,h:0,ch:0,be:0,u:0,a:{n:0,u:0},b:{n:0,u:0}};
     nights.forEach(function(x){x.top.slice(0,N===5?99:N).forEach(function(b){var u=b.hit?b.pay-1:-1,hf=x.d<mid?r.a:r.b;r.n++;r.h+=b.hit?1:0;r.ch+=b.ch;r.be+=1/b.pay;r.u+=u;hf.n++;hf.u+=u})});return r});
@@ -3272,7 +3276,7 @@ function render(){
   [].forEach.call(document.querySelectorAll("#seg-ft button"),function(b){b.setAttribute("aria-pressed",+b.dataset.v===S.ft)});
   if(!G.length){view.innerHTML='<p class="empty">No games match these filters.</p>';return}
   var keep=document.activeElement&&document.activeElement.id,pos=keep==="q"?document.activeElement.selectionStart:null;
-  if(view.classList)view.classList.toggle("propv",["points","threes","rebounds","assists"].indexOf(S.tab)>=0);
+  try{if(view&&view.classList&&view.classList.toggle)view.classList.toggle("propv",["points","threes","rebounds","assists"].indexOf(S.tab)>=0)}catch(_){}
   ({trends:vTrends,picks:vPicks,tonight:vTonight,lineups:vLineups,threes:vThrees,rebounds:function(){inSK("rb",vThrees)},assists:function(){inSK("as",vThrees)},points:function(){inSK("pt",vThrees)},parlays:vParlays,movers:vMovers,matchup:vMatchup,tips:vTips,shots:vShots,leaders:vLeaders,tracker:vTracker,bets:vBets,games:vGames,model:vModel})[S.tab]();
   if(S.tab==="picks")dsApplyAll();else if(S.tab==="trends")dsApplyAll("table.ttt,table.tbt,table.trbt");else if(S.tab==="threes"||S.tab==="rebounds"||S.tab==="assists"||S.tab==="points")dsApplyAll("table.alad");
   if(keep&&$(keep)){$(keep).focus();if(pos!=null)$(keep).setSelectionRange(pos,pos)}
