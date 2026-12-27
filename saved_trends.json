@@ -219,5 +219,55 @@
    "ln": ""
   },
   "at": "2026-12-25"
+ },
+ {
+  "id": "umy5y09qd",
+  "nm": "Points Unders: Last 5 At most 1, Last 10 5+",
+  "desc": "Points Unders · Last 5 At most 1 · Last 10 5+",
+  "tt": {
+   "sk": "pt",
+   "side": "u",
+   "l5": "c1",
+   "l10": "5",
+   "mu": "",
+   "pmin": "",
+   "pmax": "",
+   "ven": "",
+   "rest": "",
+   "min": "",
+   "avg": "",
+   "spr": "",
+   "role": "",
+   "mkt": "",
+   "bk": "",
+   "tot": "",
+   "ln": ""
+  },
+  "at": "2026-12-27"
+ },
+ {
+  "id": "umy604us3",
+  "nm": "Threes Overs: Last 10 5+, Price from -120, Minutes Steady +3",
+  "desc": "Threes Overs · Last 10 5+ · Price from -120 · Minutes Steady · Line vs L10 avg 15%+ below it · His team Favoured by 5+ · Role Starter",
+  "tt": {
+   "sk": "t3",
+   "side": "o",
+   "l5": "",
+   "l10": "5",
+   "mu": "",
+   "pmin": "-120",
+   "pmax": "",
+   "ven": "",
+   "rest": "",
+   "min": "flat",
+   "avg": "below15",
+   "spr": "f5",
+   "role": "st",
+   "mkt": "",
+   "bk": "",
+   "tot": "",
+   "ln": ""
+  },
+  "at": "2026-12-27"
  }
 ]
