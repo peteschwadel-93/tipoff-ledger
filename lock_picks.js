@@ -108,7 +108,7 @@ function openOf(P) {
   const kept = [];
   SKS.forEach(sk => api.inSK(sk, () => {
     const C = api.STAT[sk], T = api.t3Day(day, 1);
-    (P[C.lk] || []).filter(k => { const m = T.ms.find(x => x.a === k.a && x.h === k.h); return !m || started(m); }).forEach(k => kept.push({ sk, p: k.p, a: k.a, h: k.h }));
+    (P[C.lk] || []).filter(k => { const m = T.ms.find(x => x.a === k.a && x.h === k.h); return !m || started(m); }).forEach(k => kept.push({ sk, p: k.p, a: k.a, h: k.h, kd: k.kd || "" }));   // from Dec 28 a kept pick holds its place in its own list (Safe or Value)
   }));
   return api.propOpen ? api.propOpen(day, kept, true) : {};
 }

@@ -764,7 +764,7 @@ header.top{display:flex;justify-content:space-between;align-items:center;gap:16p
 .t3q .tgmore{position:relative;text-align:left;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;gap:8px}
 .t3q .tgmore .rl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px}.t3q .tgmore .rl>span:first-child{flex:1 1 auto;min-width:0}.t3q .tgmore .rl>span:last-child{flex:0 0 auto;text-align:right;white-space:nowrap;margin-left:auto}.t3q .tgmore .rl .o,.t3q .tgmore .o{color:rgba(255,255,255,.7)!important;font-size:12px}
 @media(max-width:760px){.t3cards.t3qs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.t3q .tgl{font-size:13px;padding:7px 4px}.t3q .tgph,.t3q .tgph img{height:96px}}
-.t3q .tgmore .t3b{display:flex;flex-direction:column;gap:6px}.t3q .tgmore .tag{font-size:10px}#seasonTile.norun .srun{display:none}</style>
+.t3q .tgmore .t3b{display:flex;flex-direction:column;gap:6px}.t3q .tgmore .tag{font-size:10px}#seasonTile.norun .srun{display:none}.t3q .tgx{display:flex;justify-content:space-between;align-items:center}.t3q .tgkd{font:700 10px/1 var(--body);letter-spacing:.1em;color:#fff;background:rgba(0,0,0,.28);padding:4px 7px;border-radius:999px}</style>
 
 <div class="wrap">
   <header class="top">
@@ -1692,12 +1692,12 @@ function t3Freeze(r){var q=r.pr,f=function(v,n){return v==null?null:+(+v).toFixe
 function t3Thaw(q){return{n:q.n||0,st:!!q.st,miss:q.ms||0,pmin:q.mn,rate:q.rt,acc:q.ac,of:q.of,att:q.at,mu:q.mu,l10a:q.la||0,l10m:q.lm||0,raw:q.rw==null?null:q.rw,A:q.A||0,thin:!!q.th,mwho:q.w||[]}}
 function t3PickOut(x){var r=x.row,q=r.pr,m=r.m,f=function(v,n){return v==null?null:+(+v).toFixed(n)};
   return{p:r.p,n:D.players[r.p]||"",t:r.t,o:r.opp,a:m.a,h:m.h,ts:m.ts||null,lab:x.lab,k:x.k,over:x.over?1:0,two:x.two?1:0,price:x.price,book:x.book,nb:x.all?Object.keys(x.all).length:1,pm:f(x.pm,4),mk:f(x.mk,4),pp:f(x.p,4),ev:f(x.ev,4),vs:f(x.vs,2),
-    st:r.st?1:0,mu:f(q.mu,4),att:f(q.att,3),pmin:f(q.pmin,2),of:f(q.of,4),miss:f(q.miss,4),acc:f(q.acc,4),rate:f(q.rate,5),lk:0}}
+    st:r.st?1:0,mu:f(q.mu,4),att:f(q.att,3),pmin:f(q.pmin,2),of:f(q.of,4),miss:f(q.miss,4),acc:f(q.acc,4),rate:f(q.rate,5),lk:0,kd:x.kd||undefined}}
 function t3Locked(k,ms,rows){var m=ms.filter(function(x){return x.a===k.a&&x.h===k.h})[0];if(!m)return null;var g=m.g,row=rows.filter(function(q){return q.p===k.p&&q.m===m})[0];
   if(!row){var b3=g&&g.b3?(g.b3[k.t]||[]).filter(function(x){return x[0]===k.p})[0]:null;
     row={p:k.p,t:k.t,opp:k.o,m:m,st:!!k.st,conf:true,pr:{n:0,st:!!k.st,miss:k.miss||0,pmin:k.pmin,rate:k.rate||0,acc:k.acc||0,of:k.of,att:k.att,mu:k.mu,l10a:0,l10m:0,raw:null,A:0,thin:false,mwho:[]},d:sDist({mu:k.mu,rate:k.rate,pmin:k.pmin}),res:b3||null,o:null,best:null,cand:[],lad:null,syn:1,dnp:!!(g&&!g.lv&&!b3)}}
   var c=(row.cand||[]).filter(function(x){return x.lab===k.lab})[0];
-  var x={lab:k.lab,k:k.k,over:k.over,rg:/^\d+\+/.test(k.lab)?1:0,sk:SK,two:k.two,price:k.price,book:k.book,all:c?c.all:null,pm:k.pm,mk:k.mk,p:k.pp,gap:Math.abs(k.pm-k.mk),pay:payOf(k.price),ev:k.ev,vs:k.vs,row:row,lk:1};
+  var x={lab:k.lab,k:k.k,over:k.over,rg:/^\d+\+/.test(k.lab)?1:0,sk:SK,two:k.two,price:k.price,book:k.book,all:c?c.all:null,pm:k.pm,mk:k.mk,p:k.pp,gap:Math.abs(k.pm-k.mk),pay:payOf(k.price),ev:k.ev,vs:k.vs,row:row,lk:1,kd:k.kd||""};
   var bk=pzBk(); /* a chosen book: the locked pick at that book's own price, its edge worked out again at that price */
   if(bk&&x.book!==bk){var bp=x.all&&x.all[bk];if(bp!=null){x.price=bp;x.book=bk;x.pay=payOf(bp);x.ev=x.p*x.pay-1;x.vs=valScore(x.p,x.pay)}else x.nob=bk}
   x.hit=t3Hit(x,row);if(row.syn)row.cand=[x];return x}
@@ -1761,6 +1761,18 @@ function pkLK(LK){var bk=pzBk();return LK&&bk&&LK.bk?(LK.bk[bk]||{}):LK}
 var PK_IN=.03,PK_HOLD=.02,PK_MIN=.2,PK_HMIN=.18;
 /* Main-line Best plays (main lines at any price, 5+ points over break-even) are built but switched off (BP_MAIN far in the
    future) until the Value lines rows on the Tracker show which rule holds on tip-time snapshots. */
+/* Dec 28: Best plays rebuilt from every graded line since Oct 20 (46,000 main lines with the model, the market and the result at tip).
+   The pick chance was sound (every line 3+ points above break-even: +5% over 4,600 bets, positive each month); the old picking was not
+   (plus money only, and the biggest model-market gaps first, the weakest part of that pool). Two lists, across all four stats:
+   SAFE: the highest-chance lines priced -105 to -170 that still clear break-even by 2+ points (backtest: 65% hit, +9.9% over 254);
+   VALUE (Best plays off, capV 0): lines at -104 or better clearing break-even by 3+ points ran -1.1% over 153 re-run picks, so they
+   are no longer Best plays; they still count as parlay legs. More than four Safe places a night lowered the rate (5: +6.3%, 8: +5.4%).
+   One pick per player, at most two per game in each list. Ladders stop at +500 (rungs longer than that lost 48% of stakes) and need
+   2+ points over break-even. Parlay ideas and the parlay maker build only from lines that clear break-even, at +500 or shorter. */
+var NP_FROM="2026-12-28",NP={sLo:-170,sHi:-105,sE:.02,vLo:-104,vE:.03,capS:4,capV:0,ladMax:500,ladE:.02};
+function npOn(day){return !!day&&day>=NP_FROM}
+function npKind(x){if(x.rg||!/^(Over|Under) /.test(x.lab)||x.p==null||x.pay==null)return "";var e=x.p-1/x.pay;
+  if(x.price<=NP.sHi&&x.price>=NP.sLo&&e>=NP.sE)return "S";if(x.price>=NP.vLo&&e>=NP.vE)return "V";return ""}
 var BP_MAIN="9999-12-31",PK_MAIN=.05,PK_MHOLD=.03; /* off: see Value lines on the Tracker */
 function stickyOf(day,C){if(S.lockOff)return (S._sticky||{})[C.k]||{};var L=pkLK(lkOf(day))||{},o={};(L[C.lk]||[]).forEach(function(k){o[k.p+"|"+k.lab]=1});return o}
 /* current rosters (ESPN, refreshed by the build every two hours): who is on each team today, so a player who moved is
@@ -1773,14 +1785,20 @@ function rostId(k,t){var X=t3Index(),c=Object.keys(D.players).filter(function(p)
    value score, one a player and no more than two from one game. Picks already locked hold their places. */
 var PT={};
 function propCap(n){return Math.min(5,Math.max(1,Math.ceil(n/2)))}
-function propOpen(day,kept,openOnly,have){var all=[],nG=0;PSK.forEach(function(k){if(STAT[k].trFrom&&day<STAT[k].trFrom)return;var T=have&&have[k]||inSK(k,function(){return t3Day(day,1)});nG=Math.max(nG,T.ms.length);
+function propOpenNP(day,kept,openOnly,have){var all=[],nG=0;PSK.forEach(function(k){if(STAT[k].trFrom&&day<STAT[k].trFrom)return;var T=have&&have[k]||inSK(k,function(){return t3Day(day,1)});nG=Math.max(nG,T.ms.length);
+    T.plays.forEach(function(x){if(!openOnly||!t3Started(x.row.m))all.push({sk:k,x:x})})});
+  all.sort(function(a,b){return b.x.p-a.x.p});var cap={S:Math.min(NP.capS,Math.max(1,Math.ceil(nG/2))),V:Math.min(NP.capV,Math.max(1,Math.ceil(nG/3)))},n={},pl={},out={},cnt={S:0,V:0};PSK.forEach(function(k){out[k]=[]});
+  kept.forEach(function(k){var kd=k.kd||"V",g=kd+"|"+k.a+"@"+k.h;n[g]=(n[g]||0)+1;pl[k.p]=1;cnt[kd]++});
+  ["S","V"].forEach(function(kd){all.forEach(function(e){var x=e.x,r=x.row,g=kd+"|"+r.m.a+"@"+r.m.h;if(x.kd!==kd||cnt[kd]>=cap[kd]||pl[r.p]||(n[g]||0)>=2)return;n[g]=(n[g]||0)+1;pl[r.p]=1;cnt[kd]++;out[e.sk].push(x)})});
+  return out}
+function propOpen(day,kept,openOnly,have){if(npOn(day))return propOpenNP(day,kept,openOnly,have);var all=[],nG=0;PSK.forEach(function(k){if(STAT[k].trFrom&&day<STAT[k].trFrom)return;var T=have&&have[k]||inSK(k,function(){return t3Day(day,1)});nG=Math.max(nG,T.ms.length);
     T.plays.forEach(function(x){if(!openOnly||!t3Started(x.row.m))all.push({sk:k,x:x})})});
   all.sort(function(a,b){return b.x.vs-a.x.vs});var cap=propCap(nG),n={},pl={},out={},cnt={};PSK.forEach(function(k){out[k]=[];cnt[k]=0});
   kept.forEach(function(k){var s=k.sk||"t3",g=s+"|"+k.a+"@"+k.h;n[g]=(n[g]||0)+1;pl[s+"|"+k.p]=1;cnt[s]++});
   all.forEach(function(e){var s=e.sk,r=e.x.row,g=s+"|"+r.m.a+"@"+r.m.h;if(cnt[s]>=cap||pl[s+"|"+r.p]||(n[g]||0)>=2)return;n[g]=(n[g]||0)+1;pl[s+"|"+r.p]=1;cnt[s]++;out[s].push(e.x)});
   return out}
 function propChosen(day,sk,self,openOnly){var key=day+"|"+S.book+"|"+(S.bookOff?1:0)+"|"+(S.lockOff?1:0)+"|"+(openOnly?1:0);if(PT[key])return PT[key];
-  var have={},kept=[];PSK.forEach(function(k){var T=k===sk?self:inSK(k,function(){return t3Day(day,1)});have[k]=T;T.lkd.forEach(function(x){kept.push({sk:k,p:x.row.p,a:x.row.m.a,h:x.row.m.h})})});
+  var have={},kept=[];PSK.forEach(function(k){var T=k===sk?self:inSK(k,function(){return t3Day(day,1)});have[k]=T;T.lkd.forEach(function(x){kept.push({sk:k,p:x.row.p,a:x.row.m.a,h:x.row.m.h,kd:x.kd||""})})});
   var o=propOpen(day,kept,openOnly,have),ids={};Object.keys(o).forEach(function(k){o[k].forEach(function(x){ids[k+"|"+x.row.p+"|"+x.lab]=1})});return PT[key]=ids}
 var TDC={};
 /* A night whose games are all final cannot change any more (picks, ladders and prices were locked before tip and the results are in),
@@ -1838,7 +1856,9 @@ function t3Day0(day,raw){var all=D.games,sched=D.sched||[],C=SC(),LK=lkOf(day),P
           // a Best play: plus money, at least 3 points above break-even, a real chance, the model near the market, and a shooter with volume
           var hold=function(x){return STK[p+"|"+x.lab]&&x.p-1/x.pay>=PK_HOLD&&x.p>=PK_HMIN},NBP=day>=BP_MAIN,
             pl=cand.filter(function(x){if(x.over&&!x.rg&&bpVeto(day,m,row,pr))return false;if(NBP){if(x.rg||!/^(Over|Under) /.test(x.lab)||x.gap>.12)return false;var e=x.p-1/x.pay;return e>=PK_MAIN||(STK[p+"|"+x.lab]&&e>=PK_MHOLD)}
-              return x.price>=100&&x.gap<=.12&&((x.p-1/x.pay>=PK_IN&&x.p>=PK_MIN)||hold(x))})[0];if(pl&&row.chk)pl=null;if(pl&&pl.over&&pr.st&&(blowRisk(m)||0)>=GL.skip)pl=null;if(pl&&pr.att>=C.volMin)plays.push(pl)}
+              return x.price>=100&&x.gap<=.12&&((x.p-1/x.pay>=PK_IN&&x.p>=PK_MIN)||hold(x))})[0];
+            if(npOn(day)){pl=null;cand.forEach(function(x){var kd=npKind(x);if(kd&&!row.dnp&&(!pl||x.p>pl.p)){x.kd=kd;pl=x}});if(pl)plays.push(pl)}
+            else{if(pl&&row.chk)pl=null;if(pl&&pl.over&&pr.st&&(blowRisk(m)||0)>=GL.skip)pl=null;if(pl&&pr.att>=C.volMin)plays.push(pl)}}
         row.lad=row.chk||(pr.st&&(blowRisk(m)||0)>=GL.skip)?null:t3LadderOf(row);
         rows.push(row)})})});
   rows.sort(function(a,b){return b.pr.mu-a.pr.mu});plays.sort(function(a,b){return b.vs-a.vs});
@@ -1849,7 +1869,7 @@ function t3Day0(day,raw){var all=D.games,sched=D.sched||[],C=SC(),LK=lkOf(day),P
   var RR=!!(C.trFrom&&day<C.trFrom);if(RR){lkd=[];dropped=[]}var T={ms:ms,rows:rows,plays:plays,cap:cap,lkd:lkd,top:null,dropped:dropped,lk:RR?false:!!LK,rerun:RR};if(raw)return T;
   if(RR){var rn={},rp={},rc=0;T.top=plays.filter(function(x){var g=x.row.m.a+"@"+x.row.m.h;if(rc>=cap||rp[x.row.p]||(rn[g]||0)>=2)return false;rn[g]=(rn[g]||0)+1;rp[x.row.p]=1;rc++;return true});return T}
   var ch=propChosen(day,SK,T,!!LK),tk={};lkd.forEach(function(x){tk[x.row.p]=1}); // the remaining places, shared with the other two stats, go to games still to start
-  T.top=lkd.concat(plays.filter(function(x){return !tk[x.row.p]&&ch[SK+"|"+x.row.p+"|"+x.lab]})).sort(function(a,b){return b.vs-a.vs});
+  T.top=lkd.concat(plays.filter(function(x){return !tk[x.row.p]&&ch[SK+"|"+x.row.p+"|"+x.lab]})).sort(npOn(day)?function(a,b){return ((a.kd==="S"?0:1)-(b.kd==="S"?0:1))||b.p-a.p}:function(a,b){return b.vs-a.vs});
   if(LK){var on={};T.top.forEach(function(x){on[x.row.p+"|"+x.lab]=1});Object.keys(PL[C.seen]||{}).forEach(function(id){if(!on[id])dropped.push(PL[C.seen][id])})}
   return T}
 function calKs(){return SC().calK||[1,2,3,4,5]}
@@ -1870,7 +1890,8 @@ function t3Record(){ // the Best plays shown on every finished day that has pric
   Object.keys(D.odds||{}).forEach(function(k){var o=D.odds[k];if(o&&(o[C.li]||o[C.al]))days[k.split("|")[0]]=1});
   Object.keys(days).sort().forEach(function(day){if(!winOK(day)||(C.trFrom&&day<C.trFrom))return;var kb=S.bookOff;S.bookOff=1;var tp=t3Day(day).top;S.bookOff=kb;tp.forEach(function(x){if(x.hit==null)return;
     var ty=x.over?(x.rg?"Ladder ("+x.k+"+)":"Over the line"):"Under the line",u=x.hit?x.pay-1:-1;
-    [R.all,R.by[ty]=R.by[ty]||{n:0,h:0,u:0}].forEach(function(a){a.n++;a.h+=x.hit?1:0;a.u+=u});R.list.push({d:day,x:x,u:u})})});
+    var gs=[R.all,R.by[ty]=R.by[ty]||{n:0,h:0,u:0}];if(x.kd){var kl=x.kd==="S"?"Safe list (from Dec 28)":"Value list (from Dec 28)";gs.push(R.by[kl]=R.by[kl]||{n:0,h:0,u:0})}
+    gs.forEach(function(a){a.n++;a.h+=x.hit?1:0;a.u+=u});R.list.push({d:day,x:x,u:u})})});
   return D._t3r[SK]=R}
 function ptRerun(){D._ptr=D._ptr||{};var C=STAT.pt;if(!C||!C.trFrom)return null;if(D._ptr.R)return D._ptr.R;var days={},R={n:0,h:0,u:0,o:{n:0,h:0,u:0},un:{n:0,h:0,u:0},nights:0,first:null,last:null};
   Object.keys(D.odds||{}).forEach(function(k){var o=D.odds[k],d=k.split("|")[0];if(o&&o.pt&&o.pt.length&&d<C.trFrom)days[d]=1});
@@ -2406,7 +2427,7 @@ function t3Card(x,i){var r=x.row,pr=r.pr,m=r.m,l10=t3Last10(x),under=!x.over,vl=
   var col=TEAM_COL[r.t]||"#3a2617",nmF=D.players[r.p]||"",ini=nmF.replace(/[^A-Za-z ]/g,"").split(" ").filter(Boolean).map(function(w){return w.charAt(0)}).slice(0,2).join("");
   var ln=under?'Under '+esc(String(x.lab).replace(/^Under /,"")):x.rg||/\+$/.test(String(x.lab))?esc(String(x.lab).replace(/\+.*$/,""))+'+':esc(String(x.k))+'+';
   var foot=st?st.replace(/<span class="tag[^"]*"/g,'<span class="tgres"'):esc(m.a+" @ "+m.h);
-  return '<article class="tgc t3c t3q'+(x.hit===true?" win":x.hit===false?" lost":"")+'" data-i="'+i+'" tabindex="0" role="button" aria-label="Why this pick" style="border-color:color-mix(in srgb,'+col+' 65%,#fff);background:linear-gradient(160deg,'+col+' 0%,color-mix(in srgb,'+col+' 55%,#000) 100%)"><div class="tgwm">'+lg(r.t)+'</div><div class="tgx"><span class="tgt">'+lg(r.t)+esc(r.t)+'</span></div>'+
+  return '<article class="tgc t3c t3q'+(x.hit===true?" win":x.hit===false?" lost":"")+'" data-i="'+i+'" tabindex="0" role="button" aria-label="Why this pick" style="border-color:color-mix(in srgb,'+col+' 65%,#fff);background:linear-gradient(160deg,'+col+' 0%,color-mix(in srgb,'+col+' 55%,#000) 100%)"><div class="tgwm">'+lg(r.t)+'</div><div class="tgx"><span class="tgt">'+lg(r.t)+esc(r.t)+'</span>'+(x.kd?'<span class="tgkd" title="'+(x.kd==="S"?"Safe list: the likeliest winners, priced -105 to -170":"Value list: plus money or close to it, more edge")+'">'+(x.kd==="S"?"SAFE":"VALUE")+'</span>':'')+'</div>'+
     '<div class="tgph" data-pl="'+r.p+'" tabindex="0" role="button" title="Open '+esc(nmF)+'\'s page"><img alt="" src="https://cdn.nba.com/headshots/nba/latest/260x190/'+r.p+'.png" onerror="this.parentNode.innerHTML=\'&lt;div class=&quot;tgini&quot;&gt;'+esc(ini)+'&lt;/div&gt;\'"></div>'+
     '<div class="tgn" data-pl="'+r.p+'" tabindex="0" role="button">'+esc(nmF.replace(/^.*?\. /,"").toUpperCase())+'</div><div class="tgl">'+ln+' '+SC().u+'</div><div class="tgf"><span class="tgpx">'+bxc(x,fmtP(x.price))+'</span><span>'+(x.ev>0?"+":"")+Math.round(x.ev*100)+'% edge</span></div>'+
     '<div class="tgm">'+foot+'</div><button class="t3tog tgmo" type="button" data-k="'+esc(k)+'"'+(warn?' data-w="1"':'')+' aria-expanded="'+op+'" title="More on this pick">'+(op?'▴':'▾')+(warn&&!op?'<span class="t3dot">●</span>':'')+'</button><div class="t3more tgmore"'+(op?'':' hidden')+'>'+
@@ -2464,7 +2485,7 @@ function t3LadderOf(row){var pr=row.pr,d=row.d,KS=ladKs(row);
   var C=SC(),lw=C.lmw!=null?C.lmw:null;
   if(row.o&&row.cand){var by={};row.cand.forEach(function(x){if(x.over&&(!by[x.k]||x.price>by[x.k].price))by[x.k]=x});
     if(lw!=null)Object.keys(by).forEach(function(k){var x=by[k],p=lw*x.pm+(1-lw)*x.mk;by[k]=Object.assign({},x,{p:p,ev:p*x.pay-1,vs:valScore(p,x.pay)})});
-    var pos=KS.map(function(k){return by[k]}).filter(function(x){return x&&x.ev>=.01&&x.gap<=.12&&x.p>=.08&&x.price>=-200});
+    var npd=npOn(row.m.g?row.m.g.d:row.m.d),pos=KS.map(function(k){return by[k]}).filter(function(x){return x&&x.ev>=.01&&x.gap<=.12&&x.p>=.08&&x.price>=-200&&(!npd||(x.price<=NP.ladMax&&x.p-1/x.pay>=NP.ladE))});
     if(pos.length>=2&&pos[pos.length-1].k>=KS[0]+1&&pr.att>=(SC().ladVol||5)){var s=0,tv=0,ts=0,big=pos[0];pos.forEach(function(x){s+=x.ev;tv+=x.vs});
       // one unit split across the rungs in proportion to value score (edge divided by profit on a win), in steps of 0.05
       pos.forEach(function(x){x.stk=Math.max(.05,Math.round(x.vs/tv*20)/20);ts+=x.stk;if(x.stk>big.stk)big=x});big.stk=Math.max(.05,Math.round((big.stk+1-ts)*20)/20);
@@ -2871,6 +2892,8 @@ function pzLegs(day,openOnly){var best={};
     var bk={};Object.keys(x.all||{}).forEach(function(b){if(b.indexOf(" · ")<0&&x.all[b]!=null)bk[b]=x.all[b]});if(!Object.keys(bk).length&&x.book)bk[x.book]=x.price; // only books hanging this exact bet
     var c={sk:sk,x:x,r:r,p:r.p,g:r.m.a+"@"+r.m.h,ts:r.m.ts||null,ps:x.p,bk:bk,ks:x.ev/(x.pay-1)};
     if(!best[r.p]||c.ks>best[r.p].ks)best[r.p]=c}
+  if(npOn(day)){["t3","rb","as","pt"].forEach(function(sk){inSK(sk,function(){t3Day(day).rows.forEach(function(r){if(!r.o||!r.cand||r.dnp)return;r.cand.forEach(function(x){var kd=npKind(x);if(kd){x.kd=kd;put(sk,x,r)}})})})});
+    return Object.keys(best).map(function(p){return best[p]}).sort(function(a,b){return b.ps-a.ps}).slice(0,PZ.cand)}
   ["rb","as"].concat(STAT.pt&&STAT.pt.trFrom&&day>=STAT.pt.trFrom?["pt"]:[]).forEach(function(sk){inSK(sk,function(){t3Day(day).rows.forEach(function(r){if(!r.o||!r.cand||r.chk||r.dnp)return;
     var LD=t3LadderOf(r);/* the same ladders Ladder watch shows */(LD&&LD.pos||[]).forEach(function(x){put(sk,x,r)})})})});
   gapLegs(day).forEach(function(G){put(G.sk,G.x,G.r)});
@@ -2916,7 +2939,7 @@ function tgSave(){try{localStorage.setItem("tolTg",JSON.stringify({stake:S.tg.st
 function tgPool(day){if(D._tgp&&D._tgp.k===day+"|"+D.built)return D._tgp.L;var out=[],kb=S.book,ko=S.bookOff;S.book="";S.bookOff=1;
   try{["t3","rb","as","pt"].forEach(function(sk){inSK(sk,function(){var C=SC();t3Day(day).rows.forEach(function(r){
     if(!r.o||!r.cand||!r.ln||r.chk||r.pr.att<C.volShow||t3Started(r.m))return;
-    r.cand.forEach(function(x){var main=!x.rg;if(main&&!/^(Over|Under) /.test(x.lab))return;if(!main&&!x.over)return;if(x.p==null||x.p<.04||x.gap>.15)return;
+    r.cand.forEach(function(x){var main=!x.rg;if(main&&!/^(Over|Under) /.test(x.lab))return;if(!main&&!x.over)return;if(x.p==null||x.p<.04||x.gap>.15)return;if(npOn(day)&&(x.price>NP.ladMax||x.p-1/payOf(x.price)<0))return;
       var bk={};Object.keys(x.all||{}).forEach(function(b){if(b.indexOf(" · ")<0&&x.all[b]!=null)bk[b]=x.all[b]});if(!Object.keys(bk).length&&x.book)bk[x.book]=x.price;
       if(Object.keys(bk).length)out.push({sk:sk,x:x,r:r,p:r.p,g:r.m.a+"@"+r.m.h,ts:r.m.ts||null,ps:x.p,bk:bk})})})})})}
   finally{S.book=kb;S.bookOff=ko}
