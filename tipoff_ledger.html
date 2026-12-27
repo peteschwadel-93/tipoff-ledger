@@ -764,7 +764,7 @@ header.top{display:flex;justify-content:space-between;align-items:center;gap:16p
 .t3q .tgmore{position:relative;text-align:left;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;gap:8px}
 .t3q .tgmore .rl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px}.t3q .tgmore .rl>span:first-child{flex:1 1 auto;min-width:0}.t3q .tgmore .rl>span:last-child{flex:0 0 auto;text-align:right;white-space:nowrap;margin-left:auto}.t3q .tgmore .rl .o,.t3q .tgmore .o{color:rgba(255,255,255,.7)!important;font-size:12px}
 @media(max-width:760px){.t3cards.t3qs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.t3q .tgl{font-size:13px;padding:7px 4px}.t3q .tgph,.t3q .tgph img{height:96px}}
-.t3q .tgmore .t3b{display:flex;flex-direction:column;gap:6px}.t3q .tgmore .tag{font-size:10px}</style>
+.t3q .tgmore .t3b{display:flex;flex-direction:column;gap:6px}.t3q .tgmore .tag{font-size:10px}#seasonTile.norun .srun{display:none}</style>
 
 <div class="wrap">
   <header class="top">
@@ -1453,7 +1453,7 @@ function vPicks(){
       return '<article class="t3c'+(R.fs?(R.hit?" win":" lost"):"")+'"><div class="t3h"><span class="tm">'+lg(s.t)+m.a+' <span class="o">@</span> '+m.h+'</span><span class="bet">TOP 5 · #'+(i+1)+'</span></div>'+
         '<div class="rl"><span class="o">'+s.t+(pos?" · "+pos:"")+'</span><span class="o">'+(m.g&&m.g.t?"TIPPED "+esc(m.g.t):m.t?esc(m.t):"")+'</span></div>'+
         '<div><div class="t3n">'+nm(e.x.p)+'</div>'+(st?'<div style="margin-top:8px">'+st+'</div>':'')+'</div>'+
-        '<div class="t3b">'+row(S.book&&!S.bookOff?esc(S.book):"Best price",pr!=null?bx('<b class="big px">'+fmtP(pr)+'</b>',e.x.p,m.g?m.g.d:m.d,s.t,s.t===m.h?m.a:m.h,s.t===m.h,"fb",0,pr,s.book,s.all,1)+' <span class="o">'+esc(s.book||"")+'</span>':'<span class="o">not priced'+(S.book&&!S.bookOff?' here':'')+'</span>')+
+        '<div class="t3b">'+row(S.book&&!S.bookOff?esc(S.book):"Best price",pr!=null?bx('<b class="big px">'+fmtP(pr)+'</b>',e.x.p,m.g?m.g.d:m.d,s.t,s.t===m.h?m.a:m.h,s.t===m.h,"fb",0,pr,s.book,s.all,1):'<span class="o">not priced'+(S.book&&!S.bookOff?' here':'')+'</span>')+
           row("Confidence · fair",'<b>'+(e.p*100).toFixed(1)+'%</b> <span class="o">· '+fairOdds(e.p)+'</span>')+
           (pay?row("Edge",'<span class="tag '+(e.p*pay-1>=0?'w':'l')+'">'+(e.p*pay-1>=0?'+':'−')+Math.abs(Math.round((e.p*pay-1)*100))+'%</span> <span class="o">needs '+(100/pay).toFixed(1)+'%</span>'):'')+'</div>'+
         '<div class="t3b sep">'+row("Team wins tip",e.rated?Math.round(e.tc*100)+'%':'<span class="o">no rating</span>')+row("Early shots per start",e.x.st?(e.x.c/e.x.st).toFixed(2)+' <span class="o">'+e.x.c+' in '+e.x.st+'</span>':'–')+'</div></article>'}
@@ -1461,7 +1461,7 @@ function vPicks(){
     function t5Row(s,i){var e=s.e,m=s.r.m,R=t5Res(s),pr=s.price,pay=pr!=null?payOf(pr):null,cg=chgTag(m,s.t);
       var st=R.fs?(R.hit?'<span class="tag w">WIN'+(pay?' +'+(pay-1).toFixed(1)+'U':'')+'</span>':'<span class="tag l">MISS</span>'):R.g&&R.g.lv?'<span class="tag q">LIVE</span>':R.g?'<span class="tag t5" title="His game has tipped, so his place is set.">SET</span>':'<span class="tag q" title="Can still move until his game tips.">OPEN'+(m.t?' · '+esc(String(m.t).replace(/ ET$/,"")):'')+'</span>';
       return '<div class="brow'+(R.fs?(R.hit?" win":" lost"):"")+'"><span class="bn">'+(i+1)+'</span>'+lg(s.t)+'<span class="bw"><b>'+nm(e.x.p)+'</b><span class="o">'+m.a+' @ '+m.h+(cg?' '+cg:'')+'</span></span>'+
-        '<span class="bc">'+(e.p*100).toFixed(1)+'%</span><span class="bp">'+(pr!=null?bx('<b class="px">'+fmtP(pr)+'</b>',e.x.p,m.g?m.g.d:m.d,s.t,s.t===m.h?m.a:m.h,s.t===m.h,"fb",0,pr,s.book,s.all,1)+' <span class="o">'+esc(s.book||"")+'</span>':'<span class="o">no price</span>')+(R.fs?'':' '+flTag(e.p,FL_FB,pr))+'</span><span class="bs">'+st+'</span></div>'}
+        '<span class="bc">'+(e.p*100).toFixed(1)+'%</span><span class="bp">'+(pr!=null?bx('<b class="px">'+fmtP(pr)+'</b>',e.x.p,m.g?m.g.d:m.d,s.t,s.t===m.h?m.a:m.h,s.t===m.h,"fb",0,pr,s.book,s.all,1):'<span class="o">no price</span>')+(R.fs?'':' '+flTag(e.p,FL_FB,pr))+'</span><span class="bs">'+st+'</span></div>'}
     var t5Rows=TOP.map(t5Row).join("");
     var rows=T10.map(slRow).join("");
     t5H='<section class="panel"><div class="phead"><h2>Top 5 first basket</h2><span class="nightly">'+(tN?nightTag(tU,tH+' of '+tN+' hit','One unit on each at the price shown.'):'')+'<span class="tag">1u each</span></span></div>'+
@@ -2817,7 +2817,7 @@ function ftCard(r,i){var m=r.m,pos=posOf(r.p),vl=r.vs>=12?4:r.vs>=8?3:r.vs>=4?2:
 function ftRow(r,i,day){var m=r.m,cg=chgTag(m,r.t);
   var st=r.res===1?'<span class="tag w">WIN +'+(ftU(day)*(r.pay-1)).toFixed(1)+'U</span>':r.res===0?'<span class="tag l">MISS</span>':r.res==="dnp"?'<span class="tag">VOID</span>':r.res==="unknown"?'<span class="tag">SETTLE BY HAND</span>':m.g&&m.g.lv?'<span class="tag q">LIVE</span>':t3Started(m)?'<span class="tag" title="Fixed when this game tipped off.">LOCKED</span>':'<span class="tag q" title="This pick can still change until its game tips off.">OPEN'+(m.t?' · '+esc(String(m.t).replace(/ ET$/,"")):'')+'</span>';
   return '<div class="brow'+(r.res===1?" win":r.res===0?" lost":"")+'"><span class="bn">'+(i+1)+'</span>'+lg(r.t)+'<span class="bw"><b>'+nm(r.p)+'</b><span class="o">'+m.a+' @ '+m.h+(cg?' '+cg:'')+'</span></span>'+
-    '<span class="bc"><span class="tag w">+'+Math.round(r.ev*100)+'%</span></span><span class="bp">'+bx('<b class="px">'+fmtP(r.price)+'</b>',r.p,m.g?m.g.d:m.d,r.t,r.opp,r.t===m.h,"ftb",0,r.price,r.book,r.all)+' <span class="o">'+esc(r.book)+'</span>'+(r.res===1||r.res===0?'':' '+flTag(r.p2,FL_FTB,r.price))+'</span><span class="bs">'+st+'</span></div>'}
+    '<span class="bc"><span class="tag w">+'+Math.round(r.ev*100)+'%</span></span><span class="bp">'+bx('<b class="px">'+fmtP(r.price)+'</b>',r.p,m.g?m.g.d:m.d,r.t,r.opp,r.t===m.h,"ftb",0,r.price,r.book,r.all)+(r.res===1||r.res===0?'':' '+flTag(r.p2,FL_FTB,r.price))+'</span><span class="bs">'+st+'</span></div>'}
 function ftPicksHtml(day,rowsOnly){var F=ftPicks(day),priced=ftDay(day).some(function(r){return r.price!=null});if(!priced&&!F.top.length)return "";
   function clock(s){try{return new Date(s).toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"})}catch(_){return ""}}
   var nD=0,nH=0,u=0;F.top.forEach(function(r){if(r.res===1||r.res===0){nD++;if(r.res){nH++;u+=ftU(day)*(r.pay-1)}else u-=ftU(day)}});
@@ -3472,8 +3472,13 @@ function lkClean(d){var L=d.locks;if(!L)return;var tip={};(d.sched||[]).forEach(
         else if(f==="bk"){Object.keys(v).forEach(function(b){if(v[b]&&typeof v[b]==="object")scrub(v[b])})}
         else Object.keys(v).forEach(function(k){if(bad[gk(v[k])])delete v[k]})}})}
     scrub(r)})}
+function heroFit(){var st=document.getElementById("seasonTile");if(!st)return;var tg=document.querySelector(".ttile .tgames"),two=false;
+  if(tg){var c=tg.children;if(c.length>1&&c[c.length-1].offsetTop>c[0].offsetTop+4)two=true}st.classList.toggle("norun",!two)}
+var _hfOn=0;function heroFitSetup(){if(_hfOn)return;var v=document.getElementById("view");if(!v||!window.MutationObserver)return;_hfOn=1;
+  new MutationObserver(function(){requestAnimationFrame(heroFit)}).observe(v,{childList:true,subtree:true});addEventListener("resize",function(){requestAnimationFrame(heroFit)})}
 function start(d){
   try{lkClean(d)}catch(_){}
+  try{heroFitSetup()}catch(_){}
   D=d;G=d.games;D._idx=null;D._gi=null;TDC={};PT={};BCH={};S._fbiM={};S._fbi=null;
   // players with no game on record yet (rookies, new signings) take their name from the posted or expected lineups
   d.players=d.players||{};(d.sched||[]).forEach(function(u){["lu","ex"].forEach(function(k){var L=u[k]||{};Object.keys(L).forEach(function(t){((L[t]||{}).st||[]).concat((L[t]||{}).out||[]).forEach(function(x){if(x&&x[0]&&x[1]&&(!d.players[x[0]]||/^#/.test(d.players[x[0]])))d.players[x[0]]=x[1]})})})});var last=d.games[d.games.length-1],saved={};
