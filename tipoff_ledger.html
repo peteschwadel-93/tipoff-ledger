@@ -748,7 +748,7 @@ header.top{display:flex;justify-content:space-between;align-items:center;gap:16p
  .side.r .rf .tag{text-align:right}
  .wrow{grid-template-columns:70px minmax(0,1fr);gap:8px}.wrow.n{grid-template-columns:16px minmax(0,1fr)}
 }
-.t3c .t3h{flex-wrap:wrap;row-gap:7px}.t3c .t3h .tm,.t3c .t3h .bet{white-space:nowrap}.t3c .t3h .bet{font-size:12.5px!important;padding:4px 10px!important;letter-spacing:.06em;margin-left:auto}.t3c .rl>*:last-child{white-space:nowrap}@media(max-width:760px){.t3 th.s0,.t3 td.s0,.t3 th.s2,.t3 td.s2{position:static!important;left:auto!important;min-width:0!important;width:auto!important;box-shadow:none!important}.t3 th.s1,.t3 td.s1{left:0!important;min-width:128px!important;width:128px!important;max-width:150px;white-space:normal;box-shadow:inset -1px 0 0 var(--line)}}</style>
+.t3c .bet:not(.un){background:none;color:var(--made);box-shadow:inset 0 0 0 1px var(--made)}@media(max-width:760px){.t3 th.s0,.t3 td.s0,.t3 th.s2,.t3 td.s2{position:static!important;left:auto!important;min-width:0!important;width:auto!important;box-shadow:none!important}.t3 th.s1,.t3 td.s1{left:0!important;min-width:128px!important;width:128px!important;max-width:150px;white-space:normal;box-shadow:inset -1px 0 0 var(--line)}}</style>
 
 <div class="wrap">
   <header class="top">
@@ -2384,7 +2384,7 @@ function t3Card(x,i){var r=x.row,pr=r.pr,m=r.m,l10=t3Last10(x),under=!x.over,vl=
     st+=(st?' ':'')+'<span class="tag q" title="Updates with each refresh while the game is on">LIVE · '+N+' '+U+(x.over?(need>0?' · '+need+' TO GO':''):(need>0?' · '+need+' TO SPARE':need===0?' · ONE MORE LOSES':''))+'</span>'}
   if(x.over&&r.st&&x.hit==null&&blowRisk(m)!=null&&blowRisk(m)>=GL.warn)st+=glTag(m,true);
   function row(a,b){return '<div class="rl"><span class="o">'+a+'</span><span>'+b+'</span></div>'}
-  return '<article class="t3c'+(x.hit===true?" win":x.hit===false?" lost":"")+'" data-i="'+i+'" tabindex="0" role="button" aria-label="Why this pick"><div class="t3h"><span class="tm">'+lg(r.t)+m.a+' <span class="o">@</span> '+m.h+'</span><span class="bet'+(under?" un":"")+'">'+esc((x.lab+(CNT()&&!x.rg?SC().rg:"")).replace(" made","+ MADE").replace("++","+").toUpperCase())+'</span></div>'+
+  return '<article class="t3c'+(x.hit===true?" win":x.hit===false?" lost":"")+'" data-i="'+i+'" tabindex="0" role="button" aria-label="Why this pick"><div class="t3h"><span class="tm">'+lg(r.t)+m.a+' <span class="o">@</span> '+m.h+'</span><span class="bet'+(under?" un":"")+'">'+esc((x.lab+(CNT()&&!x.rg?SC().rg:"")).replace(" made","+ MADE").replace("++","+").toUpperCase().replace(/^UNDER /,"U ").replace(/^OVER /,"O "))+'</span></div>'+
     '<div class="rl"><span class="o">'+(i+1)+' · '+r.t+(pos?" · "+pos:"")+' · '+(r.st?"START":"BENCH")+(function(){if(m.g)return '';var sr=m.src&&m.src[r.t];if(r.conf)return sr==="bm-v"?' · <span title="Basketball Monster has verified this lineup; the NBA has not confirmed it yet.">LINEUP VERIFIED · BM</span>':'';
       return ' · <span style="color:var(--accent)" title="'+(sr==="bm-p"?"Basketball Monster's projected five, which follows injury news; his role and minutes are the expected ones until the lineup is confirmed.":"The lineup is not posted yet, so his role and minutes are the expected ones. Worth a second look once it posts.")+'">'+(sr==="bm-p"?"PROJECTED LINEUP · BM":"LINEUP NOT POSTED")+'</span>'})()+'</span><span class="o">'+(m.g&&m.g.t?"TIPPED "+esc(m.g.t):m.t?esc(m.t):"")+'</span></div>'+
     '<div><div class="t3n">'+nm(r.p)+'</div>'+(st?'<div style="margin-top:8px">'+st+'</div>':'')+'</div>'+
