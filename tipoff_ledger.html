@@ -768,7 +768,8 @@ header.top{display:flex;justify-content:space-between;align-items:center;gap:16p
 .t3c.t3q.win{box-shadow:0 0 0 3px var(--made),0 0 26px -2px rgba(198,255,61,.65)!important}
 .t3c.t3q.lost{box-shadow:0 0 0 3px #ff5252,0 0 26px -2px rgba(255,70,70,.7)!important}
 .t3c.t3q.lost::after{content:"";position:absolute;inset:0;background:hsl(0,0%,45%);mix-blend-mode:saturation;opacity:.95;pointer-events:none;z-index:5;border-radius:inherit}
-.t3c.t3q.lost .tgmo{position:absolute;z-index:6}</style>
+.t3c.t3q.lost .tgmo{position:absolute;z-index:6}#pm .pc{width:min(1600px,100%)!important}#pm{padding-left:10px!important;padding-right:10px!important}
+.pk-fbp b{font-size:30px!important;line-height:1.1}.pk-fbp b .pxb,.pk-fbp b *{font-size:inherit!important}.pk-fbe b{font-size:17px!important;line-height:1.3}</style>
 
 <div class="wrap">
   <header class="top">
@@ -2380,15 +2381,15 @@ function showPlayer(p,all){
     ["pt","rb","as"].forEach(function(SKX){if(PSK.indexOf(SKX)<0)return;
       var rr=inSK(SKX,function(){return t3Day(d).rows.filter(function(q){return q.p===p})[0]||null});if(!rr)return;
       var h=inSK(SKX,function(){var pr=rr.pr,c=rr.cand||[],ov=c.filter(function(x){return /^Over/.test(x.lab)})[0],u2=c.filter(function(x){return /^Under/.test(x.lab)})[0],hasL=!!rr.ln,k2=hasL?Math.floor(rr.ln[1])+1:0,po=hasL?t3AtLeast(rr.d,k2):0,by=overBy(c);
-        var ks=calKs();Object.keys(by).forEach(function(k){k=+k;if(ks.indexOf(k)<0)ks.push(k)});ks.sort(function(a,b){return a-b});
+        var cc=hasL?k2:Math.max(1,Math.round(pr.mu)),lo=Math.max(1,cc-3),ks=[];for(var kq=lo;kq<lo+7;kq++)ks.push(kq);
         var body=chips([["Min",pr.pmin.toFixed(0)],["P36",(pr.rate*36).toFixed(1)],["Opp",'<span title="what '+opp+' allows, against the league">'+pr.of.toFixed(2)+'×</span>'],["Out",pr.miss?Math.round(pr.miss*100)+'%':'–']])+
           (hasL?lineV(rr.ln[1],po,ov,u2,pr.mu):'')+'<div class="pk-l">'+ks.map(function(k){var v=t3AtLeast(rr.d,k);if(v<.02&&!by[k])return '';return ladRow(k+'+',v,by[k],k===k2)}).slice(0,7).join("")+'</div>';
         return card(SKX,STAT[SKX].nm,pr.mu.toFixed(1),"projected",body,rr.res?rr.res[STAT[SKX].col]:null)});
       if(SKX==="pt")cards.unshift(h);else cards.push(h)});
     if(fi){var g2=m.g,fs2=g2&&(g2.fp||g2.fb),fx=fi.price!=null?{p:fi.e.p}:null;
       var body=chips([[team+" tip",fi.e.rated?Math.round(fi.e.tc*100)+'%':'–'],["Early",fi.e.x.st?'<span title="early shots per start: '+fi.e.x.c+' in '+fi.e.x.st+' starts">'+(fi.e.x.c/fi.e.x.st).toFixed(2)+'</span>':'–'],["Fair",fairOdds(fi.e.p)]])+
-        '<div class="pk-line"><div class="pk-sd" style="flex:1"><small>Best price</small><b>'+(fi.price!=null?bx(fmtP(fi.price),p,d,team,opp,home,"fb",0,fi.price,fi.book,fi.all):'<span class="o">none yet</span>')+'</b><span class="o">'+(fi.price!=null?esc(ab(fi.book)):'')+'</span></div>'+
-        (fi.price!=null?'<div class="pk-sd"><small>Edge</small><b class="'+(fi.ev>0?"bup":"bdn")+'">'+(fi.ev>0?"+":"")+Math.round(fi.ev*100)+'%</b><span class="o">value '+(fi.vs>0?"+":"")+fi.vs.toFixed(1)+'</span></div>':'')+'</div>'+
+        '<div class="pk-line"><div class="pk-sd pk-fbp" style="flex:1"><small>Best price</small><b>'+(fi.price!=null?bx(fmtP(fi.price),p,d,team,opp,home,"fb",0,fi.price,fi.book,fi.all):'<span class="o">none yet</span>')+'</b><span class="o">'+(fi.price!=null?esc(ab(fi.book)):'')+'</span></div>'+
+        (fi.price!=null?'<div class="pk-sd pk-fbe"><small>Edge</small><b class="'+(fi.ev>0?"bup":"bdn")+'">'+(fi.ev>0?"+":"")+Math.round(fi.ev*100)+'%</b><span class="o">value '+(fi.vs>0?"+":"")+fi.vs.toFixed(1)+'</span></div>':'')+'</div>'+
         (g2?'<div class="pk-res">'+(fs2?(fs2[0]===p?'<span class="tag w">SCORED FIRST</span>':'<span class="o">'+nmT(fs2[0])+' scored first</span>'):'<span class="o">first basket pending</span>')+'</div>':'');
       if(fi.price!=null)priced++;
       cards.push(card("fb","First basket",(fi.e.p*100).toFixed(1)+'%',"his chance",body,null))}
