@@ -769,7 +769,11 @@ header.top{display:flex;justify-content:space-between;align-items:center;gap:16p
 .t3c.t3q.lost{box-shadow:0 0 0 3px #ff5252,0 0 26px -2px rgba(255,70,70,.7)!important}
 .t3c.t3q.lost::after{content:"";position:absolute;inset:0;background:hsl(0,0%,45%);mix-blend-mode:saturation;opacity:.95;pointer-events:none;z-index:5;border-radius:inherit}
 .t3c.t3q.lost .tgmo{position:absolute;z-index:6}#pm .pc{width:min(1600px,100%)!important}#pm{padding-left:10px!important;padding-right:10px!important}
-.pk-fbp b{font-size:30px!important;line-height:1.1}.pk-fbp b .pxb,.pk-fbp b *{font-size:inherit!important}.pk-fbe b{font-size:17px!important;line-height:1.3}</style>
+.pk-fbp b{font-size:30px!important;line-height:1.1}.pk-fbp b .pxb,.pk-fbp b *{font-size:inherit!important}.pk-fbe b{font-size:17px!important;line-height:1.3}.tside .jrow{display:flex;align-items:center;gap:18px;width:100%}.tside .jinfo{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.tside.r .jrow{flex-direction:row-reverse}.tside.r .jinfo{align-items:flex-end;text-align:right}.tside:not(.r) .jinfo{align-items:flex-start}
+.tside .jph{flex:0 0 auto;width:150px;align-self:flex-end;cursor:pointer;margin-bottom:-20px}.tside .jph img{display:block;width:150px;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+@media(max-width:760px){.tside .jrow,.tside.r .jrow{flex-direction:column!important;align-items:stretch;gap:6px}.tside .jph{width:76px;align-self:center;margin:0}.tside .jph img{width:76px}.tside .jinfo{width:100%}}.tsm .tsph{flex:0 0 auto;width:210px;align-self:flex-end;margin:-6px 0 -16px -6px;position:relative;z-index:1;cursor:pointer}.tsm .tsph img{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+@media(max-width:760px){.tspot .tsm{flex-direction:column;gap:8px}.tsm .tsph{width:110px;align-self:flex-start;margin:0}}</style>
 
 <div class="wrap">
   <header class="top">
@@ -2016,8 +2020,8 @@ function vMatchup(){
   var ta=teamTip(a),tb=teamTip(b),sa=season(S.ja),sb=season(S.jb),hh=h2h(S.ja,S.jb);
   function fullRec(p){var w=0,n=0;D.games.forEach(function(g){var t=g.tip;if(!t)return;if(t.w===p){w++;n++}else if(t.l===p)n++});return{w:w,n:n}}
   var fa=fullRec(S.ja),fb=fullRec(S.jb),rt=rating(fa,fb);
-  function side(t,tt,j,s,cls,sel){return '<div class="side '+cls+' tside" style="--tc:'+(TEAM_COL[t]||"#3A3A40")+'"><h3>'+lg(t)+' '+t+' jumper</h3>'+sel+
-    '<div class="big">'+pct(s.w,s.n)+'</div><div class="kv"><span>Jumper <b>'+s.w+"–"+(s.n-s.w)+'</b></span><span>'+t+' tips <b>'+tt.w+"–"+(tt.n-tt.w)+'</b></span><span>Home <b>'+pct(tt.hw,tt.hn)+'</b></span><span>Away <b>'+pct(tt.aw,tt.an)+'</b></span></div></div>'}
+  function side(t,tt,j,s,cls,sel){return '<div class="side '+cls+' tside" style="--tc:'+(TEAM_COL[t]||"#3A3A40")+'"><div class="jrow">'+(j?'<div class="jph" data-pl="'+j+'" role="button" tabindex="0" title="Open '+esc(D.players[j]||"")+'\'s page"><img alt="" loading="lazy" src="https://cdn.nba.com/headshots/nba/latest/260x190/'+j+'.png" onerror="this.parentNode.style.display=\'none\'"></div>':'')+'<div class="jinfo"><h3>'+lg(t)+' '+t+' jumper</h3>'+sel+
+    '<div class="big">'+pct(s.w,s.n)+'</div><div class="kv"><span>Jumper <b>'+s.w+"–"+(s.n-s.w)+'</b></span><span>'+t+' tips <b>'+tt.w+"–"+(tt.n-tt.w)+'</b></span><span>Home <b>'+pct(tt.hw,tt.hn)+'</b></span><span>Away <b>'+pct(tt.aw,tt.an)+'</b></span></div></div></div></div>'}
   var h='<section class="panel"><div class="phead"><h2>Opening tip</h2><div class="pickers">'+teamSelect("selA",a)+'<span class="vs">VS</span>'+teamSelect("selB",b)+'</div></div>'+
     '<div class="circle">'+side(a,ta,S.ja,sa,"",jumperSelect("selJA",a,S.ja))+
     advBlock(rt,a,b,[hh.aw,hh.bw])+
@@ -2382,6 +2386,8 @@ function showPlayer(p,all){
       var rr=inSK(SKX,function(){return t3Day(d).rows.filter(function(q){return q.p===p})[0]||null});if(!rr)return;
       var h=inSK(SKX,function(){var pr=rr.pr,c=rr.cand||[],ov=c.filter(function(x){return /^Over/.test(x.lab)})[0],u2=c.filter(function(x){return /^Under/.test(x.lab)})[0],hasL=!!rr.ln,k2=hasL?Math.floor(rr.ln[1])+1:0,po=hasL?t3AtLeast(rr.d,k2):0,by=overBy(c);
         var cc=hasL?k2:Math.max(1,Math.round(pr.mu)),lo=Math.max(1,cc-3),ks=[];for(var kq=lo;kq<lo+7;kq++)ks.push(kq);
+        var offK=Object.keys(by).map(Number).sort(function(a,b){return a-b});
+        if(SKX==="pt"&&offK.length>=3){var ci=0;offK.forEach(function(k,i){if(Math.abs(k-cc)<Math.abs(offK[ci]-cc))ci=i});var st0=Math.max(0,Math.min(ci-3,offK.length-7));ks=offK.slice(st0,st0+7)}
         var body=chips([["Min",pr.pmin.toFixed(0)],["P36",(pr.rate*36).toFixed(1)],["Opp",'<span title="what '+opp+' allows, against the league">'+pr.of.toFixed(2)+'×</span>'],["Out",pr.miss?Math.round(pr.miss*100)+'%':'–']])+
           (hasL?lineV(rr.ln[1],po,ov,u2,pr.mu):'')+'<div class="pk-l">'+ks.map(function(k){var v=t3AtLeast(rr.d,k);if(v<.02&&!by[k])return '';return ladRow(k+'+',v,by[k],k===k2)}).slice(0,7).join("")+'</div>';
         return card(SKX,STAT[SKX].nm,pr.mu.toFixed(1),"projected",body,rr.res?rr.res[STAT[SKX].col]:null)});
@@ -3806,7 +3812,7 @@ function trSpot(x,ov,day){var sk=x.sk,L=x.L.slice(-10),nmx=nmT(x.p),side=ov?"Ove
   var tip=x.m&&x.m.t?x.m.t:"";
   var tc=TEAM_COL[x.t]||"#444",tc2=(TCOL[x.t]||[])[1]||"#fff";
   return '<section class="panel tspot" style="--tc:'+tc+';--tc2:'+tc2+'"><div class="tsh"><span class="tsg">'+lg(x.home?x.opp:x.t)+(x.home?x.opp:x.t)+' <span class="at">@</span> '+lg(x.home?x.t:x.opp)+(x.home?x.t:x.opp)+'</span><span class="tsg">'+fmtD(day).toUpperCase()+(tip?' · '+esc(tip):'')+'</span></div>'+
-    '<div class="tsm"><div class="tsi"><div class="tst">'+esc(TR_NM[sk]).toUpperCase()+' · '+x.t+'</div><div class="tsn">'+nm(x.p)+'</div>'+
+    '<div class="tsm"><div class="tsph" data-pl="'+x.p+'" role="button" tabindex="0" title="Open '+esc(D.players[x.p]||"")+'\'s page"><img alt="" loading="lazy" src="https://cdn.nba.com/headshots/nba/latest/260x190/'+x.p+'.png" onerror="this.parentNode.style.display=\'none\'"></div><div class="tsi"><div class="tst">'+esc(TR_NM[sk]).toUpperCase()+' · '+x.t+'</div><div class="tsn">'+nm(x.p)+'</div>'+
     '<div class="tsp"><b>'+x.line+'</b> '+esc(TR_NM[sk])+'<span class="sep"></span>O <b class="'+(x.po!=null&&x.po>=-115?"w":"")+'">'+(x.po==null?"–":x.co?bxc(x.co,(x.po>0?"+":"")+x.po):(x.po>0?"+":"")+x.po)+'</b> U <b>'+(x.pu==null?"–":x.cu?bxc(x.cu,(x.pu>0?"+":"")+x.pu):(x.pu>0?"+":"")+x.pu)+'</b><span class="sep"></span>Hit <b class="'+(w/n>=.6?"w":w/n<.4?"l":"")+'">'+Math.round(100*w/Math.max(n,1))+'% ('+w+'/'+n+')</b></div>'+
     '<p class="tsx">'+lines.map(esc).join(' ')+'</p></div><div class="tsw" aria-hidden="true">'+lg(x.t)+'</div></div>'+
     '<div class="tsch" role="img" aria-label="Last '+L.length+' games against tonight\'s line"><div class="tsln" style="bottom:'+(Math.round(H*x.line/mx)+38)+'px"></div>'+bars+'</div>'+
