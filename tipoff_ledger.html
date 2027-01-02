@@ -1248,8 +1248,8 @@ function fbExport(){var X0=S._fbx;if(!X0)return;
       c.fillText(pl.v==null?"–":String(pl.v),W[0]+W[1]+W[2]/2,y+RH/2+1);
       c.strokeStyle="#C9C9C9";c.lineWidth=1;c.beginPath();c.moveTo(W[0],y+RH-.5);c.lineTo(w,y+RH-.5);c.stroke();y+=RH});
     c.strokeStyle="#C9C9C9";c.beginPath();[W[0]+W[1]].forEach(function(x){c.moveTo(x+.5,y0);c.lineTo(x+.5,y)});c.stroke();
-    c.strokeStyle="#000";c.lineWidth=2;c.beginPath();c.moveTo(0,y-1);c.lineTo(w,y-1);c.stroke()});
-  c.strokeStyle="#000";c.lineWidth=2;c.strokeRect(1,1,w-2,h-2);
+    c.strokeStyle="#C9C9C9";c.lineWidth=1;c.beginPath();c.moveTo(0,y-.5);c.lineTo(w,y-.5);c.stroke()});
+  c.strokeStyle="#C9C9C9";c.lineWidth=1;c.strokeRect(.5,.5,w-1,h-1);
   cv.toBlob(function(b){if(!b)return;var f="first-baskets-"+X.day+".png";
     try{var file=new File([b],f,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){navigator.share({files:[file]}).catch(function(){});return}}catch(_){}
     var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)},"image/png")}
