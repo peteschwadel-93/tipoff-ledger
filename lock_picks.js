@@ -257,7 +257,7 @@ let T5NOW = null;
   } catch (e) { console.error("shooter freeze: " + e.message); }
 })();
 /* Lineup alerts: when both teams' starting fives are confirmed for a game that has bets in it (a 4-chevron shooter, a Top 5
-   player or a first team basket pick), send a push through ntfy (https://ntfy.sh) to the topic in the NTFY_TOPIC secret.
+   player, or before Jan 2 a first team basket pick), send a push through ntfy (https://ntfy.sh) to the topic in the NTFY_TOPIC secret.
    Confidences and chevrons barely move once lineups are in, so this is the moment to bet. Each game alerts once; if its bets
    change before tip (a late scratch), an update follows. Without the secret nothing is sent. */
 (function lineupAlerts() {
@@ -285,7 +285,8 @@ let T5NOW = null;
         sh.forEach(p => sig.push("fb" + p));
       }
       t5.forEach((x, i) => { if (x.g !== key) return; lines.push("Top 5 #" + (i + 1) + ": " + nm(x.p) + " " + priceOf(x.p) + (sig.indexOf("fb" + x.p) >= 0 ? " (also a 4-chevron pick, one bet)" : "")); sig.push("t5" + x.p); });
-      (rec.ft || []).filter(k => k.a === u.a && k.h === u.h).forEach(k => { lines.push("First team basket: " + k.n + " (" + k.t + ") " + am(k.price) + (k.book ? " " + k.book : "")); sig.push("ft" + k.p); });
+      // first team basket left the alerts on Jan 2 (no longer bet; tracked on the Tracker only). Jan 1 keeps it so no game re-alerts mid-night.
+      if (day < "2027-01-02") (rec.ft || []).filter(k => k.a === u.a && k.h === u.h).forEach(k => { lines.push("First team basket: " + k.n + " (" + k.t + ") " + am(k.price) + (k.book ? " " + k.book : "")); sig.push("ft" + k.p); });
       if (!lines.length) return;
       const sg = sig.sort().join(","), before = al[key];
       if (before && before.sig === sg) return;
