@@ -1231,7 +1231,11 @@ var TCOL={ATL:["#C8102E","#fff"],BOS:["#007A33","#fff"],BKN:["#000","#fff"],CHA:
   DET:["#C8102E","#fff"],GSW:["#1D428A","#FFC72C"],HOU:["#CE1141","#fff"],IND:["#002D62","#FDBB30"],LAC:["#1D428A","#fff"],LAL:["#552583","#FDB927"],MEM:["#5D76A9","#fff"],MIA:["#98002E","#F9A01B"],
   MIL:["#00471B","#EEE1C6"],MIN:["#0C2340","#78BE20"],NOP:["#0C2340","#C8A464"],NYK:["#006BB6","#F58426"],OKC:["#007AC1","#fff"],ORL:["#0077C0","#fff"],PHI:["#006BB6","#fff"],PHX:["#1D1160","#E56020"],
   POR:["#E03A3E","#fff"],SAC:["#5A2D81","#fff"],SAS:["#000","#fff"],TOR:["#CE1141","#fff"],UTA:["#3E1175","#fff"],WAS:["#002B5C","#E31837"]};
-function fbExport(){var X=S._fbx;if(!X||!X.rows.length)return;
+function fbExport(){var X0=S._fbx;if(!X0)return;
+  /* Jan 1: one list. The 4-star games' picks as before, then any Top 5 player not already on it, one line each (same team kept together) */
+  var seen={},rows0=X0.rows.map(function(r){r.pl.forEach(function(pl){seen[pl.n]=1});return r}),ex=[];
+  (X0.t5||[]).forEach(function(pl){if(seen[pl.n])return;seen[pl.n]=1;var last=ex[ex.length-1];if(last&&last.t===pl.t)last.pl.push(pl);else ex.push({t:pl.t,pl:[pl]})});
+  var X={day:X0.day,rows:rows0.concat(ex)};if(!X.rows.length)return;
   var sc=2,W=[110,280,150],RH=32,HH=34,n=X.rows.reduce(function(a,r){return a+r.pl.length},0),w=W[0]+W[1]+W[2],h=HH+n*RH;
   var cv=document.createElement("canvas");cv.width=w*sc;cv.height=h*sc;var c=cv.getContext("2d");c.scale(sc,sc);
   var F='"Helvetica Neue",Helvetica,Arial,sans-serif';c.textAlign="center";c.textBaseline="middle";
@@ -1277,18 +1281,18 @@ function basketTotals(){ // the same three lines and the same rules as the Track
   try{var F4={};trackGames(sy).forEach(function(x){if(x.lv===4)x.top.forEach(function(p){F4[x.g.d+"|"+p]=1})});
     var fb={n:0,w:0,u:0},days={},dd=function(d,u){days[d]=(days[d]||0)+u};trkFb4(sy).forEach(function(x){if(seasonOf(x.d)!==sy)return;fb.n+=x.n;fb.w+=x.w;fb.u+=x.u;dd(x.d,x.u)});
     var t5={n:0,w:0,u:0};confRecord(sy).nightL.forEach(function(x){if(seasonOf(x.d)!==sy)return;x.top.forEach(function(b){if(F4[x.d+"|"+b.p])return;t5.n++;if(b.hit){t5.w++;t5.u+=b.pay-1;dd(x.d,b.pay-1)}else{t5.u-=1;dd(x.d,-1)}})});
-    var F=ftRecord(),ft={n:0,w:0,u:0};Object.keys(F.days).forEach(function(d){if(seasonOf(d)!==sy)return;var a=F.days[d];if(!a.n)return;ft.n+=a.n;ft.w+=a.h;ft.u+=a.u;dd(d,a.u)});
-    out={sy:sy,fb:fb,t5:t5,ft:ft,n:fb.n+t5.n+ft.n,u:fb.u+t5.u+ft.u,days:days}}catch(_){out=null}finally{S.bookOff=kb;BCH={}}
+    var F=ftRecord(),ft={n:0,w:0,u:0};Object.keys(F.days).forEach(function(d){if(seasonOf(d)!==sy)return;var a=F.days[d];if(!a.n)return;ft.n+=a.n;ft.w+=a.h;ft.u+=a.u});
+    out={sy:sy,fb:fb,t5:t5,ft:ft,n:fb.n+t5.n,u:fb.u+t5.u,days:days}}catch(_){out=null}finally{S.bookOff=kb;BCH={}}
   BT={k:k,v:out};btSave(out);return out}
 function seasonTileHtml(v0){function uu(u){return (u>0.004?"+":u<-0.004?"−":"")+Math.abs(u).toFixed(1)+"u"}
   var L={n:0,u:0,fb:0,t5:0,ft:0};L.tn=0;L.tc=0;Object.keys(S._live||{}).forEach(function(d){var x=S._live[d];if(d>todayET()||dayDone(d))return;if(x.tc){L.tn+=x.tn;L.tc=1}if(!x.n)return;L.n+=x.n;L.u+=x.u;L.fb+=x.fb;L.t5+=x.t5;L.ft+=x.ft||0});
   var v=v0&&(L.n||L.tc)?{sy:v0.sy,n:v0.n+L.n,u:v0.u+L.u,fb:{u:v0.fb.u+L.fb},t5:{u:v0.t5.u+L.t5},ft:{u:v0.ft.u+L.ft},live:L}:v0;
   if(!v)return '<button type="button" class="stile" id="seasonTile" data-tab="tracker"><span class="lab">Season · baskets</span><span class="sbig">…</span><span class="ssub">Adding up the season…</span></button>';
   return '<button type="button" class="stile'+(v.u<0?" dn":"")+'" id="seasonTile" data-tab="tracker" title="Open the Tracker"><span class="lab">Season '+v.sy+'-'+String(v.sy+1).slice(2)+' · baskets</span><span class="sbig">'+uu(v.u)+'</span>'+
-    '<span class="ssub">'+v.n+' bets · 4-star, Top 5, FTB'+(v.live&&v.live.tc&&Math.abs(v.live.tn)>0.004?' <b class="slive" title="Tonight so far: 4-star, Top 5 and first team basket picks that have settled">'+uu(v.live.tn)+' tonight</b>':'')+'</span><span class="srun">'+(function(){var D0=v0&&v0.days||{},ks=Object.keys(D0).sort();if(ks.length<3)return "";var c=0,run=[0];ks.forEach(function(k){c+=D0[k];run.push(c)});if(v.u!==v0.u)run.push(v.u);
+    '<span class="ssub">'+v.n+' bets · 4-star and Top 5'+(v.live&&v.live.tc&&Math.abs(v.live.tn)>0.004?' <b class="slive" title="Tonight so far: 4-star and Top 5 picks that have settled">'+uu(v.live.tn)+' tonight</b>':'')+'</span><span class="srun">'+(function(){var D0=v0&&v0.days||{},ks=Object.keys(D0).sort();if(ks.length<3)return "";var c=0,run=[0];ks.forEach(function(k){c+=D0[k];run.push(c)});if(v.u!==v0.u)run.push(v.u);
     var mn=Math.min.apply(null,run),mx=Math.max.apply(null,run),sp=mx-mn||1,W=300,Hh=100,X=function(i){return (i/(run.length-1)*W).toFixed(1)},Y=function(u){return (Hh-4-(u-mn)/sp*(Hh-8)).toFixed(1)};
     var pts=run.map(function(u,i){return X(i)+","+Y(u)}).join(" ");
-    return '<svg viewBox="0 0 '+W+' '+Hh+'" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,'+Hh+' '+pts+' '+W+','+Hh+'" class="a"/><polyline points="'+pts+'" class="l"/><line x1="0" x2="'+W+'" y1="'+Y(0)+'" y2="'+Y(0)+'" class="z"/></svg><span class="srl">Season run · '+fmtD(ks[0])+' to '+fmtD(ks[ks.length-1])+' · best +'+mx.toFixed(1)+'u</span>'})()+'</span><span class="sparts"><span>1st basket <b>'+uu(v.fb.u)+'</b></span><span>Top 5 <b>'+uu(v.t5.u)+'</b></span><span>FTB <b>'+uu(v.ft.u)+'</b></span></span></button>'}
+    return '<svg viewBox="0 0 '+W+' '+Hh+'" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,'+Hh+' '+pts+' '+W+','+Hh+'" class="a"/><polyline points="'+pts+'" class="l"/><line x1="0" x2="'+W+'" y1="'+Y(0)+'" y2="'+Y(0)+'" class="z"/></svg><span class="srl">Season run · '+fmtD(ks[0])+' to '+fmtD(ks[ks.length-1])+' · best +'+mx.toFixed(1)+'u</span>'})()+'</span><span class="sparts"><span>1st basket <b>'+uu(v.fb.u)+'</b></span><span>Top 5 <b>'+uu(v.t5.u)+'</b></span></span></button>'}
 function tonightTile(picks,day){var lab=(day===todayET()?"Tonight's":fmtD(day)+"'s")+(S.minLv>=4?' 4-star games':' games at your minimum rating');
   if(!picks.length)return '<section class="ttile"><div class="phead"><span class="lab">'+lab+'</span></div><p class="note">No game reaches four stars'+(day===todayET()?' tonight':'')+'.</p></section>';
   return '<section class="ttile"><div class="phead"><span class="lab">'+lab+'</span><span class="tag w">'+picks.length+(picks.length===1?' GAME':' GAMES')+'</span></div><div class="tgames">'+
@@ -1423,6 +1427,7 @@ function vPicks(){
   var TA=(lkOf(day)||{}).t5at,TOP=SRT.slice(0,5);
   if(TA&&Object.keys(TA).length&&day>="2026-12-26")TOP=t5Sel(SRT,TA,day,t3Started);else if(TA&&Object.keys(TA).length){TOP=SRT.filter(function(s,i){var m=s.r.m,a=TA[day+"|"+m.a+"|"+m.h];return a&&t3Started(m)?a.p.indexOf(s.e.x.p)>=0:i<5})}
   var inT={};TOP.forEach(function(s,i){T5[s.e.x.p+"|"+s.id]=i+1;inT[s.e.x.p+"|"+s.id]=1});
+  if(S._fbx&&S._fbx.day===day)S._fbx.t5=TOP.map(function(s){var od=oddsOf(s.r.m),l=od&&od._k[normName(D.players[s.e.x.p])],o=l&&l.length===1?l[0]:null,pr=od&&priceOf(od,s.e.x.p);return {t:s.t,n:o?o[0]:(D.players[s.e.x.p]||""),v:pr?pr[1]:(s.price!=null?s.price:null),q:false}});
   T10=TOP.concat(SRT.filter(function(s){return !inT[s.e.x.p+"|"+s.id]})).slice(0,Math.max(10,TOP.length+5));
   S._conf={day:day,list:confL};
   confL.sort(function(a,b){return (b.vs!=null)-(a.vs!=null)||(cOdds&&a.vs!=null?b.vs-a.vs:0)||b.e.p-a.e.p});
@@ -1469,7 +1474,7 @@ function vPicks(){
         '<span class="bc">'+(e.p*100).toFixed(1)+'%</span><span class="bp">'+(pr!=null?bx('<b class="px">'+fmtP(pr)+'</b>',e.x.p,m.g?m.g.d:m.d,s.t,s.t===m.h?m.a:m.h,s.t===m.h,"fb",0,pr,s.book,s.all,1):'<span class="o">no price</span>')+(R.fs?'':' '+flTag(e.p,FL_FB,pr))+'</span><span class="bs">'+st+'</span></div>'}
     var t5Rows=TOP.map(t5Row).join("");
     var rows=T10.map(slRow).join("");
-    t5H='<section class="panel"><div class="phead"><h2>Top 5 first basket</h2><span class="nightly">'+(tN?nightTag(tU,tH+' of '+tN+' hit','One unit on each at the price shown.'):'')+'<span class="tag">1u each</span></span></div>'+
+    t5H='<section class="panel"><div class="phead"><h2>Top 5 first basket</h2><span class="nightly">'+(tN?nightTag(tU,tH+' of '+tN+' hit','One unit on each at the price shown.'):'')+'<span class="tag">1u each</span><button class="more" id="fbExport5" title="Save a picture of tonight\'s first-basket picks: the 4-star games\' three picks and the Top 5">Export</button></span></div>'+
       '<p class="note">The night\'s five highest confidences across every game, among players priced at any book, whatever the tip rating or any other pick rule. A player can still move until his game tips, as lineups, injuries and the tip jumper come in; SET means his game has tipped and his place is fixed. The Tracker grades these five at the best price across books.</p>'+
       '<div class="brows">'+t5Rows+'</div></section>'}
   if(view&&view.id==="view"&&day<=todayET()&&!dayDone(day)){var LV={d:day,n:0,fb:0,t5:0},F4L={};
@@ -1479,7 +1484,7 @@ function vPicks(){
     LV.ft=0;LV.u=LV.fb+LV.t5;
     /* what the chip shows: tonight's whole net (4-star, Top 5 and first team basket settled so far), not only the part the Tracker hasn't recorded yet */
     LV.tn=LV.t5;picks.concat(rest).forEach(function(r){if(r.lv!==4||!r.fav)return;var g=r.m.g,fs=g&&firstScore(g);if(!fs)return;(r.top||[]).slice(0,3).forEach(function(s){var pr=r.od&&priceOf(r.od,s.p);if(pr)LV.tn+=fs[0]===s.p?payOf(pr[1])-1:-1})});
-    ftPicks(day).top.forEach(function(r){if(r.res===1||r.res===0)LV.tn+=ftU(day)*(r.res?r.pay-1:-1)});LV.tc=1;S._live=S._live||{};S._live[day]=LV}
+    LV.tc=1;S._live=S._live||{};S._live[day]=LV}
   if(view&&view.id==="view"&&S.shOpen&&S.shOpen.d===day&&picks[S.shOpen.i]&&round){var r0=picks[S.shOpen.i],m0=r0.m,t0=r0.fav,tb0=topShooters(t0,day,m0);
     var lite='<div class="shlite"><div class="phead"><h2>'+vsL(m0.a,m0.h)+'</h2><span>'+(glOf(m0)?glChip(m0)+' ':'')+(m0.t?'<span class="tag">'+esc(m0.t)+'</span> ':(m0.g&&m0.g.t?'<span class="tag">TIPPED '+esc(m0.g.t)+'</span> ':''))+'<span class="edge">'+r0.fav+' '+r0.abs+'%</span></span></div>'+
       (chgTag(m0,m0.a)||chgTag(m0,m0.h)?'<div>'+chgTag(m0,m0.a)+' '+chgTag(m0,m0.h)+'</div>':'')+
@@ -2292,8 +2297,8 @@ function trkRoundup(sy){
   var F=ftRecord();part("ft","First team basket",FTP.u+"u each (0.5u before Dec 12)",FTP.u,Object.keys(F.days).map(function(d){var a=F.days[d];return{d:d,n:a.n,w:a.h,u:a.u,st:a.n*ftU(d)}}).filter(function(x){return x.n}));
   /* reference-only lines (Method picks, Parlay ideas, Big gaps, Value lines) removed Dec 22: none was going to become a pick */
   function sum(keys){var a={n:0,w:0,u:0,st:0};parts.forEach(function(p){if(keys.indexOf(p.key)>=0){a.n+=p.n;a.w+=p.w;a.u+=p.u;a.st+=p.st}});return a}
-  var REF={mf:1,pz:1,gp:1,vl:1,vn:1}; /* method picks and parlay ideas are research reference points: tracked here, kept out of every total */
-  var T=sum(["t3","rb","as","pt","lw","fb","t5","ft"]),PR=sum(["t3","rb","as","pt","lw"]),FB=sum(["fb","t5","ft"]);
+  var REF={mf:1,pz:1,gp:1,vl:1,vn:1,ft:1}; /* method picks and parlay ideas are research reference points: tracked here, kept out of every total */
+  var T=sum(["t3","rb","as","pt","lw","fb","t5"]),PR=sum(["t3","rb","as","pt","lw"]),FB=sum(["fb","t5"]);
   var lab=sy+"-"+String(sy+1).slice(2),U=S.unit||10;
   function cl(u){return Math.abs(u)<.005?"rzero":u>0?"rup1":"rdn"}
   function uu(u){return (u>0.004?"+":u<-0.004?"−":"")+Math.abs(u).toFixed(2)+"u"}
@@ -2304,7 +2309,7 @@ function trkRoundup(sy){
   var h='<section class="panel rup"><div class="rtop"><div><div class="rlab">Model-backed bets · net units · '+lab+(rngLab()?' · '+rngLab():'')+'</div><div class="rbig '+cl(T.u)+'">'+(T.n?uu(T.u):"–")+'</div>'+
     '<div class="rsub">'+(T.n?'<b>'+usd(T.u)+'</b> at $'+U+' a unit · '+T.st.toFixed(1)+' units staked · ROI '+roi(T)+' · '+up+' of '+wks.length+' week'+(wks.length===1?'':'s')+' up':'Nothing settled yet'+(S.win?' in the betting window':'')+'.')+'</div></div>'+
     '<div class="rcard"><div class="rlab">Props total<i>best plays and ladders</i></div><div class="rmid '+cl(PR.u)+'">'+(PR.n?uu(PR.u):"–")+'</div><div class="rsub">'+(PR.n?PR.st.toFixed(1)+'u staked · ROI '+roi(PR)+' · '+usd(PR.u):'nothing settled yet')+'</div></div>'+
-    '<div class="rcard"><div class="rlab">First basket total<i>4-star, Top 5 and first team basket</i></div><div class="rmid '+cl(FB.u)+'">'+(FB.n?uu(FB.u):"–")+'</div><div class="rsub">'+(FB.n?FB.st.toFixed(1)+'u staked · ROI '+roi(FB)+' · '+usd(FB.u)+'<br>'+parts.filter(function(p){return p.key==="fb"||p.key==="t5"||p.key==="ft"}).map(function(p){return (p.key==="fb"?"4-star ":p.key==="t5"?"Top 5 ":"Team basket ")+uu(p.u)}).join(" · "):'nothing settled yet')+'</div></div></div>'+
+    '<div class="rcard"><div class="rlab">First basket total<i>4-star and Top 5</i></div><div class="rmid '+cl(FB.u)+'">'+(FB.n?uu(FB.u):"–")+'</div><div class="rsub">'+(FB.n?FB.st.toFixed(1)+'u staked · ROI '+roi(FB)+' · '+usd(FB.u)+'<br>'+parts.filter(function(p){return p.key==="fb"||p.key==="t5"}).map(function(p){return (p.key==="fb"?"4-star ":p.key==="t5"?"Top 5 ":"Team basket ")+uu(p.u)}).join(" · "):'nothing settled yet')+'</div></div></div>'+
     '<div class="rlab" style="margin-top:6px">By part</div><div class="rparts">'+parts.map(function(p){return '<div class="rcard'+(REF[p.key]?' rref':'')+'"><div class="rlab">'+esc(p.lab)+'<i>'+esc(p.sub)+(REF[p.key]?' · reference, not in total':'')+'</i></div><div class="rmid '+cl(p.u)+'">'+(p.n?uu(p.u):"–")+'</div><div class="rsub">'+line(p,p.key==="pz"?"parlays":p.key==="lw"?"ladders":"picks",p.key==="pz"?"won":p.key==="lw"?"in profit":"hit")+'</div></div>'}).join("")+'</div>';
   if(wks.length){var mx=Math.max.apply(null,wks.map(function(k){return Math.abs(W[k].tot)}))||1;
     h+='<div class="rlab" style="margin-top:6px">Units by week</div><div class="ubars" role="img" aria-label="Net units each week">'+wks.map(function(k){var v=W[k].tot;return '<div class="ub"><span class="ubv '+cl(v)+'">'+(v>0.04?"+":v<-0.04?"−":"")+Math.abs(v).toFixed(1)+'</span><i class="'+(v>=0?"up":"dn")+(v>=20?" big":"")+'" style="height:'+Math.max(3,Math.round(110*Math.abs(v)/mx))+'px"></i><span class="ubl">'+fmtD(k)+'</span></div>'}).join("")+'</div>'}
@@ -3202,7 +3207,7 @@ function tnItems(day){var out=[],conf=tnConf(day),seen={};
   // Top 5: the night's five highest first-basket confidences; a player already listed as a 4-star pick stays one row (one unit), marked as on both lists
   (TNC&&TNC.day===day?TNC.t5:[]).forEach(function(s,i){var r=s.r,p=s.e.x.p,both=out.filter(function(x){return x.code==="fb"&&x.p===p})[0];if(both){both.t5=i+1;return}
     out.push({mk:"Top 5",tag:"T5",t5:i+1,p:p,t:s.t,opp:s.t===r.m.h?r.m.a:r.m.h,m:r.m,bet:"First basket",code:"fb",k:0,price:s.price,book:s.book,all:s.all,ch:s.e.p,u:1,res:r.m.g?(function(){var fs=firstScore(r.m.g);return fs?(fs[0]===p?1:0):null})():null})});
-  ftPicks(day).top.forEach(function(r){out.push({mk:"First team basket",tag:"FTB",p:r.p,t:r.t,opp:r.opp,m:r.m,bet:"First team basket",code:"ftb",k:0,price:r.price,book:r.book,all:r.all,ch:r.p2,u:ftU(day),res:r.res===1||r.res===0?r.res:null})});
+  if(0)ftPicks(day).top.forEach(function(r){out.push({mk:"First team basket",tag:"FTB",p:r.p,t:r.t,opp:r.opp,m:r.m,bet:"First team basket",code:"ftb",k:0,price:r.price,book:r.book,all:r.all,ch:r.p2,u:ftU(day),res:r.res===1||r.res===0?r.res:null})});
   PSK.forEach(function(sk){inSK(sk,function(){t3Day(day).top.forEach(function(x){var r=x.row,C=STAT[sk];
     out.push({mk:C.nm,tag:C.tag||"3PM",p:r.p,t:r.t,opp:r.opp,m:r.m,bet:/^(Over|Under)/.test(x.lab)?x.lab+" "+C.u:x.lab,code:C.mp+(x.over?(x.rg?"r":"o"):"u"),k:x.k,price:x.price,book:x.book,all:x.all,ch:x.p,u:1,res:x.hit===true?1:x.hit===false?0:null})})})});
   out.forEach(function(x){x.ts=x.ts||x.m.ts||(x.m.g&&x.m.g.ts)||"";x.ev=x.ch!=null&&x.price!=null?x.ch*payOf(x.price)-1:null;x.mine=tnMine(day,x.p,x.code,x.k,x.code==="par"?x.key:null)});
@@ -3406,7 +3411,7 @@ document.addEventListener("click",function(e){
   var r=e.target.closest("tr[data-jumper]");if(r){S.jumper=+r.dataset.jumper;return render()}
   if(e.target.id==="more"){S.logN+=40;render()}
   var go=e.target.closest("[data-goto]");if(go){var el=$(go.dataset.goto);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
-  if(e.target.id==="fbExport")return fbExport();
+  if(e.target.id==="fbExport"||e.target.id==="fbExport5")return fbExport();
   if(e.target.id==="pkCopy"){var tx=S._pkx||"",bt=e.target;if(!tx){bt.textContent="No picks to copy";setTimeout(function(){bt.textContent="Copy for sheet"},1800);return}
     var ok=function(){bt.textContent="Copied "+tx.split("\n").length+" rows";setTimeout(function(){bt.textContent="Copy for sheet"},2200)},
       fb=function(){var w=document.createElement("div");w.className="pkx";w.innerHTML='<div><p>Select all and copy, then paste into the sheet.</p><textarea readonly></textarea><button type="button" class="more">Close</button></div>';
